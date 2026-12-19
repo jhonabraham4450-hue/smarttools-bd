@@ -220,3 +220,62 @@ footer>small{color:#74809b;font-size:10px}
   .panel-head{font-size:9px}
   .glass-panel{padding:15px}
 }
+
+
+/* ===== SMARTTOOLS BD ICON COLOR FIX ===== */
+
+/* PDF - Red */
+.tool-card[data-cat="pdf"] .tool-icon {
+  color: #ff4b5c;
+  background: #ff4b5c20;
+}
+
+/* Photo - Blue */
+.tool-card[data-cat="photo"] .tool-icon {
+  color: #38bdf8;
+  background: #38bdf820;
+}
+
+/* AI - Purple */
+.tool-card[data-cat="ai"] .tool-icon {
+  color: #c084fc;
+  background: #c084fc20;
+}
+
+/* Calculator - Green */
+.tool-card[data-name="Salary Calculator"] .tool-icon,
+.tool-card[data-name="GPA Calculator"] .tool-icon {
+  color: #4ade80;
+  background: #4ade8020;
+}
+
+/* Marketplace - Orange */
+.mini-tool.green>b {
+  color: #fb923c;
+  background: #fb923c22;
+}
+
+.market-cats span {
+  color: #fb923c;
+  background: #fb923c20;
+}
+
+.market-cats>div:nth-child(n) span {
+  color: #fb923c;
+  background: #fb923c20;
+}
+
+/* Education - Graduation Cap */
+.category-tabs button[data-cat="education"] .ui-icon,
+.zone-grid>div:nth-child(4)>.ui-icon {
+  color: #4ade80;
+}
+
+/* Trending - Purple Flame */
+.trend-badge .ui-icon {
+  color: #c084fc;
+  fill: #c084fc;
+  stroke: #c084fc;
+}
+
+/* ===== END ICON COLOR FIX ===== */
