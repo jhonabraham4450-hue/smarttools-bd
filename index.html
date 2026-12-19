@@ -7,6 +7,89 @@
   <title>SmartTools BD — Tools, AI & Marketplace</title>
   <meta name="description" content="SmartTools BD — everyday online tools, AI helpers, career resources and marketplace for Bangladesh.">
   <link rel="stylesheet" href="style.css">
+  
+<style>
+/* SmartTools BD - 3D Neon Icon Design */
+
+/* Neon icon effect */
+.category-tabs .ui-icon,
+.tool-icon .ui-icon,
+.mini-tool .ui-icon,
+.market-cats .ui-icon,
+.trend-badge .ui-icon,
+.trend-card .ui-icon,
+.zone-grid .ui-icon {
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 3px currentColor)
+          drop-shadow(0 0 7px currentColor);
+}
+
+/* Category icons */
+.category-tabs button[data-cat="pdf"] { color:#ff5268; }
+.category-tabs button[data-cat="photo"] { color:#38bdf8; }
+.category-tabs button[data-cat="ai"] { color:#c084fc; }
+.category-tabs button[data-cat="career"] { color:#fbbf24; }
+.category-tabs button[data-cat="business"] { color:#4ade80; }
+.category-tabs button[data-cat="education"] { color:#22d3ee; }
+.category-tabs button[data-cat="creator"] { color:#fb923c; }
+
+/* Tool card icon backgrounds */
+.tool-icon {
+  border: 1px solid currentColor;
+  box-shadow: 0 0 12px currentColor;
+  border-radius: 15px;
+}
+
+/* PDF - Red */
+.tool-card[data-cat="pdf"] .tool-icon {
+  color:#ff5268;
+  background:linear-gradient(145deg,#ff526844,#7f102944);
+}
+
+/* Photo - Blue */
+.tool-card[data-cat="photo"] .tool-icon {
+  color:#38bdf8;
+  background:linear-gradient(145deg,#38bdf844,#07598544);
+}
+
+/* AI - Purple */
+.tool-card[data-cat="ai"] .tool-icon {
+  color:#c084fc;
+  background:linear-gradient(145deg,#c084fc44,#581c8744);
+}
+
+/* Calculator - Green */
+.tool-card[data-name="Salary Calculator"] .tool-icon {
+  color:#4ade80;
+  background:linear-gradient(145deg,#4ade8044,#16653444);
+}
+
+/* Marketplace - Orange */
+.mini-tool.green b,
+.market-cats span {
+  color:#fb923c;
+  background:linear-gradient(145deg,#fb923c44,#9a341244);
+  box-shadow:0 0 12px #fb923c55;
+}
+
+/* Education */
+.category-tabs button[data-cat="education"] .ui-icon,
+.zone-grid>div:nth-child(4)>.ui-icon {
+  color:#22d3ee;
+  filter:drop-shadow(0 0 5px #22d3ee)
+         drop-shadow(0 0 10px #22d3ee);
+}
+
+/* Trending flame */
+.trend-badge .ui-icon {
+  color:#c084fc;
+  filter:drop-shadow(0 0 5px #c084fc)
+         drop-shadow(0 0 12px #c084fc);
+}
+</style>
+
 </head>
 <body>
 
@@ -54,9 +137,65 @@
 
     <section class="section" id="tools">
       <div class="section-heading"><div><div class="eyebrow">DISCOVER YOUR WORKSPACE</div><h2>Explore <em>Tools</em></h2><p>দৈনন্দিন কাজ আরও সহজ ও দ্রুত করুন।</p></div><a class="text-link" href="#allCategories">View all categories →</a></div>
-      <div class="category-tabs" id="categoryTabs">
-        <button class="active" data-cat="all"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1" /><rect x="14" y="3" width="7" height="7" rx="1" /><rect x="3" y="14" width="7" height="7" rx="1" /><rect x="14" y="14" width="7" height="7" rx="1" /></svg> All Tools</button><button data-cat="pdf"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h8" /></svg> PDF & Document</button><button data-cat="photo"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></svg> Photo & Image</button><button data-cat="ai"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" /><path d="m19 14 1 2.5 2.5 1-2.5 1L19 21l-1-2.5-2.5-1 2.5-1L19 14ZM5 2l.8 2.2L8 5l-2.2.8L5 8l-.8-2.2L2 5l2.2-.8L5 2Z" /></svg> AI Tools</button><button data-cat="career"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2" /><path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2" /></svg> Career</button><button data-cat="business"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2" /><path d="M8 6h8M8 11h2m4 0h2M8 15h2m4 0h2M8 19h2m4 0h2" /></svg> Business</button><button data-cat="education"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m2 10 10-5 10 5-10 5-10-5Z" /><path d="M6 12v5c4 3 8 3 12 0v-5m4-2v6" /></svg> Education</button><button data-cat="creator"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m16 4 4 4L8 20H4v-4L16 4Z" /><path d="m14 6 4 4" /></svg> Creator</button>
-      </div>
+      
+<div class="category-tabs" id="categoryTabs">
+  <button class="active" data-cat="all">
+    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="3" width="8" height="8" rx="2"/>
+      <rect x="13" y="3" width="8" height="8" rx="2"/>
+      <rect x="3" y="13" width="8" height="8" rx="2"/>
+      <rect x="13" y="13" width="8" height="8" rx="2"/>
+    </svg> All Tools
+  </button>
+  <button data-cat="pdf">
+    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 2h8l5 5v14H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/>
+      <path d="M14 2v6h5M8 12h8M8 16h6M8 19h4"/>
+    </svg> PDF & Document
+  </button>
+  <button data-cat="photo">
+    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 8a2 2 0 0 1 2-2h3l2-3h4l2 3h3a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>
+      <circle cx="12" cy="13" r="4"/>
+      <circle cx="12" cy="13" r="1.5"/>
+    </svg> Photo & Image
+  </button>
+  <button data-cat="ai">
+    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z"/>
+      <path d="m19 2 .8 2.2L22 5l-2.2.8L19 8l-.8-2.2L16 5l2.2-.8Z"/>
+    </svg> AI Tools
+  </button>
+  <button data-cat="career">
+    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="7" width="18" height="14" rx="2"/>
+      <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2"/>
+    </svg> Career
+  </button>
+  <button data-cat="business">
+    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="4" y="2" width="16" height="20" rx="3"/>
+      <rect x="7" y="5" width="10" height="4" rx="1"/>
+      <path d="M8 13h2m4 0h2M8 17h2m4 0h2"/>
+    </svg> Business
+  </button>
+  <button data-cat="education">
+    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m2 9 10-6 10 6-10 6Z"/>
+      <path d="M6 12v5c4 3 8 3 12 0v-5M22 9v7"/>
+      <path d="M19 18h3"/>
+    </svg> Education
+  </button>
+  <button data-cat="creator">
+    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m14 4 6 6L9 21H3v-6Z"/>
+      <path d="m12 6 6 6M3 21l6-6"/>
+      <path d="m18 2 1 2 2 1-2 1-1 2-1-2-2-1 2-1Z"/>
+    </svg> Creator
+  </button>
+</div>
+
+        
       <div class="tool-grid" id="toolGrid">
         <article class="tool-card" data-cat="pdf" data-name="PDF to Word"><div class="tool-icon violet"><svg class="ui-icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h8" /></svg></div><span class="tool-tag">PDF & DOCS</span><h3>PDF to Word</h3><p>Convert PDF documents into editable Word files.</p><a href="#" class="tool-action">Open tool <b>→</b></a></article>
         <article class="tool-card" data-cat="pdf" data-name="Merge PDF"><div class="tool-icon blue"><svg class="ui-icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h8" /></svg></div><span class="tool-tag">PDF & DOCS</span><h3>Merge PDF</h3><p>Combine multiple PDF files into one document.</p><a href="#" class="tool-action">Open tool <b>→</b></a></article>
