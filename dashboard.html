@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="bn">
 <head>
@@ -11,6 +12,8 @@ header{background:#151d35;padding:18px;display:flex;justify-content:space-betwee
 h1{font-size:21px;margin:0;color:#65d5ff}
 button{border:0;border-radius:8px;padding:11px 15px;background:#168bd0;color:white;font-weight:bold;cursor:pointer}
 button:hover{opacity:.85}
+.header-actions{display:flex;gap:10px;flex-wrap:wrap}
+.home-btn{background:#087fb8}
 .wrap{max-width:1100px;margin:22px auto;padding:0 14px}
 .welcome{background:linear-gradient(120deg,#173d69,#34235f);padding:22px;border-radius:14px;margin-bottom:18px}
 .welcome h2{margin:0 0 8px}
@@ -27,13 +30,21 @@ label{font-size:14px;color:#c5d2ed}
 .ad{background:#202d4b;padding:13px;border-radius:9px;margin:10px 0}
 .muted{color:#aab8d4;font-size:14px}
 .danger{background:#bd3548}
-@media(max-width:650px){.layout{grid-template-columns:1fr}nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}nav button{margin:0}}
+@media(max-width:650px){
+.layout{grid-template-columns:1fr}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+nav button{margin:0}
+}
 </style>
 </head>
 <body>
+
 <header>
   <h1>SmartTools BD</h1>
-  <button class="danger" onclick="logout()">Logout</button>
+  <div class="header-actions">
+    <button class="home-btn" onclick="location.href='/'">← Home Page</button>
+    <button class="danger" onclick="logout()">Logout</button>
+  </div>
 </header>
 
 <div class="wrap">
@@ -78,16 +89,22 @@ label{font-size:14px;color:#c5d2ed}
             <option>চাকরি ও নিয়োগ</option>
             <option>সার্ভিস ও অন্যান্য</option>
           </select>
+
           <label>Ad Title</label>
           <input id="title" required placeholder="বিজ্ঞাপনের শিরোনাম">
+
           <label>Description</label>
           <textarea id="description" rows="4" required placeholder="বিস্তারিত লিখুন"></textarea>
+
           <label>Price</label>
           <input id="price" type="number" min="0" placeholder="মূল্য">
+
           <label>Location</label>
           <input id="location" required placeholder="আপনার এলাকা">
+
           <label>Contact Number</label>
           <input id="contact" required placeholder="মোবাইল নম্বর">
+
           <button type="submit">Submit Ad</button>
         </form>
         <div id="adMessage"></div>
@@ -161,10 +178,12 @@ async function loadProfile(){
   try{
     const data=await api("/api/me");
     const user=data.user || data.data?.user || data;
+
     document.getElementById("fullName").textContent=user.full_name || user.name || "—";
     document.getElementById("username").textContent=user.username || "—";
     document.getElementById("email").textContent=user.email || "—";
     document.getElementById("phone").textContent=user.phone || "—";
+
     document.getElementById("welcomeText").textContent=
       "স্বাগতম, " + (user.full_name || user.username || "User");
   }catch(error){
@@ -175,23 +194,30 @@ async function loadProfile(){
 async function loadAds(){
   const box=document.getElementById("adsList");
   box.textContent="লোড হচ্ছে...";
+
   try{
     const data=await api("/api/my-ads");
     const ads=data.ads || data.data?.ads || [];
+
     if(!ads.length){
       box.textContent="আপনার কোনো বিজ্ঞাপন নেই।";
       return;
     }
+
     box.innerHTML="";
     ads.forEach(ad=>{
       const item=document.createElement("div");
       item.className="ad";
+
       const title=document.createElement("h3");
       title.textContent=ad.title || "বিজ্ঞাপন";
+
       const desc=document.createElement("p");
       desc.textContent=ad.description || "";
+
       const status=document.createElement("p");
       status.textContent="Status: " + (ad.status || "Pending");
+
       item.append(title,desc,status);
       box.appendChild(item);
     });
@@ -202,6 +228,7 @@ async function loadAds(){
 
 document.getElementById("adForm").addEventListener("submit",async function(e){
   e.preventDefault();
+
   const message=document.getElementById("adMessage");
   message.textContent="জমা হচ্ছে...";
 
@@ -219,6 +246,7 @@ document.getElementById("adForm").addEventListener("submit",async function(e){
       method:"POST",
       body:JSON.stringify(payload)
     });
+
     message.textContent=result.message || "বিজ্ঞাপন জমা হয়েছে।";
     this.reset();
   }catch(error){
@@ -230,10 +258,12 @@ async function logout(){
   try{
     await api("/api/logout",{method:"POST",body:"{}"});
   }catch(e){}
+
   localStorage.removeItem(TOKEN_KEY);
   localStorage.removeItem(USER_KEY);
   localStorage.removeItem("smarttools_token");
   localStorage.removeItem("smarttools_user");
+
   location.href="/";
 }
 
