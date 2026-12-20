@@ -1,3 +1,4 @@
+
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => document.querySelectorAll(selector);
 const API_BASE = 'https://smarttools-bd.jhonabraham4450.workers.dev';
@@ -36,7 +37,6 @@ $('#searchBtn').addEventListener('click', doSearch);
 $('#siteSearch').addEventListener('keydown', (e) => {
   if (e.key === 'Enter') doSearch();
 });
-
 $$('.quick-tags button').forEach((button) => button.addEventListener('click', () => {
   $('#siteSearch').value = button.dataset.search;
   doSearch();
@@ -119,6 +119,28 @@ function setAuthMode(mode) {
   $('#accountArea').hidden = true;
 }
 
+function addDashboardLink() {
+  const accountArea = $('#accountArea');
+  const logoutButton = $('#logoutBtn');
+  if (!accountArea || !logoutButton) return;
+
+  let dashboardLink = $('#dashboardLink');
+
+  if (!dashboardLink) {
+    dashboardLink = document.createElement('a');
+    dashboardLink.id = 'dashboardLink';
+    dashboardLink.href = '/dashboard.html';
+    dashboardLink.textContent = 'User Dashboard';
+    dashboardLink.className = 'btn btn-primary full';
+    dashboardLink.style.display = 'block';
+    dashboardLink.style.textAlign = 'center';
+    dashboardLink.style.textDecoration = 'none';
+    dashboardLink.style.marginBottom = '10px';
+
+    accountArea.insertBefore(dashboardLink, logoutButton);
+  }
+}
+
 function showAccount(user) {
   if (user) updateHeaderAccount(user);
   else {
@@ -131,27 +153,8 @@ function showAccount(user) {
 
   $('#authArea').hidden = true;
   $('#accountArea').hidden = false;
+  addDashboardLink();
   $('#modalTitle').textContent = 'My Account';
-
-  let dashboardLink = document.getElementById('userDashboardLink');
-
-  if (!dashboardLink) {
-    dashboardLink = document.createElement('a');
-    dashboardLink.id = 'userDashboardLink';
-    dashboardLink.href = '/dashboard.html';
-    dashboardLink.className = 'btn btn-primary full';
-    dashboardLink.textContent = 'User Dashboard';
-    dashboardLink.style.display = 'block';
-    dashboardLink.style.textAlign = 'center';
-    dashboardLink.style.textDecoration = 'none';
-    dashboardLink.style.margin = '12px 0';
-
-    const logoutButton = document.getElementById('logoutBtn');
-
-    if (logoutButton && logoutButton.parentNode) {
-      logoutButton.parentNode.insertBefore(dashboardLink, logoutButton);
-    }
-  }
 
   if (user) {
     $('#accountName').textContent = user.full_name || user.username || 'Member';
@@ -204,7 +207,6 @@ async function submitAuth(event) {
       identifier: $('#identifier').value.trim(),
       password
     };
-
     endpoint = '/api/login';
   }
 
