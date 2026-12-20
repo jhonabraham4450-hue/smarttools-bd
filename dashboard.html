@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartTools BD - User Dashboard</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#eef2ff;font-family:Arial,sans-serif}
+header{background:#151d35;padding:18px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+h1{font-size:21px;margin:0;color:#65d5ff}
+button{border:0;border-radius:8px;padding:11px 15px;background:#168bd0;color:white;font-weight:bold;cursor:pointer}
+button:hover{opacity:.85}
+.wrap{max-width:1100px;margin:22px auto;padding:0 14px}
+.welcome{background:linear-gradient(120deg,#173d69,#34235f);padding:22px;border-radius:14px;margin-bottom:18px}
+.welcome h2{margin:0 0 8px}
+.layout{display:grid;grid-template-columns:220px 1fr;gap:16px}
+nav,.panel{background:#151d35;border:1px solid #293653;border-radius:12px;padding:16px}
+nav button{display:block;width:100%;text-align:left;margin:7px 0;background:#202d4b}
+nav button.active{background:#087fb8}
+.panel h2{margin-top:0}
+.page{display:none}
+.page.active{display:block}
+input,textarea,select{width:100%;padding:12px;margin:7px 0 14px;background:#0c1428;color:white;border:1px solid #344563;border-radius:8px}
+label{font-size:14px;color:#c5d2ed}
+.info{background:#202d4b;padding:13px;border-radius:8px;margin:10px 0;overflow-wrap:anywhere}
+.ad{background:#202d4b;padding:13px;border-radius:9px;margin:10px 0}
+.muted{color:#aab8d4;font-size:14px}
+.danger{background:#bd3548}
+@media(max-width:650px){.layout{grid-template-columns:1fr}nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}nav button{margin:0}}
+</style>
+</head>
+<body>
+<header>
+  <h1>SmartTools BD</h1>
+  <button class="danger" onclick="logout()">Logout</button>
+</header>
+
+<div class="wrap">
+  <div class="welcome">
+    <h2>আপনার Dashboard</h2>
+    <div id="welcomeText">লোড হচ্ছে...</div>
+  </div>
+
+  <div class="layout">
+    <nav>
+      <button class="active" onclick="showPage('profile',this)">My Profile</button>
+      <button onclick="showPage('ads',this)">My Ads</button>
+      <button onclick="showPage('post',this)">Post New Ad</button>
+      <button onclick="showPage('payments',this)">My Payments</button>
+      <button onclick="showPage('settings',this)">Account Settings</button>
+    </nav>
+
+    <main class="panel">
+      <section class="page active" id="profile">
+        <h2>My Profile</h2>
+        <div class="info">নাম: <strong id="fullName">—</strong></div>
+        <div class="info">Username: <strong id="username">—</strong></div>
+        <div class="info">Email: <strong id="email">—</strong></div>
+        <div class="info">Phone: <strong id="phone">—</strong></div>
+      </section>
+
+      <section class="page" id="ads">
+        <h2>My Ads</h2>
+        <button onclick="loadAds()">Refresh Ads</button>
+        <div id="adsList" class="muted">আপনার বিজ্ঞাপন লোড হচ্ছে...</div>
+      </section>
+
+      <section class="page" id="post">
+        <h2>Post New Ad</h2>
+        <form id="adForm">
+          <label>Category</label>
+          <select id="category" required>
+            <option value="">Category নির্বাচন করুন</option>
+            <option>পণ্য বিক্রি</option>
+            <option>মোবাইল ও ইলেকট্রনিক্স</option>
+            <option>গাড়ি ও মোটরসাইকেল</option>
+            <option>চাকরি ও নিয়োগ</option>
+            <option>সার্ভিস ও অন্যান্য</option>
+          </select>
+          <label>Ad Title</label>
+          <input id="title" required placeholder="বিজ্ঞাপনের শিরোনাম">
+          <label>Description</label>
+          <textarea id="description" rows="4" required placeholder="বিস্তারিত লিখুন"></textarea>
+          <label>Price</label>
+          <input id="price" type="number" min="0" placeholder="মূল্য">
+          <label>Location</label>
+          <input id="location" required placeholder="আপনার এলাকা">
+          <label>Contact Number</label>
+          <input id="contact" required placeholder="মোবাইল নম্বর">
+          <button type="submit">Submit Ad</button>
+        </form>
+        <div id="adMessage"></div>
+      </section>
+
+      <section class="page" id="payments">
+        <h2>My Payments</h2>
+        <div class="info">পেমেন্ট হিস্টোরি দেখানোর জন্য সার্ভারে আলাদা API যুক্ত করতে হবে।</div>
+      </section>
+
+      <section class="page" id="settings">
+        <h2>Account Settings</h2>
+        <div class="info">বর্তমানে আপনার অ্যাকাউন্টের তথ্য দেখা যাবে। তথ্য পরিবর্তনের সুবিধা পরবর্তী ধাপে যুক্ত করা হবে।</div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<script>
+"use strict";
+
+const API_BASE = "https://smarttools-bd.jhonabraham4450.workers.dev";
+const TOKEN_KEY = "smarttools_bd_token";
+const USER_KEY = "smarttools_bd_user";
+
+function getToken(){
+  return localStorage.getItem(TOKEN_KEY) ||
+         localStorage.getItem("smarttools_token") || "";
+}
+
+function getUser(){
+  try {
+    return JSON.parse(
+      localStorage.getItem(USER_KEY) ||
+      localStorage.getItem("smarttools_user") || "{}"
+    );
+  } catch(e) {
+    return {};
+  }
+}
+
+async function api(path, options={}){
+  const response = await fetch(API_BASE + path, {
+    ...options,
+    headers:{
+      "Content-Type":"application/json",
+      "Authorization":"Bearer " + getToken(),
+      ...(options.headers || {})
+    }
+  });
+
+  const data = await response.json().catch(()=>({}));
+  if(!response.ok) throw new Error(data.message || data.error || "Request failed");
+  return data;
+}
+
+function showPage(id, button){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  if(button) button.classList.add("active");
+  if(id==="ads") loadAds();
+}
+
+async function loadProfile(){
+  if(!getToken()){
+    location.href="/";
+    return;
+  }
+
+  try{
+    const data=await api("/api/me");
+    const user=data.user || data.data?.user || data;
+    document.getElementById("fullName").textContent=user.full_name || user.name || "—";
+    document.getElementById("username").textContent=user.username || "—";
+    document.getElementById("email").textContent=user.email || "—";
+    document.getElementById("phone").textContent=user.phone || "—";
+    document.getElementById("welcomeText").textContent=
+      "স্বাগতম, " + (user.full_name || user.username || "User");
+  }catch(error){
+    document.getElementById("welcomeText").textContent=error.message;
+  }
+}
+
+async function loadAds(){
+  const box=document.getElementById("adsList");
+  box.textContent="লোড হচ্ছে...";
+  try{
+    const data=await api("/api/my-ads");
+    const ads=data.ads || data.data?.ads || [];
+    if(!ads.length){
+      box.textContent="আপনার কোনো বিজ্ঞাপন নেই।";
+      return;
+    }
+    box.innerHTML="";
+    ads.forEach(ad=>{
+      const item=document.createElement("div");
+      item.className="ad";
+      const title=document.createElement("h3");
+      title.textContent=ad.title || "বিজ্ঞাপন";
+      const desc=document.createElement("p");
+      desc.textContent=ad.description || "";
+      const status=document.createElement("p");
+      status.textContent="Status: " + (ad.status || "Pending");
+      item.append(title,desc,status);
+      box.appendChild(item);
+    });
+  }catch(error){
+    box.textContent=error.message;
+  }
+}
+
+document.getElementById("adForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  const message=document.getElementById("adMessage");
+  message.textContent="জমা হচ্ছে...";
+
+  const payload={
+    category:document.getElementById("category").value,
+    title:document.getElementById("title").value.trim(),
+    description:document.getElementById("description").value.trim(),
+    price:document.getElementById("price").value,
+    location:document.getElementById("location").value.trim(),
+    contact:document.getElementById("contact").value.trim()
+  };
+
+  try{
+    const result=await api("/api/ads",{
+      method:"POST",
+      body:JSON.stringify(payload)
+    });
+    message.textContent=result.message || "বিজ্ঞাপন জমা হয়েছে।";
+    this.reset();
+  }catch(error){
+    message.textContent="সমস্যা: " + error.message;
+  }
+});
+
+async function logout(){
+  try{
+    await api("/api/logout",{method:"POST",body:"{}"});
+  }catch(e){}
+  localStorage.removeItem(TOKEN_KEY);
+  localStorage.removeItem(USER_KEY);
+  localStorage.removeItem("smarttools_token");
+  localStorage.removeItem("smarttools_user");
+  location.href="/";
+}
+
+loadProfile();
+</script>
+</body>
+</html>
