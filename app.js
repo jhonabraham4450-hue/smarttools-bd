@@ -1,363 +1,301 @@
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => document.querySelectorAll(selector);
+const API_BASE = 'https://smarttools-bd.jhonabraham4450.workers.dev';
 
-/* SmartTools BD - Frontend JavaScript */
+const menu = $('#menuToggle');
+const nav = $('#mainNav');
+menu.addEventListener('click', () => nav.classList.toggle('open'));
 
-const API_BASE = "https://smarttools-bd.jhonabraham4450-hue.workers.dev";
-const TOKEN_KEY = "smarttools_bd_token";
-const USER_KEY = "smarttools_bd_user";
+$('#categoryTabs').addEventListener('click', (e) => {
+  const button = e.target.closest('button[data-cat]');
+  if (!button) return;
+  $$('#categoryTabs button').forEach((item) => item.classList.remove('active'));
+  button.classList.add('active');
+  filterTools(button.dataset.cat, $('#siteSearch').value);
+});
 
-const $ = (id) => document.getElementById(id);
+function filterTools(category, query) {
+  let count = 0;
+  $$('.tool-card').forEach((card) => {
+    const categoryMatch = category === 'all' || card.dataset.cat === category;
+    const textMatch = card.dataset.name.toLowerCase().includes(query.toLowerCase()) || card.textContent.toLowerCase().includes(query.toLowerCase());
+    card.hidden = !(categoryMatch && textMatch);
+    if (!card.hidden) count++;
+  });
+  $('#emptyState').hidden = count > 0;
+}
 
-const accountBtn = $("accountBtn");
-const modalBackdrop = $("modalBackdrop");
-const modalClose = $("modalClose");
-const loginTab = $("loginTab");
-const registerTab = $("registerTab");
-const authForm = $("authForm");
-const authArea = $("authArea");
-const accountArea = $("accountArea");
-const authMessage = $("authMessage");
-const authSubmit = $("authSubmit");
+function doSearch() {
+  const query = $('#siteSearch').value.trim();
+  const category = $('#categoryTabs button.active')?.dataset.cat || 'all';
+  filterTools(category, query);
+  $('#tools').scrollIntoView({ behavior: 'smooth' });
+}
 
-let isRegisterMode = false;
-let currentUser = null;
+$('#searchBtn').addEventListener('click', doSearch);
+$('#siteSearch').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') doSearch();
+});
 
-/* API request helper */
-async function apiRequest(path, options = {}) {
-  const token = localStorage.getItem(TOKEN_KEY);
+$$('.quick-tags button').forEach((button) => button.addEventListener('click', () => {
+  $('#siteSearch').value = button.dataset.search;
+  doSearch();
+}));
 
-  const headers = {
-    "Content-Type": "application/json",
-    ...(options.headers || {})
-  };
+const backdrop = $('#modalBackdrop');
+let authMode = 'login';
 
-  if (token) {
-    headers.Authorization = `Bearer ${token}`;
+function updateHeaderAccount(user) {
+  const button = $('#loginBtn');
+  if (!button) return;
+  button.classList.toggle('profile-login-btn', !!user);
+  button.replaceChildren();
+
+  if (!user) {
+    button.textContent = 'Login / Register';
+    button.setAttribute('aria-label', 'Login / Register');
+    return;
   }
 
-  const response = await fetch(API_BASE + path, {
-    ...options,
-    headers
-  });
+  const avatar = document.createElement('span');
+  avatar.className = 'profile-avatar';
+  avatar.innerHTML = '<svg class="ui-icon" aria-hidden="true"><use href="#i-user"></use></svg>';
 
-  let data;
+  const details = document.createElement('span');
+  details.className = 'profile-details';
+
+  const name = document.createElement('strong');
+  name.textContent = user.full_name || user.name || user.username || 'Member';
+
+  const username = document.createElement('small');
+  username.textContent = '@' + (user.username || 'member');
+
+  details.append(name, username);
+  button.append(avatar, details);
+  button.setAttribute('aria-label', 'My Account: ' + name.textContent + ', ' + username.textContent);
+}
+
+(function restoreHeaderAccount() {
+  if (!localStorage.getItem('smarttools_token')) {
+    updateHeaderAccount(null);
+    return;
+  }
 
   try {
-    data = await response.json();
-  } catch {
-    throw new Error("Server response পাওয়া যায়নি।");
+    const savedUser = JSON.parse(localStorage.getItem('smarttools_user') || '{}');
+    updateHeaderAccount(savedUser && Object.keys(savedUser).length ? savedUser : { username: 'Account' });
+  } catch (_) {
+    updateHeaderAccount({ username: 'Account' });
   }
+})();
 
-  if (!response.ok || data.success === false) {
-    throw new Error(data.message || "Request failed.");
-  }
-
-  return data;
-}
-
-/* Save login information */
-function saveLogin(data) {
-  if (!data.token || !data.user) {
-    throw new Error("Login token বা user information পাওয়া যায়নি।");
-  }
-
-  localStorage.setItem(TOKEN_KEY, data.token);
-  localStorage.setItem(USER_KEY, JSON.stringify(data.user));
-
-  currentUser = data.user;
-  showAccount();
-}
-
-/* Clear login information */
-function clearLogin() {
-  localStorage.removeItem(TOKEN_KEY);
-  localStorage.removeItem(USER_KEY);
-
-  currentUser = null;
-  showLoginForm();
-}
-
-/* Show logged-in account */
-function showAccount() {
-  if (!currentUser) return;
-
-  authArea.hidden = true;
-  accountArea.hidden = false;
-
-  const name = currentUser.full_name || currentUser.username || "User";
-
-  $("accountName").textContent = name;
-  $("accountUsername").textContent = currentUser.username || "";
-
-  accountBtn.textContent = name;
-}
-
-/* Show login/register form */
-function showLoginForm() {
-  authArea.hidden = false;
-  accountArea.hidden = true;
-  accountBtn.textContent = "Login / Register";
-}
-
-/* Open account modal */
 function openModal() {
-  modalBackdrop.hidden = false;
-
-  if (currentUser) {
-    showAccount();
-  } else {
-    showLoginForm();
-  }
+  backdrop.hidden = false;
+  if (localStorage.getItem('smarttools_token')) showAccount();
+  else setAuthMode('login');
 }
 
-/* Close account modal */
 function closeModal() {
-  modalBackdrop.hidden = true;
+  backdrop.hidden = true;
 }
 
-accountBtn.addEventListener("click", openModal);
-modalClose.addEventListener("click", closeModal);
+function setAuthMode(mode) {
+  authMode = mode;
+  $('#modalTitle').textContent = mode === 'register' ? 'Create Your Account' : 'Login to SmartTools BD';
+  $('#loginTab').classList.toggle('active', mode === 'login');
+  $('#registerTab').classList.toggle('active', mode === 'register');
+  $('#fullNameWrap').hidden = mode !== 'register';
+  $('#registerExtra').hidden = mode !== 'register';
+  $('#identifierLabel').textContent = mode === 'register' ? 'Login Identifier (email/mobile optional)' : 'Username / Email / Mobile';
+  $('#identifier').placeholder = mode === 'register' ? 'আপনার username নিচে দিন' : 'Username, email or mobile';
+  $('#identifier').required = mode === 'login';
+  $('#newUsername').required = mode === 'register';
+  $('#fullName').required = mode === 'register';
+  $('#authSubmit').textContent = mode === 'register' ? 'Create Account' : 'Login';
+  $('#password').autocomplete = mode === 'register' ? 'new-password' : 'current-password';
+  $('#authMessage').textContent = '';
+  $('#authForm').reset();
+  $('#authArea').hidden = false;
+  $('#accountArea').hidden = true;
+}
 
-modalBackdrop.addEventListener("click", (event) => {
-  if (event.target === modalBackdrop) {
-    closeModal();
+function showAccount(user) {
+  if (user) updateHeaderAccount(user);
+  else {
+    try {
+      updateHeaderAccount(JSON.parse(localStorage.getItem('smarttools_user') || '{}'));
+    } catch (_) {
+      updateHeaderAccount({ username: 'Account' });
+    }
   }
-});
 
-/* Switch login/register mode */
-function setAuthMode(registerMode) {
-  isRegisterMode = registerMode;
+  $('#authArea').hidden = true;
+  $('#accountArea').hidden = false;
+  $('#modalTitle').textContent = 'My Account';
 
-  authForm.reset();
-  authMessage.textContent = "";
+  let dashboardLink = document.getElementById('userDashboardLink');
 
-  loginTab.classList.toggle("active", !registerMode);
-  registerTab.classList.toggle("active", registerMode);
+  if (!dashboardLink) {
+    dashboardLink = document.createElement('a');
+    dashboardLink.id = 'userDashboardLink';
+    dashboardLink.href = '/dashboard.html';
+    dashboardLink.className = 'btn btn-primary full';
+    dashboardLink.textContent = 'User Dashboard';
+    dashboardLink.style.display = 'block';
+    dashboardLink.style.textAlign = 'center';
+    dashboardLink.style.textDecoration = 'none';
+    dashboardLink.style.margin = '12px 0';
 
-  $("fullNameWrap").hidden = !registerMode;
-  $("registerExtra").hidden = !registerMode;
+    const logoutButton = document.getElementById('logoutBtn');
 
-  $("identifier").hidden = registerMode;
-  $("identifierLabel").hidden = registerMode;
+    if (logoutButton && logoutButton.parentNode) {
+      logoutButton.parentNode.insertBefore(dashboardLink, logoutButton);
+    }
+  }
 
-  $("identifier").required = !registerMode;
-  $("newUsername").required = registerMode;
-  $("fullName").required = registerMode;
-
-  $("password").autocomplete = registerMode
-    ? "new-password"
-    : "current-password";
-
-  $("password").minLength = 8;
-
-  $("modalTitle").textContent = registerMode
-    ? "Create Your Account"
-    : "Welcome to SmartTools BD";
-
-  authSubmit.textContent = registerMode
-    ? "Create Account"
-    : "Login";
+  if (user) {
+    $('#accountName').textContent = user.full_name || user.username || 'Member';
+    $('#accountUsername').textContent = user.username || '—';
+    localStorage.setItem('smarttools_user', JSON.stringify(user));
+  } else {
+    try {
+      const saved = JSON.parse(localStorage.getItem('smarttools_user') || '{}');
+      $('#accountName').textContent = saved.full_name || saved.username || 'Member';
+      $('#accountUsername').textContent = saved.username || '—';
+    } catch (_) {
+      $('#accountName').textContent = 'Member';
+      $('#accountUsername').textContent = '—';
+    }
+  }
 }
 
-loginTab.addEventListener("click", () => {
-  setAuthMode(false);
-});
-
-registerTab.addEventListener("click", () => {
-  setAuthMode(true);
-});
-
-/* Login and registration */
-authForm.addEventListener("submit", async (event) => {
+async function submitAuth(event) {
   event.preventDefault();
 
-  authMessage.textContent = "Please wait...";
-  authSubmit.disabled = true;
+  const message = $('#authMessage');
+  const submit = $('#authSubmit');
+  const password = $('#password').value;
 
-  try {
-    const password = $("password").value;
+  let payload;
+  let endpoint;
 
-    let endpoint;
-    let payload;
+  if (authMode === 'register') {
+    payload = {
+      full_name: $('#fullName').value.trim(),
+      username: $('#newUsername').value.trim(),
+      email: $('#email').value.trim(),
+      phone: $('#phone').value.trim(),
+      password
+    };
 
-    if (isRegisterMode) {
-      endpoint = "/api/register";
+    endpoint = '/api/register';
 
-      payload = {
-        full_name: $("fullName").value.trim(),
-        username: $("newUsername").value.trim(),
-        phone: $("phone").value.trim(),
-        email: $("email").value.trim(),
-        password: password
-      };
-
-      if (!payload.full_name || !payload.username || !password) {
-        throw new Error("Full name, username এবং password দিন।");
-      }
-
-      if (password.length < 8) {
-        throw new Error("Password কমপক্ষে ৮ অক্ষরের হতে হবে।");
-      }
-
-    } else {
-      endpoint = "/api/login";
-
-      payload = {
-        identifier: $("identifier").value.trim(),
-        password: password
-      };
-
-      if (!payload.identifier || !password) {
-        throw new Error("Username / Email / Mobile এবং password দিন।");
-      }
+    if (payload.username.length < 3) {
+      message.textContent = 'Username কমপক্ষে ৩ অক্ষরের হতে হবে।';
+      return;
     }
 
-    const data = await apiRequest(endpoint, {
-      method: "POST",
+    if (password.length < 8) {
+      message.textContent = 'Password কমপক্ষে ৮ অক্ষরের হতে হবে।';
+      return;
+    }
+  } else {
+    payload = {
+      identifier: $('#identifier').value.trim(),
+      password
+    };
+
+    endpoint = '/api/login';
+  }
+
+  submit.disabled = true;
+  submit.textContent = 'Please wait...';
+  message.textContent = 'সংযোগ হচ্ছে...';
+
+  try {
+    const response = await fetch(API_BASE + endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
 
-    saveLogin(data);
+    const data = await response.json();
 
-    authMessage.textContent = data.message || "Successful!";
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || 'Request failed');
+    }
 
-    setTimeout(() => {
-      closeModal();
-      authForm.reset();
-    }, 800);
+    if (!data.token || !data.user) {
+      throw new Error('Server response is incomplete.');
+    }
+
+    localStorage.setItem('smarttools_token', data.token);
+    localStorage.setItem('smarttools_user', JSON.stringify(data.user));
+
+    message.textContent = data.message || 'Success';
+    showAccount(data.user);
 
   } catch (error) {
-    authMessage.textContent = error.message || "কিছু সমস্যা হয়েছে।";
+    message.textContent = error.message || 'Network error. আবার চেষ্টা করুন।';
   } finally {
-    authSubmit.disabled = false;
+    submit.disabled = false;
+    submit.textContent = authMode === 'register' ? 'Create Account' : 'Login';
   }
-});
+}
 
-/* Logout */
-$("logoutBtn").addEventListener("click", async () => {
-  const token = localStorage.getItem(TOKEN_KEY);
+async function logout() {
+  const token = localStorage.getItem('smarttools_token');
 
   try {
     if (token) {
-      await apiRequest("/api/logout", {
-        method: "POST",
-        body: JSON.stringify({})
+      await fetch(API_BASE + '/api/logout', {
+        method: 'POST',
+        headers: { Authorization: 'Bearer ' + token }
       });
     }
-  } catch (error) {
-    console.warn("Logout API:", error.message);
-  }
+  } catch (_) {}
 
-  clearLogin();
-  closeModal();
-});
-
-/* Check existing login */
-async function checkExistingLogin() {
-  const token = localStorage.getItem(TOKEN_KEY);
-
-  if (!token) {
-    showLoginForm();
-    return;
-  }
-
-  try {
-    const data = await apiRequest("/api/me", {
-      method: "GET"
-    });
-
-    currentUser = data.user;
-
-    localStorage.setItem(
-      USER_KEY,
-      JSON.stringify(data.user)
-    );
-
-    showAccount();
-
-  } catch (error) {
-    clearLogin();
-    console.warn("Session check:", error.message);
-  }
+  localStorage.removeItem('smarttools_token');
+  localStorage.removeItem('smarttools_user');
+  updateHeaderAccount(null);
+  setAuthMode('login');
 }
 
-/* Tool category filtering */
-const filterButtons = document.querySelectorAll(".filter-btn");
-const toolCards = document.querySelectorAll(".tool-card");
-const toolSearch = $("toolSearch");
-const emptyState = $("emptyState");
+$('#loginBtn').addEventListener('click', openModal);
 
-let selectedCategory = "all";
-
-function filterTools() {
-  const searchText = toolSearch.value.trim().toLowerCase();
-  let visibleCount = 0;
-
-  toolCards.forEach((card) => {
-    const category = card.dataset.cat || "";
-    const name = card.dataset.name || "";
-    const description = card.querySelector("p")?.textContent || "";
-
-    const categoryMatch =
-      selectedCategory === "all" ||
-      category === selectedCategory;
-
-    const searchMatch =
-      name.toLowerCase().includes(searchText) ||
-      description.toLowerCase().includes(searchText);
-
-    const visible = categoryMatch && searchMatch;
-
-    card.hidden = !visible;
-
-    if (visible) visibleCount++;
-  });
-
-  emptyState.hidden = visibleCount !== 0;
-}
-
-filterButtons.forEach((button) => {
-  button.addEventListener("click", () => {
-    selectedCategory = button.dataset.filter || "all";
-
-    filterButtons.forEach((item) => {
-      item.classList.toggle("active", item === button);
-    });
-
-    filterTools();
-  });
-});
-
-toolSearch.addEventListener("input", filterTools);
-
-/* Category card click */
-document.querySelectorAll(".category-card[data-filter]").forEach((card) => {
-  card.addEventListener("click", () => {
-    selectedCategory = card.dataset.filter;
-
-    filterButtons.forEach((button) => {
-      button.classList.toggle(
-        "active",
-        button.dataset.filter === selectedCategory
-      );
-    });
-
-    filterTools();
-  });
-});
-
-/* Marketplace login check */
-$("postAdBtn").addEventListener("click", () => {
-  if (!currentUser) {
+$('#postAdBtn').addEventListener('click', () => {
+  if (!localStorage.getItem('smarttools_token')) {
     openModal();
-    authMessage.textContent = "বিজ্ঞাপন দিতে আগে Login করুন।";
-    return;
+    setAuthMode('register');
+    $('#authMessage').textContent = 'বিজ্ঞাপন দিতে আগে একটি account তৈরি করুন।';
+  } else {
+    openModal();
+    $('#authMessage').textContent = 'আপনি লগইন করেছেন। বিজ্ঞাপন জমা দেওয়ার ফিচার পরের ধাপে যুক্ত হবে।';
+  }
+});
+
+$('#loginTab').addEventListener('click', () => setAuthMode('login'));
+$('#registerTab').addEventListener('click', () => setAuthMode('register'));
+$('#authForm').addEventListener('submit', submitAuth);
+$('#modalClose').addEventListener('click', closeModal);
+
+backdrop.addEventListener('click', (event) => {
+  if (event.target === backdrop) closeModal();
+});
+
+$('#logoutBtn').addEventListener('click', logout);
+
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && !backdrop.hidden) closeModal();
+});
+
+$$('.tool-action').forEach((link) => link.addEventListener('click', (event) => {
+  event.preventDefault();
+  openModal();
+
+  if (!localStorage.getItem('smarttools_token')) {
+    setAuthMode('login');
   }
 
-  alert("বিজ্ঞাপন জমা দেওয়ার ফর্ম পরবর্তী ধাপে যুক্ত করা হবে।");
-});
-
-/* Start application */
-document.addEventListener("DOMContentLoaded", () => {
-  setAuthMode(false);
-  checkExistingLogin();
-});
+  $('#authMessage').textContent = 'এই Tool-এর কার্যকর ফিচার পরের ধাপে যুক্ত হবে।';
+}));
