@@ -171,12 +171,29 @@ nav button{margin:0}
 
 <section class="page" id="payments">
 <h2>My Payments</h2>
-<div class="info">পেমেন্ট হিস্টোরি দেখানোর ব্যবস্থা পরবর্তী ধাপে যুক্ত করা হবে।</div>
+<button type="button" onclick="loadPayments()">Refresh Payments</button>
+<div id="paymentsList" class="muted">পেমেন্ট হিস্টোরি লোড হচ্ছে...</div>
 </section>
 
 <section class="page" id="settings">
 <h2>Account Settings</h2>
-<div class="info">বর্তমানে আপনার অ্যাকাউন্টের তথ্য দেখা যাবে। তথ্য পরিবর্তনের সুবিধা পরবর্তী ধাপে যুক্ত করা হবে।</div>
+<form id="accountForm">
+<label>Full Name</label>
+<input id="accountName" required maxlength="100" placeholder="আপনার নাম">
+<label>Email</label>
+<input id="accountEmail" type="email" maxlength="150" placeholder="আপনার ইমেইল">
+<label>Phone</label>
+<input id="accountPhone" type="tel" maxlength="30" placeholder="মোবাইল নম্বর">
+<div class="info">পাসওয়ার্ড পরিবর্তন করতে নিচের তিনটি ঘর পূরণ করুন। পাসওয়ার্ড পরিবর্তন না করলে ফাঁকা রাখুন।</div>
+<label>Current Password (পাসওয়ার্ড পরিবর্তনের জন্য)</label>
+<input id="currentPassword" type="password" autocomplete="current-password" placeholder="বর্তমান পাসওয়ার্ড">
+<label>New Password</label>
+<input id="newPassword" type="password" minlength="8" autocomplete="new-password" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৮ অক্ষর)">
+<label>Confirm New Password</label>
+<input id="confirmPassword" type="password" minlength="8" autocomplete="new-password" placeholder="নতুন পাসওয়ার্ড আবার লিখুন">
+<button type="submit" id="saveAccountBtn">Save Changes</button>
+</form>
+<div id="accountMessage" class="message" role="status"></div>
 </section>
 
 </main>
@@ -271,11 +288,105 @@ async function loadProfile(){
 
     document.getElementById("welcomeText").textContent=
       "স্বাগতম, " + (user.full_name || user.username || "User");
+    fillAccountForm(user);
 
   }catch(error){
     document.getElementById("welcomeText").textContent=error.message;
   }
 }
+
+/* My payment history */
+async function loadPayments(){
+  const box=document.getElementById("paymentsList");
+  box.textContent="পেমেন্ট হিস্টোরি লোড হচ্ছে...";
+  try{
+    const data=await api("/api/my-payments");
+    const payments=data.payments || [];
+    if(!payments.length){
+      box.textContent="এখনও কোনো পেমেন্ট রেকর্ড পাওয়া যায়নি।";
+      return;
+    }
+    box.innerHTML="";
+    payments.forEach(payment=>{
+      const item=document.createElement("div");
+      item.className="ad";
+      const title=document.createElement("h3");
+      title.textContent=payment.purpose || "Payment";
+      const amount=document.createElement("p");
+      amount.textContent="Amount: ৳"+Number(payment.amount || 0).toLocaleString("en-US");
+      const method=document.createElement("p");
+      method.textContent="Method: "+(payment.method || "—");
+      const txn=document.createElement("p");
+      txn.textContent="Transaction ID: "+(payment.transaction_id || "—");
+      const status=document.createElement("p");
+      status.textContent="Status: "+(payment.status || "pending");
+      const date=document.createElement("p");
+      date.className="muted";
+      date.textContent="Date: "+(payment.created_at || "—");
+      item.append(title,amount,method,txn,status,date);
+      box.appendChild(item);
+    });
+  }catch(error){
+    box.textContent="পেমেন্ট লোড করা যায়নি: "+error.message;
+  }
+}
+
+/* Load account fields from the authenticated profile */
+function fillAccountForm(user){
+  document.getElementById("accountName").value=user.full_name || user.name || "";
+  document.getElementById("accountEmail").value=user.email || "";
+  document.getElementById("accountPhone").value=user.phone || "";
+}
+
+document.getElementById("accountForm").addEventListener("submit",async function(e){
+  e.preventDefault();
+  const message=document.getElementById("accountMessage");
+  const button=document.getElementById("saveAccountBtn");
+  const currentPassword=document.getElementById("currentPassword").value;
+  const newPassword=document.getElementById("newPassword").value;
+  const confirmPassword=document.getElementById("confirmPassword").value;
+  if(newPassword || confirmPassword || currentPassword){
+    if(!currentPassword){
+      message.textContent="পাসওয়ার্ড পরিবর্তনের জন্য বর্তমান পাসওয়ার্ড লিখুন।";
+      return;
+    }
+    if(newPassword.length<8){
+      message.textContent="নতুন পাসওয়ার্ড কমপক্ষে ৮ অক্ষরের হতে হবে।";
+      return;
+    }
+    if(newPassword!==confirmPassword){
+      message.textContent="নতুন পাসওয়ার্ড ও Confirm Password মিলছে না।";
+      return;
+    }
+  }
+  button.disabled=true;
+  message.textContent="তথ্য সংরক্ষণ হচ্ছে...";
+  try{
+    const payload={
+      full_name:document.getElementById("accountName").value.trim(),
+      email:document.getElementById("accountEmail").value.trim(),
+      phone:document.getElementById("accountPhone").value.trim(),
+      current_password:currentPassword,
+      new_password:newPassword
+    };
+    const result=await api("/api/account/update",{
+      method:"POST",
+      body:JSON.stringify(payload)
+    });
+    const user=result.user || {};
+    document.getElementById("fullName").textContent=user.full_name || payload.full_name;
+    document.getElementById("email").textContent=user.email || payload.email || "—";
+    document.getElementById("phone").textContent=user.phone || payload.phone || "—";
+    document.getElementById("welcomeText").textContent="স্বাগতম, "+(user.full_name || payload.full_name);
+    this.reset();
+    fillAccountForm(user.full_name ? user : payload);
+    message.textContent=result.message || "Account settings saved successfully.";
+  }catch(error){
+    message.textContent="তথ্য সংরক্ষণ করা যায়নি: "+error.message;
+  }finally{
+    button.disabled=false;
+  }
+});
 
 /* Image selection and preview */
 
@@ -526,6 +637,7 @@ async function logout(){
 }
 
 loadProfile();
+if(document.getElementById("payments")) loadPayments();
 </script>
 </body>
 </html>
