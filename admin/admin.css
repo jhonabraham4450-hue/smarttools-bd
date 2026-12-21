@@ -338,3 +338,55 @@ footer {
     padding: 22px;
   }
 }
+
+.settings-group {
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: #141d38;
+}
+.settings-group h4 {
+  color: var(--cyan);
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+.settings-group label {
+  margin-top: 12px;
+}
+.settings-group input,
+.settings-group textarea,
+.settings-group select {
+  display: block;
+  margin-top: 6px;
+}
+.settings-group select {
+  width: 100%;
+  padding: 12px;
+  color: var(--text);
+  background: #101831;
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.settings-note {
+  margin-top: 12px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.settings-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.settings-actions button {
+  margin-top: 14px !important;
+}
+#settingsForm button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+@media (max-width: 520px) {
+  .settings-actions {
+    grid-template-columns: 1fr;
+  }
+}
