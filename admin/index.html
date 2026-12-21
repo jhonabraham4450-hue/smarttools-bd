@@ -6,11 +6,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#10152d">
   <title>SmartTools BD - Admin Dashboard</title>
+
   <link rel="stylesheet" href="./admin.css">
 </head>
+
 <body>
 
   <div class="admin-wrapper">
+
     <header class="admin-header">
       <div class="admin-brand">
         <span class="brand-icon">S</span>
@@ -19,21 +22,28 @@
           <p>Administration Panel</p>
         </div>
       </div>
-      <button id="logoutBtn" class="logout-btn" hidden>Logout</button>
+
+      <button id="logoutBtn" class="logout-btn" hidden>
+        Logout
+      </button>
     </header>
 
     <main>
+
       <section id="loginSection" class="login-section">
         <div class="login-card">
+
           <h2>Admin Login</h2>
           <p>অ্যাডমিন প্যানেলে প্রবেশ করুন</p>
 
           <form id="adminLoginForm">
+
             <label for="adminUsername">Admin Username</label>
             <input
               type="text"
               id="adminUsername"
               placeholder="Enter admin username"
+              autocomplete="username"
               required
             >
 
@@ -42,18 +52,22 @@
               type="password"
               id="adminPassword"
               placeholder="Enter password"
+              autocomplete="current-password"
               required
             >
 
             <button type="submit" id="loginBtn">
               LOGIN TO DASHBOARD
             </button>
+
             <p id="loginMessage" class="message"></p>
+
           </form>
         </div>
       </section>
 
       <section id="dashboardSection" hidden>
+
         <div class="welcome-section">
           <div>
             <h2>Admin Dashboard</h2>
@@ -66,6 +80,7 @@
           <h3>Overview</h3>
 
           <div class="stats-grid">
+
             <div class="stat-card">
               <span>Total Users</span>
               <strong id="totalUsers">0</strong>
@@ -95,6 +110,7 @@
               <span>Pending Payments</span>
               <strong id="pendingPayments">0</strong>
             </div>
+
           </div>
         </section>
 
@@ -205,6 +221,7 @@
           <h3>Website Settings</h3>
 
           <form id="settingsForm">
+
             <label for="siteName">Website Name</label>
             <input
               type="text"
@@ -223,17 +240,22 @@
 
             <button type="submit">Save Settings</button>
             <p id="settingsMessage" class="message"></p>
+
           </form>
         </section>
 
       </section>
+
     </main>
 
     <footer>
       <p>© 2026 SmartTools BD | Admin Panel</p>
     </footer>
+
   </div>
 
+  <!-- সঠিক JavaScript ফাইলের অবস্থান -->
   <script src="./admin/admin.js" defer></script>
+
 </body>
 </html>
