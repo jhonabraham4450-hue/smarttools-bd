@@ -262,6 +262,8 @@ function showPage(id,button){
   const back=document.getElementById("backPageBtn");
   back.classList.toggle("visible",!!previousPage);
   if(id==="ads") loadAds();
+  if(id==="payments") loadPayments();
+  if(id==="settings") loadProfile();
 }
 
 function goBackPage(){
@@ -369,7 +371,7 @@ document.getElementById("accountForm").addEventListener("submit",async function(
       current_password:currentPassword,
       new_password:newPassword
     };
-    const result=await api("/api/account/update",{
+    const result=await api("/api/account",{
       method:"POST",
       body:JSON.stringify(payload)
     });
