@@ -6,12 +6,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#10152d">
   <title>SmartTools BD - Admin Dashboard</title>
-  <link rel="stylesheet" href="admin.css">
+  <link rel="stylesheet" href="./Admin.css">
 </head>
 <body>
 
   <div class="admin-wrapper">
-
     <header class="admin-header">
       <div class="admin-brand">
         <span class="brand-icon">S</span>
@@ -24,8 +23,6 @@
     </header>
 
     <main>
-
-      <!-- ADMIN LOGIN -->
       <section id="loginSection" class="login-section">
         <div class="login-card">
           <h2>Admin Login</h2>
@@ -33,20 +30,10 @@
 
           <form id="adminLoginForm">
             <label for="adminUsername">Admin Username</label>
-            <input
-              type="text"
-              id="adminUsername"
-              placeholder="Enter admin username"
-              required
-            >
+            <input type="text" id="adminUsername" placeholder="Enter admin username" required>
 
             <label for="adminPassword">Password</label>
-            <input
-              type="password"
-              id="adminPassword"
-              placeholder="Enter password"
-              required
-            >
+            <input type="password" id="adminPassword" placeholder="Enter password" required>
 
             <button type="submit" id="loginBtn">LOGIN TO DASHBOARD</button>
             <p id="loginMessage" class="message"></p>
@@ -54,9 +41,7 @@
         </div>
       </section>
 
-      <!-- ADMIN DASHBOARD -->
       <section id="dashboardSection" hidden>
-
         <div class="welcome-section">
           <div>
             <h2>Admin Dashboard</h2>
@@ -65,44 +50,18 @@
           <span class="admin-status">ADMIN</span>
         </div>
 
-        <!-- OVERVIEW -->
         <section class="dashboard-section">
           <h3>Overview</h3>
-
           <div class="stats-grid">
-            <div class="stat-card">
-              <span>Total Users</span>
-              <strong id="totalUsers">0</strong>
-            </div>
-
-            <div class="stat-card">
-              <span>Active Users</span>
-              <strong id="activeUsers">0</strong>
-            </div>
-
-            <div class="stat-card">
-              <span>Total Ads</span>
-              <strong id="totalAds">0</strong>
-            </div>
-
-            <div class="stat-card">
-              <span>Pending Ads</span>
-              <strong id="pendingAds">0</strong>
-            </div>
-
-            <div class="stat-card">
-              <span>Login Records</span>
-              <strong id="totalLogins">0</strong>
-            </div>
-
-            <div class="stat-card">
-              <span>Pending Payments</span>
-              <strong id="pendingPayments">0</strong>
-            </div>
+            <div class="stat-card"><span>Total Users</span><strong id="totalUsers">0</strong></div>
+            <div class="stat-card"><span>Active Users</span><strong id="activeUsers">0</strong></div>
+            <div class="stat-card"><span>Total Ads</span><strong id="totalAds">0</strong></div>
+            <div class="stat-card"><span>Pending Ads</span><strong id="pendingAds">0</strong></div>
+            <div class="stat-card"><span>Login Records</span><strong id="totalLogins">0</strong></div>
+            <div class="stat-card"><span>Pending Payments</span><strong id="pendingPayments">0</strong></div>
           </div>
         </section>
 
-        <!-- NAVIGATION -->
         <nav class="admin-navigation">
           <button class="nav-btn active" data-page="overviewPage">Overview</button>
           <button class="nav-btn" data-page="usersPage">Users</button>
@@ -112,7 +71,6 @@
           <button class="nav-btn" data-page="settingsPage">Settings</button>
         </nav>
 
-        <!-- OVERVIEW PAGE -->
         <section id="overviewPage" class="admin-page">
           <h3>Dashboard Overview</h3>
           <p>SmartTools BD-এর সকল কার্যক্রম এখান থেকে পরিচালনা করুন।</p>
@@ -120,122 +78,71 @@
           <p id="dashboardMessage" class="message"></p>
         </section>
 
-        <!-- USERS PAGE -->
         <section id="usersPage" class="admin-page" hidden>
           <h3>User Management</h3>
           <button id="refreshUsers" class="refresh-btn">Refresh Users</button>
-
           <div class="table-container">
             <table>
-              <thead>
-                <tr>
-                  <th>ID</th>
-                  <th>Name</th>
-                  <th>Username</th>
-                  <th>Email / Phone</th>
-                  <th>Status</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody id="usersTableBody">
-                <tr><td colspan="6">No user data loaded.</td></tr>
-              </tbody>
+              <thead><tr><th>ID</th><th>Name</th><th>Username</th><th>Email / Phone</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="usersTableBody"><tr><td colspan="6">No user data loaded.</td></tr></tbody>
             </table>
           </div>
         </section>
 
-        <!-- LOGIN HISTORY PAGE -->
         <section id="historyPage" class="admin-page" hidden>
           <h3>Login History</h3>
           <button id="refreshHistory" class="refresh-btn">Refresh History</button>
-
           <div class="table-container">
             <table>
-              <thead>
-                <tr>
-                  <th>User</th>
-                  <th>Login Time</th>
-                  <th>Details</th>
-                </tr>
-              </thead>
-              <tbody id="historyTableBody">
-                <tr><td colspan="3">No login records loaded.</td></tr>
-              </tbody>
+              <thead><tr><th>User</th><th>Login Time</th><th>Details</th></tr></thead>
+              <tbody id="historyTableBody"><tr><td colspan="3">No login records loaded.</td></tr></tbody>
             </table>
           </div>
         </section>
 
-        <!-- ADS PAGE -->
         <section id="adsPage" class="admin-page" hidden>
           <h3>Advertisement Management</h3>
           <button id="refreshAds" class="refresh-btn">Refresh Ads</button>
-
           <div class="table-container">
             <table>
-              <thead>
-                <tr>
-                  <th>Ad Title</th>
-                  <th>Owner</th>
-                  <th>Category</th>
-                  <th>Status</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody id="adsTableBody">
-                <tr><td colspan="5">No advertisement data loaded.</td></tr>
-              </tbody>
+              <thead><tr><th>Ad Title</th><th>Owner</th><th>Category</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="adsTableBody"><tr><td colspan="5">No advertisement data loaded.</td></tr></tbody>
             </table>
           </div>
         </section>
 
-        <!-- PAYMENTS PAGE -->
         <section id="paymentsPage" class="admin-page" hidden>
           <h3>Payment Management</h3>
           <button id="refreshPayments" class="refresh-btn">Refresh Payments</button>
-
           <div class="table-container">
             <table>
-              <thead>
-                <tr>
-                  <th>User</th>
-                  <th>Amount</th>
-                  <th>Payment Method</th>
-                  <th>Status</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody id="paymentsTableBody">
-                <tr><td colspan="5">No payment data loaded.</td></tr>
-              </tbody>
+              <thead><tr><th>User</th><th>Amount</th><th>Payment Method</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="paymentsTableBody"><tr><td colspan="5">No payment data loaded.</td></tr></tbody>
             </table>
           </div>
         </section>
 
-        <!-- SETTINGS PAGE -->
         <section id="settingsPage" class="admin-page" hidden>
           <h3>Website Settings</h3>
-
           <form id="settingsForm">
             <label for="siteName">Website Name</label>
-            <input type="text" id="siteName" placeholder="SmartTools BD">
+            <input type="text" id="siteName" name="siteName" placeholder="SmartTools BD">
 
             <label for="siteNotice">Website Notice</label>
-            <textarea id="siteNotice" rows="4" placeholder="Enter website notice"></textarea>
+            <textarea id="siteNotice" name="siteNotice" rows="4" placeholder="Enter website notice"></textarea>
 
             <button type="submit">Save Settings</button>
             <p id="settingsMessage" class="message"></p>
           </form>
         </section>
-
       </section>
     </main>
 
     <footer>
       <p>© 2026 SmartTools BD | Admin Panel</p>
     </footer>
-
   </div>
 
-  <script src="admin.js"></script>
+  <script src="./Admin.js" defer></script>
 </body>
 </html>
