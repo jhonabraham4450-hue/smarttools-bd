@@ -371,59 +371,63 @@ async function changeStatus(action, id, status) {
 }
 
 async function loadSettings() {
-  message("settingsMessage", "Loading settings...");
+  message("settingsMessage", "Loading saved settings...");
 
   try {
     const result = await api("/api/admin/settings");
     settingsData = result.settings || {};
-
     const form = $("settingsForm");
 
     if (form) {
       Object.entries(settingsData).forEach(([key, value]) => {
         const field = form.elements.namedItem(key);
-
-        if (field && "value" in field) {
+        if (!field) return;
+        if (field instanceof RadioNodeList) return;
+        if (field.tagName === "SELECT" && (value === true || value === false)) {
+          field.value = String(value);
+        } else {
           field.value = value ?? "";
         }
       });
     }
 
-    message("settingsMessage", "Settings loaded.", true);
-
+    message("settingsMessage", "Saved settings loaded.", true);
   } catch (error) {
-    message("settingsMessage", error.message);
+    message("settingsMessage", error.message || "Settings load failed.");
   }
 }
 
 async function saveSettings(event) {
   event.preventDefault();
-
   const form = $("settingsForm");
   if (!form) return;
 
   const settings = {};
-
   Array.from(form.elements).forEach(field => {
-    if (field.name && !field.disabled) {
-      settings[field.name] = field.value;
-    }
+    if (!field.name || field.disabled) return;
+    settings[field.name] = field.value;
   });
+
+  const saveButton = form.querySelector('button[type="submit"]');
+  if (saveButton) {
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+  }
 
   try {
     const result = await api("/api/admin/settings", {
       method: "POST",
       body: JSON.stringify({ settings })
     });
-
-    message(
-      "settingsMessage",
-      result.message || "Settings saved successfully.",
-      true
-    );
-
+    settingsData = settings;
+    message("settingsMessage", result.message || "All settings saved successfully.", true);
   } catch (error) {
-    message("settingsMessage", error.message);
+    message("settingsMessage", error.message || "Settings save failed.");
+  } finally {
+    if (saveButton) {
+      saveButton.disabled = false;
+      saveButton.textContent = "Save All Settings";
+    }
   }
 }
 
@@ -472,6 +476,10 @@ function initializeAdmin() {
   const settingsForm = $("settingsForm");
   if (settingsForm) {
     settingsForm.addEventListener("submit", saveSettings);
+  }
+  const reloadSettingsButton = $("reloadSettingsBtn");
+  if (reloadSettingsButton) {
+    reloadSettingsButton.addEventListener("click", loadSettings);
   }
 
   document.querySelectorAll(".nav-btn").forEach(button => {
