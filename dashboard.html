@@ -158,6 +158,22 @@ nav button{margin:0}
 <label>Contact Number</label>
 <input id="contact" required placeholder="মোবাইল নম্বর">
 
+<div class="info" id="postingFeeInfo">পোস্টিং ফি লোড হচ্ছে...</div>
+<div id="postingPaymentFields">
+<label>পেমেন্ট মাধ্যম</label>
+<select id="adPaymentMethod">
+<option value="">পেমেন্ট মাধ্যম নির্বাচন করুন</option>
+<option value="bkash">bKash</option>
+<option value="nagad">Nagad</option>
+<option value="rocket">Rocket</option>
+</select>
+<div class="info" id="adPaymentInstructions">পেমেন্ট নির্দেশনা লোড হচ্ছে...</div>
+<label>যে নম্বর থেকে টাকা পাঠিয়েছেন</label>
+<input id="adPayerNumber" type="tel" maxlength="100" placeholder="পেমেন্ট নম্বর">
+<label>Transaction ID</label>
+<input id="adTransactionId" maxlength="150" placeholder="Transaction ID">
+</div>
+
 <label>বিজ্ঞাপনের ছবি (সর্বোচ্চ ৫টি)</label>
 <input id="adImages" type="file" accept="image/jpeg,image/png,image/webp" multiple>
 <div class="muted">JPG, PNG বা WebP ছবি নির্বাচন করুন। প্রতিটি ছবি সর্বোচ্চ ১০ MB।</div>
@@ -209,6 +225,8 @@ const USER_KEY = "smarttools_bd_user";
 const CLOUDINARY_NAME = "atr8qtjo";
 
 let selectedImages = [];
+let currentPostingFee = null;
+let postingFeeLoaded = false;
 let currentPage = "profile";
 let previousPage = null;
 
@@ -263,6 +281,7 @@ function showPage(id,button){
   back.classList.toggle("visible",!!previousPage);
   if(id==="ads") loadAds();
   if(id==="payments") loadPayments();
+  if(id==="post") loadPostingFeeSettings();
   if(id==="settings") loadProfile();
 }
 
@@ -569,6 +588,43 @@ async function loadAds(){
   }
 }
 
+async function loadPostingFeeSettings(){
+  const feeBox=document.getElementById("postingFeeInfo");
+  const instructionBox=document.getElementById("adPaymentInstructions");
+  const paymentFields=document.getElementById("postingPaymentFields");
+  const method=document.getElementById("adPaymentMethod");
+  const payer=document.getElementById("adPayerNumber");
+  const txn=document.getElementById("adTransactionId");
+  postingFeeLoaded=false;
+  try{
+    const result=await api("/api/public-settings");
+    const s=result.settings || {};
+    currentPostingFee=Number(s.adPostingFee ?? 0);
+    if(!Number.isFinite(currentPostingFee) || currentPostingFee<0) throw new Error("পোস্টিং ফি সঠিক নয়");
+    feeBox.textContent="প্রতি বিজ্ঞাপনের পোস্টিং ফি: ৳"+currentPostingFee.toLocaleString("en-US");
+    const numbers=[
+      s.bkashNumber ? "bKash: "+s.bkashNumber : "",
+      s.nagadNumber ? "Nagad: "+s.nagadNumber : "",
+      s.rocketNumber ? "Rocket: "+s.rocketNumber : ""
+    ].filter(Boolean);
+    instructionBox.textContent=(numbers.join(" | ") || "পেমেন্ট নম্বর Admin Settings-এ দেওয়া হয়নি.")+
+      (s.paymentInstructions ? " | নির্দেশনা: "+s.paymentInstructions : "");
+    const required=currentPostingFee>0;
+    paymentFields.hidden=!required;
+    method.required=required;
+    payer.required=required;
+    txn.required=required;
+    method.disabled=!required;
+    payer.disabled=!required;
+    txn.disabled=!required;
+    postingFeeLoaded=true;
+  }catch(error){
+    currentPostingFee=null;
+    feeBox.textContent="পোস্টিং ফি লোড করা যায়নি: "+error.message+"। আবার চেষ্টা করুন।";
+    instructionBox.textContent="পেমেন্ট তথ্য পাওয়া যায়নি।";
+  }
+}
+
 /* Submit advertisement with uploaded images */
 
 document.getElementById("adForm").addEventListener("submit",async function(e){
@@ -585,6 +641,10 @@ document.getElementById("adForm").addEventListener("submit",async function(e){
   submitButton.disabled=true;
 
   try{
+    if(!postingFeeLoaded) await loadPostingFeeSettings();
+    if(!postingFeeLoaded || currentPostingFee===null){
+      throw new Error("পোস্টিং ফি লোড হয়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।");
+    }
     const uploadedImages=[];
 
     for(let i=0;i<selectedImages.length;i++){
@@ -606,6 +666,11 @@ document.getElementById("adForm").addEventListener("submit",async function(e){
       contact:document.getElementById("contact").value.trim(),
       images:uploadedImages
     };
+    if(currentPostingFee>0){
+      payload.payment_method=document.getElementById("adPaymentMethod").value;
+      payload.payer_name=document.getElementById("adPayerNumber").value.trim();
+      payload.transaction_id=document.getElementById("adTransactionId").value.trim();
+    }
 
     const result=await api("/api/ads",{
       method:"POST",
@@ -617,6 +682,7 @@ document.getElementById("adForm").addEventListener("submit",async function(e){
     this.reset();
     selectedImages=[];
     renderPreviews();
+    await loadPostingFeeSettings();
 
   }catch(error){
     message.textContent="সমস্যা: " + error.message;
@@ -639,6 +705,7 @@ async function logout(){
 }
 
 loadProfile();
+loadPostingFeeSettings();
 if(document.getElementById("payments")) loadPayments();
 </script>
 </body>
