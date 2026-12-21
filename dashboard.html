@@ -332,7 +332,7 @@ async function loadPayments(){
       const item=document.createElement("div");
       item.className="ad";
       const title=document.createElement("h3");
-      title.textContent=payment.purpose || "Payment";
+      title.textContent=payment.ad_title ? "বিজ্ঞাপন: "+payment.ad_title : (payment.purpose || "Payment");
       const amount=document.createElement("p");
       amount.textContent="Amount: ৳"+Number(payment.amount || 0).toLocaleString("en-US");
       const method=document.createElement("p");
