@@ -158,6 +158,12 @@ nav button{margin:0}
 <label>Contact Number</label>
 <input id="contact" required placeholder="মোবাইল নম্বর">
 
+<div class="info" id="postingFeeInfo">বিজ্ঞাপন পোস্টিং ফি লোড হচ্ছে...</div>
+<label>পেমেন্ট মাধ্যম</label>
+<select id="adPaymentMethod" required><option value="">নির্বাচন করুন</option><option value="bKash">bKash</option><option value="Nagad">Nagad</option><option value="Rocket">Rocket</option></select>
+<div class="info" id="adPaymentInstructions">পেমেন্ট নির্দেশনা লোড হচ্ছে...</div>
+<label>যে নম্বর থেকে টাকা পাঠিয়েছেন</label><input id="adPayerNumber" required type="tel" placeholder="পেমেন্ট নম্বর">
+<label>Transaction ID</label><input id="adTransactionId" required maxlength="150" placeholder="Transaction ID">
 <label>বিজ্ঞাপনের ছবি (সর্বোচ্চ ৫টি)</label>
 <input id="adImages" type="file" accept="image/jpeg,image/png,image/webp" multiple>
 <div class="muted">JPG, PNG বা WebP ছবি নির্বাচন করুন। প্রতিটি ছবি সর্বোচ্চ ১০ MB।</div>
@@ -607,7 +613,11 @@ document.getElementById("adForm").addEventListener("submit",async function(e){
       images:uploadedImages
     };
 
-    const result=await api("/api/ads",{
+    payload.payment_method=document.getElementById("adPaymentMethod").value;
+    payload.payer_name=document.getElementById("adPayerNumber").value.trim();
+    payload.transaction_id=document.getElementById("adTransactionId").value.trim();
+
+    const result=await api("/api/ad-payment-submit",{
       method:"POST",
       body:JSON.stringify(payload)
     });
@@ -625,6 +635,18 @@ document.getElementById("adForm").addEventListener("submit",async function(e){
   }
 });
 
+async function loadPostingFeeSettings(){
+  const fee=document.getElementById("postingFeeInfo");
+  const instructions=document.getElementById("adPaymentInstructions");
+  try{
+    const result=await api("/api/public-settings");
+    const s=result.settings||{};
+    fee.textContent="প্রতি বিজ্ঞাপনের পোস্টিং ফি: ৳"+Number(s.adPostingFee||0).toLocaleString("en-US");
+    const numbers=[s.bkashNumber?"bKash: "+s.bkashNumber:"",s.nagadNumber?"Nagad: "+s.nagadNumber:"",s.rocketNumber?"Rocket: "+s.rocketNumber:""].filter(Boolean);
+    instructions.textContent=(numbers.join(" | ")||"পেমেন্ট নম্বর Admin Settings-এ দেওয়া হয়নি.")+(s.paymentInstructions?" নির্দেশনা: "+s.paymentInstructions:"");
+  }catch(e){fee.textContent="ফি লোড করা যায়নি: "+e.message;instructions.textContent="পেমেন্ট নির্দেশনা পাওয়া যায়নি।";}
+}
+
 async function logout(){
   try{
     await api("/api/logout",{method:"POST",body:"{}"});
@@ -639,6 +661,7 @@ async function logout(){
 }
 
 loadProfile();
+loadPostingFeeSettings();
 if(document.getElementById("payments")) loadPayments();
 </script>
 </body>
