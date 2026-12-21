@@ -301,3 +301,127 @@ $$('.tool-action').forEach((link) => link.addEventListener('click', (event) => {
 
   $('#authMessage').textContent = 'এই Tool-এর কার্যকর ফিচার পরের ধাপে যুক্ত হবে।';
 }));
+
+
+/* Public marketplace: only ads approved by the admin are returned by the API. */
+let activeMarketCategory = "";
+
+function marketElement(tag, className, value) {
+  const element = document.createElement(tag);
+  if (className) element.className = className;
+  if (value !== undefined) element.textContent = value;
+  return element;
+}
+
+function renderMarketplaceAds(ads) {
+  const grid = $("#marketAdGrid");
+  if (!grid) return;
+  grid.replaceChildren();
+
+  const visibleAds = activeMarketCategory
+    ? ads.filter(ad => String(ad.category || "").trim() === activeMarketCategory)
+    : ads;
+
+  if (!visibleAds.length) {
+    grid.appendChild(marketElement("p", "market-empty",
+      activeMarketCategory
+        ? "এই ক্যাটাগরিতে এখনো কোনো অনুমোদিত বিজ্ঞাপন নেই।"
+        : "এখনো কোনো বিজ্ঞাপন প্রকাশিত হয়নি। Admin অনুমোদন দিলে এখানে দেখা যাবে।"));
+    return;
+  }
+
+  visibleAds.forEach(ad => {
+    const card = marketElement("article", "market-ad-card");
+    const imageUrl = Array.isArray(ad.images) && ad.images.length
+      ? (ad.images[0].image_url || ad.images[0].secure_url || "")
+      : "";
+
+    if (imageUrl && /^https:\/\/res\.cloudinary\.com\//i.test(imageUrl)) {
+      const image = document.createElement("img");
+      image.className = "market-ad-photo";
+      image.src = imageUrl;
+      image.alt = ad.title || "বিজ্ঞাপনের ছবি";
+      image.loading = "lazy";
+      card.appendChild(image);
+    } else {
+      card.appendChild(marketElement("div", "market-ad-no-photo", "ছবি দেওয়া হয়নি"));
+    }
+
+    const body = marketElement("div", "market-ad-body");
+    body.appendChild(marketElement("div", "market-ad-category", ad.category || "অন্যান্য"));
+    body.appendChild(marketElement("h4", "", ad.title || "বিজ্ঞাপন"));
+    body.appendChild(marketElement("p", "market-ad-description", ad.description || "বিস্তারিত দেওয়া হয়নি"));
+
+    const price = ad.price === null || ad.price === undefined || ad.price === ""
+      ? "দাম আলোচনা সাপেক্ষে"
+      : "৳" + Number(ad.price).toLocaleString("en-BD");
+    body.appendChild(marketElement("div", "market-ad-price", price));
+    if (ad.location) body.appendChild(marketElement("p", "market-ad-meta", "📍 " + ad.location));
+
+    if (ad.contact) {
+      const contact = document.createElement("a");
+      const phone = String(ad.contact).replace(/[^0-9+]/g, "");
+      contact.className = "market-ad-contact";
+      contact.textContent = "যোগাযোগ করুন";
+      if (/^[+]?[0-9]{7,15}$/.test(phone)) {
+        contact.href = "tel:" + phone;
+      } else {
+        contact.href = "#";
+        contact.addEventListener("click", event => {
+          event.preventDefault();
+          alert("যোগাযোগ: " + ad.contact);
+        });
+      }
+      body.appendChild(contact);
+    }
+
+    card.appendChild(body);
+    grid.appendChild(card);
+  });
+}
+
+async function loadMarketplaceAds() {
+  const grid = $("#marketAdGrid");
+  if (!grid) return;
+  grid.replaceChildren(marketElement("p", "market-loading", "অনুমোদিত বিজ্ঞাপন লোড হচ্ছে..."));
+
+  try {
+    const response = await fetch(API_BASE + "/api/ads", {
+      method: "GET",
+      headers: { "Accept": "application/json" },
+      cache: "no-store"
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) {
+      throw new Error(data.message || "বিজ্ঞাপন লোড করা যায়নি।");
+    }
+    renderMarketplaceAds(Array.isArray(data.ads) ? data.ads : []);
+  } catch (error) {
+    grid.replaceChildren(marketElement("p", "market-error",
+      "Marketplace লোড করা যায়নি: " + (error.message || "Network error")));
+  }
+}
+
+const marketCategories = $(".market-cats");
+if (marketCategories) {
+  marketCategories.addEventListener("click", event => {
+    const category = event.target.closest("[data-market-category]");
+    if (!category) return;
+    const value = category.dataset.marketCategory;
+    activeMarketCategory = activeMarketCategory === value ? "" : value;
+    marketCategories.querySelectorAll("[data-market-category]").forEach(item => {
+      item.classList.toggle("selected", item.dataset.marketCategory === activeMarketCategory);
+    });
+    loadMarketplaceAds();
+  });
+  marketCategories.addEventListener("keydown", event => {
+    if ((event.key === "Enter" || event.key === " ") && event.target.matches("[data-market-category]")) {
+      event.preventDefault();
+      event.target.click();
+    }
+  });
+}
+
+const refreshMarketButton = $("#refreshMarketBtn");
+if (refreshMarketButton) refreshMarketButton.addEventListener("click", loadMarketplaceAds);
+loadMarketplaceAds();
