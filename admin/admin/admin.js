@@ -313,9 +313,9 @@ function renderPayments() {
 
   body.innerHTML = paymentsData.map(payment => `
     <tr>
-      <td>${safe(payment.username || payment.user_id)}</td>
+      <td>${safe(payment.username || payment.user_id) + "<br>Ad ID: " + safe(payment.ad_id || "-")}</td>
       <td>${safe(payment.amount)}</td>
-      <td>${safe(payment.method || payment.payment_method)}</td>
+      <td>${safe(payment.method || payment.payment_method) + "<br>TXN: " + safe(payment.transaction_id || "-")}</td>
       <td>${safe(payment.status)}</td>
       <td>
         ${payment.status === "pending" ? `
