@@ -445,10 +445,10 @@ function openPage(pageId) {
   }
 }
 
-document.addEventListener("DOMContentLoaded", () => {
+function initializeAdmin() {
   const loginForm = $("adminLoginForm");
   if (loginForm) {
-    loginForm.addEventListener("submit", login);
+    loginForm.addEventListener("submit", login, true);
   }
 
   const logoutButton = $("logoutBtn");
@@ -492,4 +492,11 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   checkSession();
-});
+}
+
+// Initialize immediately when the deferred script runs; otherwise wait for DOM.
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initializeAdmin, { once: true });
+} else {
+  initializeAdmin();
+}
