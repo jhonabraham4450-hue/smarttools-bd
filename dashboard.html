@@ -256,7 +256,7 @@ function showPage(id,button){
   document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
   document.getElementById(id).classList.add("active");
 
-  const navButton=button || document.querySelector('nav button[onclick*="showPage(\\''+id+'\\'"]');
+  const navButton=button || Array.from(document.querySelectorAll("nav button")).find(b => (b.getAttribute("onclick") || "").includes("showPage('" + id + "'"));
   if(navButton) navButton.classList.add("active");
 
   const back=document.getElementById("backPageBtn");
