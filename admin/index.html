@@ -219,28 +219,85 @@
 
         <section id="settingsPage" class="admin-page" hidden>
           <h3>Website Settings</h3>
+          <p>সব পরিবর্তন D1 database-এ Save হবে।</p>
 
           <form id="settingsForm">
+            <div class="settings-group">
+              <h4>1. Website Settings</h4>
+              <label>Website Name<input type="text" name="siteName" placeholder="SmartTools BD"></label>
+              <label>Logo URL<input type="url" name="logoUrl" placeholder="https://..."></label>
+              <label>Favicon URL<input type="url" name="faviconUrl" placeholder="https://..."></label>
+              <label>Website Description<textarea name="siteDescription" rows="2"></textarea></label>
+              <label>Contact Email<input type="email" name="contactEmail"></label>
+              <label>Contact Phone<input type="tel" name="contactPhone"></label>
+              <label class="setting-toggle">Maintenance Mode<select name="maintenanceMode"><option value="false">Off</option><option value="true">On</option></select></label>
+            </div>
 
-            <label for="siteName">Website Name</label>
-            <input
-              type="text"
-              id="siteName"
-              name="siteName"
-              placeholder="SmartTools BD"
-            >
+            <div class="settings-group">
+              <h4>2. Admin &amp; Security</h4>
+              <label>Admin Display Name<input type="text" name="adminDisplayName"></label>
+              <label>Admin Notification Email<input type="email" name="adminNotificationEmail"></label>
+              <label class="setting-toggle">Login Alert<select name="loginAlert"><option value="true">On</option><option value="false">Off</option></select></label>
+              <p class="settings-note">Admin username/password পরিবর্তন আলাদা নিরাপদ Account Security ফিচার থেকে হবে।</p>
+            </div>
 
-            <label for="siteNotice">Website Notice</label>
-            <textarea
-              id="siteNotice"
-              name="siteNotice"
-              rows="4"
-              placeholder="Enter website notice"
-            ></textarea>
+            <div class="settings-group">
+              <h4>3. User Settings</h4>
+              <label>Registration<select name="registrationEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></label>
+              <label>Login<select name="loginEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></label>
+              <label>Email Verification<select name="emailVerification"><option value="false">Off</option><option value="true">On</option></select></label>
+              <label>Mobile Verification<select name="mobileVerification"><option value="false">Off</option><option value="true">On</option></select></label>
+              <label>New User Approval<select name="newUserApproval"><option value="false">Off</option><option value="true">On</option></select></label>
+            </div>
 
-            <button type="submit">Save Settings</button>
-            <p id="settingsMessage" class="message"></p>
+            <div class="settings-group">
+              <h4>4. Advertisement Settings</h4>
+              <label>Ad Posting Fee (৳)<input type="number" min="0" step="0.01" name="adPostingFee"></label>
+              <label>Featured Ad Fee (৳)<input type="number" min="0" step="0.01" name="featuredAdFee"></label>
+              <label>Ad Duration (days)<input type="number" min="1" step="1" name="adDuration"></label>
+              <label>Ad Approval<select name="adApproval"><option value="admin">Admin approval required</option><option value="automatic">Automatic</option></select></label>
+            </div>
 
+            <div class="settings-group">
+              <h4>5. Payment Settings</h4>
+              <label>bKash Number<input type="tel" name="bkashNumber"></label>
+              <label>Nagad Number<input type="tel" name="nagadNumber"></label>
+              <label>Rocket Number<input type="tel" name="rocketNumber"></label>
+              <label>Bank Transfer Instructions<textarea name="bankTransferInstructions" rows="3"></textarea></label>
+              <label>Payment Instructions<textarea name="paymentInstructions" rows="3"></textarea></label>
+            </div>
+
+            <div class="settings-group">
+              <h4>6. Notification Settings</h4>
+              <label>New User Alert<select name="newUserAlert"><option value="true">On</option><option value="false">Off</option></select></label>
+              <label>New Ad Alert<select name="newAdAlert"><option value="true">On</option><option value="false">Off</option></select></label>
+              <label>Payment Alert<select name="paymentAlert"><option value="true">On</option><option value="false">Off</option></select></label>
+              <label>Notification Email<input type="email" name="notificationEmail"></label>
+            </div>
+
+            <div class="settings-group">
+              <h4>7. Homepage &amp; Tools</h4>
+              <label>Homepage Banner Text<textarea name="homepageBannerText" rows="2"></textarea></label>
+              <label>Trending Zone<select name="trendingZone"><option value="true">Show</option><option value="false">Hide</option></select></label>
+              <label>Tools Section<select name="toolsSection"><option value="true">Show</option><option value="false">Hide</option></select></label>
+              <label>Marketplace Section<select name="marketplaceSection"><option value="true">Show</option><option value="false">Hide</option></select></label>
+              <label>Featured Tools (comma separated)<textarea name="featuredTools" rows="2" placeholder="PDF to Word, CV Maker, QR Code Generator"></textarea></label>
+            </div>
+
+            <div class="settings-group">
+              <h4>8. Legal &amp; Support</h4>
+              <label>About Us<textarea name="aboutUs" rows="4"></textarea></label>
+              <label>Privacy Policy<textarea name="privacyPolicy" rows="4"></textarea></label>
+              <label>Terms &amp; Conditions<textarea name="termsConditions" rows="4"></textarea></label>
+              <label>Customer Support URL<input type="url" name="customerSupportUrl"></label>
+              <label>Support WhatsApp<input type="tel" name="supportWhatsApp"></label>
+            </div>
+
+            <div class="settings-actions">
+              <button type="submit">Save All Settings</button>
+              <button type="button" id="reloadSettingsBtn" class="refresh-btn">Reload Saved Settings</button>
+            </div>
+            <p id="settingsMessage" class="message" role="status">Saved settings loaded</p>
           </form>
         </section>
 
