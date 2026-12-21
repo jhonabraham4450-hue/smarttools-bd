@@ -10,11 +10,14 @@ let adminToken = localStorage.getItem(TOKEN_KEY) || "";
 let usersData = [];
 let historyData = [];
 let adsData = [];
+let paymentsData = [];
+let settingsData = {};
 
 async function api(path, options = {}) {
   const headers = {
     "Content-Type": "application/json",
-    ...(adminToken ? { Authorization: `Bearer ${adminToken}` } : {})
+    ...(adminToken ? { Authorization: `Bearer ${adminToken}` } : {}),
+    ...(options.headers || {})
   };
 
   const response = await fetch(API_BASE + path, {
@@ -50,15 +53,15 @@ function message(id, text, success = false) {
 }
 
 function showDashboard() {
-  $("loginSection").hidden = true;
-  $("dashboardSection").hidden = false;
-  $("logoutBtn").hidden = false;
+  if ($("loginSection")) $("loginSection").hidden = true;
+  if ($("dashboardSection")) $("dashboardSection").hidden = false;
+  if ($("logoutBtn")) $("logoutBtn").hidden = false;
 }
 
 function showLogin() {
-  $("loginSection").hidden = false;
-  $("dashboardSection").hidden = true;
-  $("logoutBtn").hidden = true;
+  if ($("loginSection")) $("loginSection").hidden = false;
+  if ($("dashboardSection")) $("dashboardSection").hidden = true;
+  if ($("logoutBtn")) $("logoutBtn").hidden = true;
 }
 
 function logout() {
@@ -71,8 +74,10 @@ async function login(event) {
   event.preventDefault();
 
   const button = $("loginBtn");
-  button.disabled = true;
-  button.textContent = "PLEASE WAIT...";
+  if (button) {
+    button.disabled = true;
+    button.textContent = "PLEASE WAIT...";
+  }
 
   try {
     const result = await api("/api/login", {
@@ -102,8 +107,10 @@ async function login(event) {
   } catch (error) {
     message("loginMessage", error.message);
   } finally {
-    button.disabled = false;
-    button.textContent = "LOGIN TO DASHBOARD";
+    if (button) {
+      button.disabled = false;
+      button.textContent = "LOGIN TO DASHBOARD";
+    }
   }
 }
 
@@ -140,7 +147,8 @@ async function loadDashboard() {
   const results = await Promise.allSettled([
     api("/api/admin/users"),
     api("/api/admin/login-history"),
-    api("/api/admin/ads")
+    api("/api/admin/ads"),
+    api("/api/admin/payments")
   ]);
 
   if (results[0].status === "fulfilled") {
@@ -153,6 +161,10 @@ async function loadDashboard() {
 
   if (results[2].status === "fulfilled") {
     adsData = results[2].value.ads || [];
+  }
+
+  if (results[3].status === "fulfilled") {
+    paymentsData = results[3].value.payments || [];
   }
 
   setCount("totalUsers", usersData.length);
@@ -171,12 +183,17 @@ async function loadDashboard() {
 
   setCount("totalLogins", historyData.length);
 
-  // Payments API is not available in the confirmed Worker routes.
-  setCount("pendingPayments", 0);
+  setCount(
+    "pendingPayments",
+    paymentsData.filter(payment =>
+      payment.status === "pending"
+    ).length
+  );
 
   renderUsers();
   renderHistory();
   renderAds();
+  renderPayments();
 
   const failed = results.filter(item => item.status === "rejected");
 
@@ -257,26 +274,70 @@ function renderAds() {
     return;
   }
 
-  body.innerHTML = adsData.map(ad => `
-    <tr>
-      <td>${safe(ad.title || ad.ad_title)}</td>
-      <td>${safe(ad.username || ad.user_id)}</td>
-      <td>${safe(ad.category)}</td>
-      <td>${safe(ad.status)}</td>
-      <td>
-        <button class="action-btn"
-          data-action="ad-status"
-          data-id="${safe(ad.id)}"
-          data-status="approved">
-          Approve
-        </button>
+  body.innerHTML = adsData.map(ad => {
+    const status = ad.status || "pending";
 
-        <button class="action-btn danger"
-          data-action="ad-status"
-          data-id="${safe(ad.id)}"
-          data-status="rejected">
-          Reject
-        </button>
+    return `
+      <tr>
+        <td>${safe(ad.title || ad.ad_title)}</td>
+        <td>${safe(ad.username || ad.user_id)}</td>
+        <td>${safe(ad.category)}</td>
+        <td>${safe(status)}</td>
+        <td>
+          ${status !== "approved" ? `
+            <button class="action-btn"
+              data-action="ad-status"
+              data-id="${safe(ad.id)}"
+              data-status="approved">
+              Approve
+            </button>
+          ` : ""}
+
+          ${status !== "rejected" ? `
+            <button class="action-btn danger"
+              data-action="ad-status"
+              data-id="${safe(ad.id)}"
+              data-status="rejected">
+              Reject
+            </button>
+          ` : ""}
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function renderPayments() {
+  const body = $("paymentsTableBody");
+  if (!body) return;
+
+  if (!paymentsData.length) {
+    body.innerHTML =
+      '<tr><td colspan="5">No payment records found.</td></tr>';
+    return;
+  }
+
+  body.innerHTML = paymentsData.map(payment => `
+    <tr>
+      <td>${safe(payment.id)}</td>
+      <td>${safe(payment.username || payment.user_id)}</td>
+      <td>${safe(payment.amount)}</td>
+      <td>${safe(payment.status)}</td>
+      <td>
+        ${payment.status === "pending" ? `
+          <button class="action-btn"
+            data-action="payment-status"
+            data-id="${safe(payment.id)}"
+            data-status="approved">
+            Approve
+          </button>
+          <button class="action-btn danger"
+            data-action="payment-status"
+            data-id="${safe(payment.id)}"
+            data-status="rejected">
+            Reject
+          </button>
+        ` : safe(payment.status)}
       </td>
     </tr>
   `).join("");
@@ -290,19 +351,25 @@ async function changeStatus(action, id, status) {
   }
 
   let path = "";
+  let body = {};
 
   if (action === "user-status") {
-    path = `/api/admin/users/${encodeURIComponent(id)}/status`;
+    path = "/api/admin/user-status";
+    body = { user_id: id, status };
   } else if (action === "ad-status") {
-    path = `/api/admin/ads/${encodeURIComponent(id)}/status`;
+    path = "/api/admin/ad-status";
+    body = { ad_id: id, status };
+  } else if (action === "payment-status") {
+    path = "/api/admin/payment-status";
+    body = { payment_id: id, status };
   } else {
     return;
   }
 
   try {
     const result = await api(path, {
-      method: "PATCH",
-      body: JSON.stringify({ status })
+      method: "POST",
+      body: JSON.stringify(body)
     });
 
     alert(result.message || "Updated successfully.");
@@ -310,6 +377,61 @@ async function changeStatus(action, id, status) {
 
   } catch (error) {
     alert(error.message);
+  }
+}
+
+async function loadSettings() {
+  message("settingsMessage", "Loading settings...");
+
+  try {
+    const result = await api("/api/admin/settings");
+    settingsData = result.settings || {};
+
+    const form = $("settingsForm");
+    if (form) {
+      Object.entries(settingsData).forEach(([key, value]) => {
+        const field = form.elements.namedItem(key);
+        if (field && "value" in field) {
+          field.value = value ?? "";
+        }
+      });
+    }
+
+    message("settingsMessage", "Settings loaded.", true);
+
+  } catch (error) {
+    message("settingsMessage", error.message);
+  }
+}
+
+async function saveSettings(event) {
+  event.preventDefault();
+
+  const form = $("settingsForm");
+  if (!form) return;
+
+  const settings = {};
+
+  Array.from(form.elements).forEach(field => {
+    if (field.name && !field.disabled) {
+      settings[field.name] = field.value;
+    }
+  });
+
+  try {
+    const result = await api("/api/admin/settings", {
+      method: "POST",
+      body: JSON.stringify({ settings })
+    });
+
+    message(
+      "settingsMessage",
+      result.message || "Settings saved successfully.",
+      true
+    );
+
+  } catch (error) {
+    message("settingsMessage", error.message);
   }
 }
 
@@ -326,37 +448,36 @@ function openPage(pageId) {
   });
 
   if (pageId === "paymentsPage") {
-    const body = $("paymentsTableBody");
-    body.innerHTML =
-      '<tr><td colspan="5">Payments API এখনো Worker-এ যুক্ত হয়নি।</td></tr>';
+    loadDashboard();
   }
 
   if (pageId === "settingsPage") {
-    message(
-      "settingsMessage",
-      "Settings API এখনো Worker-এ যুক্ত হয়নি।"
-    );
+    loadSettings();
   }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  $("adminLoginForm").addEventListener("submit", login);
+  const loginForm = $("adminLoginForm");
+  if (loginForm) loginForm.addEventListener("submit", login);
 
-  $("logoutBtn").addEventListener("click", logout);
+  const logoutButton = $("logoutBtn");
+  if (logoutButton) logoutButton.addEventListener("click", logout);
 
-  $("refreshDashboard").addEventListener("click", loadDashboard);
-  $("refreshUsers").addEventListener("click", loadDashboard);
-  $("refreshHistory").addEventListener("click", loadDashboard);
-  $("refreshAds").addEventListener("click", loadDashboard);
-  $("refreshPayments").addEventListener("click", loadDashboard);
-
-  $("settingsForm").addEventListener("submit", event => {
-    event.preventDefault();
-    message(
-      "settingsMessage",
-      "Settings API এখনো Worker-এ যুক্ত হয়নি।"
-    );
+  [
+    "refreshDashboard",
+    "refreshUsers",
+    "refreshHistory",
+    "refreshAds",
+    "refreshPayments"
+  ].forEach(id => {
+    const button = $(id);
+    if (button) button.addEventListener("click", loadDashboard);
   });
+
+  const settingsForm = $("settingsForm");
+  if (settingsForm) {
+    settingsForm.addEventListener("submit", saveSettings);
+  }
 
   document.querySelectorAll(".nav-btn").forEach(button => {
     button.addEventListener("click", () => {
