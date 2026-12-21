@@ -47,7 +47,6 @@ function safe(value) {
 function message(id, text, success = false) {
   const el = $(id);
   if (!el) return;
-
   el.textContent = text;
   el.style.color = success ? "#28d99a" : "#ffbd4a";
 }
@@ -74,17 +73,27 @@ async function login(event) {
   event.preventDefault();
 
   const button = $("loginBtn");
+  const username = $("adminUsername").value.trim();
+  const password = $("adminPassword").value;
+
+  if (!username || !password) {
+    message("loginMessage", "Username ও Password দিন।");
+    return;
+  }
+
   if (button) {
     button.disabled = true;
     button.textContent = "PLEASE WAIT...";
   }
 
+  message("loginMessage", "Logging in...");
+
   try {
     const result = await api("/api/login", {
       method: "POST",
       body: JSON.stringify({
-        identifier: $("adminUsername").value.trim(),
-        password: $("adminPassword").value
+        identifier: username,
+        password
       })
     });
 
@@ -105,7 +114,7 @@ async function login(event) {
     await loadDashboard();
 
   } catch (error) {
-    message("loginMessage", error.message);
+    message("loginMessage", error.message || "Login failed.");
   } finally {
     if (button) {
       button.disabled = false;
@@ -185,9 +194,7 @@ async function loadDashboard() {
 
   setCount(
     "pendingPayments",
-    paymentsData.filter(payment =>
-      payment.status === "pending"
-    ).length
+    paymentsData.filter(payment => payment.status === "pending").length
   );
 
   renderUsers();
@@ -203,11 +210,7 @@ async function loadDashboard() {
       `${failed.length}টি তথ্য লোড হয়নি। Refresh করে চেষ্টা করুন।`
     );
   } else {
-    message(
-      "dashboardMessage",
-      "Dashboard loaded successfully.",
-      true
-    );
+    message("dashboardMessage", "Dashboard loaded successfully.", true);
   }
 }
 
@@ -216,8 +219,7 @@ function renderUsers() {
   if (!body) return;
 
   if (!usersData.length) {
-    body.innerHTML =
-      '<tr><td colspan="6">No users found.</td></tr>';
+    body.innerHTML = '<tr><td colspan="6">No users found.</td></tr>';
     return;
   }
 
@@ -250,15 +252,14 @@ function renderHistory() {
   if (!body) return;
 
   if (!historyData.length) {
-    body.innerHTML =
-      '<tr><td colspan="3">No login records found.</td></tr>';
+    body.innerHTML = '<tr><td colspan="3">No login records found.</td></tr>';
     return;
   }
 
   body.innerHTML = historyData.map(item => `
     <tr>
       <td>${safe(item.username || item.identity || item.user_id)}</td>
-      <td>${safe(item.login_at)}</td>
+      <td>${safe(item.login_at || item.login_time)}</td>
       <td>${safe(item.login_status || item.ip_address || item.user_agent)}</td>
     </tr>
   `).join("");
@@ -269,8 +270,7 @@ function renderAds() {
   if (!body) return;
 
   if (!adsData.length) {
-    body.innerHTML =
-      '<tr><td colspan="5">No advertisements found.</td></tr>';
+    body.innerHTML = '<tr><td colspan="5">No advertisements found.</td></tr>';
     return;
   }
 
@@ -288,18 +288,13 @@ function renderAds() {
             <button class="action-btn"
               data-action="ad-status"
               data-id="${safe(ad.id)}"
-              data-status="approved">
-              Approve
-            </button>
+              data-status="approved">Approve</button>
           ` : ""}
-
           ${status !== "rejected" ? `
             <button class="action-btn danger"
               data-action="ad-status"
               data-id="${safe(ad.id)}"
-              data-status="rejected">
-              Reject
-            </button>
+              data-status="rejected">Reject</button>
           ` : ""}
         </td>
       </tr>
@@ -312,31 +307,26 @@ function renderPayments() {
   if (!body) return;
 
   if (!paymentsData.length) {
-    body.innerHTML =
-      '<tr><td colspan="5">No payment records found.</td></tr>';
+    body.innerHTML = '<tr><td colspan="5">No payment records found.</td></tr>';
     return;
   }
 
   body.innerHTML = paymentsData.map(payment => `
     <tr>
-      <td>${safe(payment.id)}</td>
       <td>${safe(payment.username || payment.user_id)}</td>
       <td>${safe(payment.amount)}</td>
+      <td>${safe(payment.method || payment.payment_method)}</td>
       <td>${safe(payment.status)}</td>
       <td>
         ${payment.status === "pending" ? `
           <button class="action-btn"
             data-action="payment-status"
             data-id="${safe(payment.id)}"
-            data-status="approved">
-            Approve
-          </button>
+            data-status="approved">Approve</button>
           <button class="action-btn danger"
             data-action="payment-status"
             data-id="${safe(payment.id)}"
-            data-status="rejected">
-            Reject
-          </button>
+            data-status="rejected">Reject</button>
         ` : safe(payment.status)}
       </td>
     </tr>
@@ -388,9 +378,11 @@ async function loadSettings() {
     settingsData = result.settings || {};
 
     const form = $("settingsForm");
+
     if (form) {
       Object.entries(settingsData).forEach(([key, value]) => {
         const field = form.elements.namedItem(key);
+
         if (field && "value" in field) {
           field.value = value ?? "";
         }
@@ -441,10 +433,7 @@ function openPage(pageId) {
   });
 
   document.querySelectorAll(".nav-btn").forEach(button => {
-    button.classList.toggle(
-      "active",
-      button.dataset.page === pageId
-    );
+    button.classList.toggle("active", button.dataset.page === pageId);
   });
 
   if (pageId === "paymentsPage") {
@@ -458,10 +447,14 @@ function openPage(pageId) {
 
 document.addEventListener("DOMContentLoaded", () => {
   const loginForm = $("adminLoginForm");
-  if (loginForm) loginForm.addEventListener("submit", login);
+  if (loginForm) {
+    loginForm.addEventListener("submit", login);
+  }
 
   const logoutButton = $("logoutBtn");
-  if (logoutButton) logoutButton.addEventListener("click", logout);
+  if (logoutButton) {
+    logoutButton.addEventListener("click", logout);
+  }
 
   [
     "refreshDashboard",
@@ -471,7 +464,9 @@ document.addEventListener("DOMContentLoaded", () => {
     "refreshPayments"
   ].forEach(id => {
     const button = $(id);
-    if (button) button.addEventListener("click", loadDashboard);
+    if (button) {
+      button.addEventListener("click", loadDashboard);
+    }
   });
 
   const settingsForm = $("settingsForm");
