@@ -390,3 +390,168 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* Premium Smart Settings UI */
+#settingsPage {
+  background:
+    radial-gradient(circle at 100% 0%, rgba(120,101,255,.12), transparent 34%),
+    linear-gradient(145deg, #19213d, #121a33);
+}
+#settingsPage > h3 {
+  font-size: 24px;
+  letter-spacing: -.4px;
+  margin-bottom: 7px;
+}
+#settingsPage > p {
+  margin-bottom: 22px;
+  color: #aeb9d7;
+}
+#settingsForm {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 17px;
+}
+.settings-group {
+  position: relative;
+  margin: 0;
+  padding: 20px;
+  border: 1px solid rgba(125,145,205,.22);
+  border-radius: 16px;
+  background: linear-gradient(150deg, rgba(35,48,83,.96), rgba(20,30,57,.98));
+  box-shadow: 0 10px 26px rgba(0,0,0,.16);
+  transition: border-color .2s ease, transform .2s ease, box-shadow .2s ease;
+  min-width: 0;
+}
+.settings-group:hover {
+  border-color: rgba(40,217,232,.48);
+  box-shadow: 0 13px 30px rgba(0,0,0,.22);
+  transform: translateY(-2px);
+}
+.settings-group h4 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding-bottom: 13px;
+  margin-bottom: 15px;
+  border-bottom: 1px solid rgba(160,177,225,.16);
+  color: #7deaf0;
+  font-size: 16px;
+  font-weight: 700;
+}
+.settings-group label {
+  display: block;
+  margin: 13px 0 0;
+  color: #dce5ff;
+  font-size: 13px;
+  font-weight: 600;
+}
+.settings-group input,
+.settings-group textarea,
+.settings-group select {
+  width: 100%;
+  display: block;
+  margin-top: 7px;
+  min-height: 44px;
+  padding: 11px 13px;
+  border: 1px solid #3b4b73;
+  border-radius: 10px;
+  background: rgba(10,18,39,.82);
+  color: #f4f6ff;
+  font-size: 14px;
+  outline: none;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+}
+.settings-group textarea {
+  min-height: 82px;
+  resize: vertical;
+  line-height: 1.5;
+}
+.settings-group input:focus,
+.settings-group textarea:focus,
+.settings-group select:focus {
+  border-color: #35d7e5;
+  background: #101b38;
+  box-shadow: 0 0 0 3px rgba(53,215,229,.12);
+}
+.settings-group input::placeholder,
+.settings-group textarea::placeholder {
+  color: #7180a5;
+}
+.settings-group select {
+  appearance: auto;
+  cursor: pointer;
+}
+.settings-note {
+  padding: 11px 12px;
+  border-left: 3px solid #ffbd4a;
+  border-radius: 7px;
+  background: rgba(255,189,74,.08);
+  color: #d8c79f;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.settings-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 5px;
+}
+.settings-actions button {
+  flex: 1 1 220px;
+  min-height: 48px;
+  margin: 0 !important;
+  padding: 13px 18px;
+  border: 1px solid transparent;
+  border-radius: 11px;
+  font-weight: 700;
+  letter-spacing: .2px;
+  transition: transform .2s, filter .2s;
+}
+.settings-actions button:hover {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
+}
+.settings-actions button[type="submit"] {
+  background: linear-gradient(110deg, #7865ff, #368cf5 55%, #28c9df);
+  box-shadow: 0 8px 20px rgba(83,111,255,.2);
+}
+.settings-actions #reloadSettingsBtn {
+  background: #26365e;
+  border-color: #465987;
+  color: #eaf0ff;
+}
+#settingsMessage {
+  grid-column: 1 / -1;
+  padding: 12px 14px;
+  margin: 0;
+  border: 1px solid rgba(40,217,154,.2);
+  border-radius: 10px;
+  background: rgba(40,217,154,.07);
+  color: #8ce8c3;
+  font-size: 13px;
+}
+#settingsForm button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+@media (max-width: 760px) {
+  #settingsForm {
+    grid-template-columns: 1fr;
+    gap: 13px;
+  }
+  .settings-group {
+    padding: 16px;
+  }
+  .settings-group:hover {
+    transform: none;
+  }
+  .settings-actions {
+    flex-direction: column;
+  }
+  .settings-actions button {
+    flex-basis: auto;
+    width: 100%;
+  }
+}
