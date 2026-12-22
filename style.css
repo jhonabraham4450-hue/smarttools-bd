@@ -594,3 +594,37 @@ footer>small{color:#74809b;font-size:10px}
   .market-cats{grid-template-columns:repeat(2,minmax(0,1fr))}
   .market-ad-photo,.market-ad-no-photo{height:120px}
 }
+
+/* Marketplace premium black and white theme + product discovery controls */
+.market-section{background:#f4f4f4!important;color:#111!important;border:1px solid #ddd!important;box-shadow:0 16px 45px #0002!important}
+.market-section>.section-heading{background:#111!important;border-bottom:1px solid #333!important}
+.market-section>.section-heading .eyebrow,.market-section>.section-heading h2,.market-section>.section-heading h2 em,.market-section>.section-heading p{color:#fff!important}
+.market-section>.section-heading #postAdBtn{background:#fff!important;color:#111!important;border:1px solid #fff!important;box-shadow:none!important}
+.market-cats>div,.market-list-head,.market-ad-card,.market-note{background:#fff!important;border:1px solid #ddd!important;color:#111!important;box-shadow:0 4px 14px #0000000c!important}
+.market-cats>div:hover,.market-cats>div.selected{border-color:#111!important;outline:1px solid #111!important}
+.market-cats span,.market-cats>div:nth-child(n) span{background:#111!important;color:#fff!important;box-shadow:none!important}
+.market-cats b,.market-list-head h3,.market-ad-body h4,.market-note b{color:#111!important}
+.market-cats small,.market-list-head p,.market-ad-description,.market-ad-meta,.market-note p{color:#666!important}
+.market-head-actions .btn{color:#111!important;background:#fff!important;border:1px solid #ccc!important}
+.market-ad-card:hover{border-color:#111!important;box-shadow:0 12px 28px #0002!important}
+.market-ad-photo,.market-ad-no-photo{background:#eee!important;color:#666!important}
+.market-ad-category{color:#111!important;background:#eee!important}
+.market-ad-price{color:#111!important}
+.market-action-btn{color:#111!important;background:#fff!important;border:1px solid #ccc!important}
+.market-action-primary,.market-action-primary:hover{color:#fff!important;background:#111!important;border-color:#111!important}
+.market-modal{color:#111!important;background:#fff!important;border:1px solid #ddd!important}
+.market-modal h3,.market-detail-title{color:#111!important}
+.market-detail-description,.market-cart-note{color:#555!important}
+.market-cart-note{background:#f1f1f1!important}
+.market-collection-item{color:#111!important;border-color:#e5e5e5!important}
+.market-contact-btn{color:#fff!important;background:#111!important;border-color:#111!important}
+.market-note>span{color:#111!important}
+.market-empty,.market-loading,.market-error{color:#555!important;background:#fff!important;border-color:#ccc!important}
+.market-discovery-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px}
+.market-search-box{display:flex;align-items:center;gap:9px;flex:1;min-width:0;padding:0 14px;background:#fff;border:1px solid #d5d5d5;border-radius:10px;color:#111}
+.market-search-box span{font-size:24px;color:#555}
+.market-search-box input{width:100%;min-width:0;height:46px;border:0;outline:0;background:transparent;color:#111;font:inherit;font-size:13px}
+.market-search-box input::placeholder{color:#888}
+.market-sort-box{display:flex;align-items:center;gap:8px;padding:0 11px;height:48px;background:#fff;border:1px solid #d5d5d5;border-radius:10px;color:#555;font-size:12px}
+.market-sort-box select{max-width:170px;border:0;outline:0;background:#fff;color:#111;font:inherit;font-weight:700}
+@media(max-width:560px){.market-discovery-tools{flex-direction:column;align-items:stretch;gap:8px}.market-sort-box{justify-content:space-between}.market-sort-box select{max-width:65%}}

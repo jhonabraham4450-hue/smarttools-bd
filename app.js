@@ -446,10 +446,24 @@ function renderMarketplaceAds(ads) {
   if (!grid) return;
   grid.replaceChildren();
 
-  const visibleAds = activeMarketCategory
+  let visibleAds = activeMarketCategory
     ? ads.filter(ad => String(ad.category || "").trim() === activeMarketCategory)
-    : ads;
-
+    : [...ads];
+  const term = String(document.getElementById("marketSearchInput")?.value || "").trim().toLocaleLowerCase();
+  if (term) visibleAds = visibleAds.filter(ad =>
+    [ad.title,ad.description,ad.category,ad.location,ad.seller_name,ad.username]
+      .some(value => String(value || "").toLocaleLowerCase().includes(term))
+  );
+  const sort = document.getElementById("marketSortSelect")?.value || "newest";
+  if (sort === "price-low" || sort === "price-high") {
+    visibleAds.sort((a,b) => sort === "price-low"
+      ? (Number(a.price)||0)-(Number(b.price)||0)
+      : (Number(b.price)||0)-(Number(a.price)||0));
+  } else {
+    visibleAds.sort((a,b) => String(b.created_at||"").localeCompare(String(a.created_at||"")));
+  }
+  const count = document.getElementById("marketResultCount");
+  if (count) count.textContent = visibleAds.length + "টি পণ্য পাওয়া গেছে";
   if (!visibleAds.length) {
     grid.appendChild(marketElement("p", "market-empty",
       activeMarketCategory
@@ -543,6 +557,8 @@ if (marketCategories) {
   });
 }
 
+document.getElementById("marketSearchInput")?.addEventListener("input", () => renderMarketplaceAds(currentMarketAds));
+document.getElementById("marketSortSelect")?.addEventListener("change", () => renderMarketplaceAds(currentMarketAds));
 const refreshMarketButton = $("#refreshMarketBtn");
 if (refreshMarketButton) refreshMarketButton.addEventListener("click", loadMarketplaceAds);
 document.getElementById("marketAdGrid")?.addEventListener("click", event => {
