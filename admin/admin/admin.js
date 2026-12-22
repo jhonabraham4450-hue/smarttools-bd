@@ -307,30 +307,40 @@ function renderPayments() {
   if (!body) return;
 
   if (!paymentsData.length) {
-    body.innerHTML = '<tr><td colspan="5">No payment records found.</td></tr>';
+    body.innerHTML = '<tr><td colspan="7">No payment records found.</td></tr>';
     return;
   }
 
-  body.innerHTML = paymentsData.map(payment => `
-    <tr>
-      <td>${safe(payment.username || payment.user_id) + "<br>Ad: " + safe(payment.ad_title || "-") + "<br>Ad ID: " + safe(payment.ad_id || "-")}</td>
-      <td>${safe(payment.amount)}</td>
-      <td>${safe(payment.method || payment.payment_method) + "<br>TXN: " + safe(payment.transaction_id || "-")}</td>
-      <td>${safe(payment.status)}</td>
-      <td>
-        ${payment.status === "pending" ? `
-          <button class="action-btn"
-            data-action="payment-status"
-            data-id="${safe(payment.id)}"
-            data-status="approved">Approve</button>
-          <button class="action-btn danger"
-            data-action="payment-status"
-            data-id="${safe(payment.id)}"
-            data-status="rejected">Reject</button>
-        ` : safe(payment.status)}
-      </td>
-    </tr>
-  `).join("");
+  body.innerHTML = paymentsData.map(payment => {
+    const status = String(payment.status || "pending").toLowerCase();
+    const payer = payment.payer_name || payment.full_name || payment.username || payment.user_id;
+    const method = payment.method || payment.payment_method || "-";
+    const txn = payment.transaction_id || "-";
+    const date = payment.created_at || payment.payment_date || "-";
+
+    return `
+      <tr>
+        <td>${safe(payer)}<br><small>@${safe(payment.username || "-")} · ID: ${safe(payment.user_id)}</small></td>
+        <td>${safe(payment.purpose || "-")}</td>
+        <td>৳${safe(Number(payment.amount || 0).toLocaleString("en-BD"))}</td>
+        <td>${safe(method)}<br><small>TXN: ${safe(txn)}</small></td>
+        <td>${safe(date)}</td>
+        <td>${safe(status)}</td>
+        <td>
+          ${status === "pending" ? `
+            <button class="action-btn"
+              data-action="payment-status"
+              data-id="${safe(payment.id)}"
+              data-status="approved">Approve</button>
+            <button class="action-btn danger"
+              data-action="payment-status"
+              data-id="${safe(payment.id)}"
+              data-status="rejected">Reject</button>
+          ` : safe(status)}
+        </td>
+      </tr>
+    `;
+  }).join("");
 }
 
 async function changeStatus(action, id, status) {
