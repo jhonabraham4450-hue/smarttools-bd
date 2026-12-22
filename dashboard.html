@@ -168,6 +168,7 @@ nav button{margin:0}
 <option value="rocket">Rocket</option>
 </select>
 <button type="button" id="showPaymentDetailsBtn">পেমেন্ট নম্বর দেখুন</button>
+<button type="button" id="copyPaymentNumberBtn" hidden>নম্বর কপি করুন</button>
 <div class="info" id="adPaymentInstructions" hidden></div>
 <label>যে নম্বর থেকে টাকা পাঠিয়েছেন</label>
 <input id="adPayerNumber" type="tel" maxlength="100" placeholder="পেমেন্ট নম্বর">
@@ -616,15 +617,35 @@ async function loadPostingFeeSettings(){
       s.nagadNumber ? "Nagad: "+s.nagadNumber : "",
       s.rocketNumber ? "Rocket: "+s.rocketNumber : ""
     ].filter(Boolean);
+    const paymentNumbers={bkash:s.bkashNumber || "",nagad:s.nagadNumber || "",rocket:s.rocketNumber || ""};
     const paymentDetails=[numbers.join(" | "),s.paymentInstructions ? "নির্দেশনা: "+s.paymentInstructions : ""].filter(Boolean);
     instructionBox.textContent=paymentDetails.join(" | ") || "পেমেন্ট নম্বর Admin Settings-এ দেওয়া হয়নি.";
     instructionBox.hidden=true;
     const showButton=document.getElementById("showPaymentDetailsBtn");
+    const copyButton=document.getElementById("copyPaymentNumberBtn");
     showButton.textContent="পেমেন্ট নম্বর দেখুন";
     showButton.disabled=paymentDetails.length===0;
+    copyButton.hidden=true;
+    const updateCopyButton=()=>{
+      const number=paymentNumbers[method.value] || "";
+      copyButton.hidden=instructionBox.hidden || !number;
+      copyButton.textContent="নম্বর কপি করুন";
+    };
     showButton.onclick=()=>{
       instructionBox.hidden=!instructionBox.hidden;
       showButton.textContent=instructionBox.hidden ? "পেমেন্ট নম্বর দেখুন" : "পেমেন্ট নম্বর লুকান";
+      updateCopyButton();
+    };
+    method.onchange=updateCopyButton;
+    copyButton.onclick=async()=>{
+      const number=paymentNumbers[method.value] || "";
+      if(!number) return;
+      try{
+        await navigator.clipboard.writeText(number);
+        copyButton.textContent="কপি হয়েছে ✓";
+      }catch(error){
+        copyButton.textContent="কপি করা যায়নি";
+      }
     };
     const required=currentPostingFee>0;
     paymentFields.hidden=!required;
