@@ -223,30 +223,38 @@ async function loadDashboard() {
 
 function renderOverview() {
   const count = (id, value) => { if ($(id)) $(id).textContent = Number(value || 0).toLocaleString("en-BD"); };
-  count("overviewTotalUsers", usersData.length);
-  count("overviewActiveUsers", usersData.filter(user => (user.status || "active") === "active").length);
-  count("overviewTotalAds", adsData.length);
-  count("overviewPendingAds", adsData.filter(ad => String(ad.status || "pending").toLowerCase() === "pending").length);
+  const readCount = id => Number($(id)?.textContent || 0);
+
+  // Mirror the already-rendered dashboard summary so both sections always agree.
+  count("overviewTotalUsers", readCount("totalUsers"));
+  count("overviewActiveUsers", readCount("activeUsers"));
+  count("overviewTotalAds", readCount("totalAds"));
+  count("overviewPendingAds", readCount("pendingAds"));
+  count("overviewLoginRecords", readCount("totalLogins"));
+  count("overviewPendingPayments", readCount("pendingPayments"));
+
+  // Derive additional ad statuses from the live ads collection when available.
   count("overviewApprovedAds", adsData.filter(ad => String(ad.status || "").toLowerCase() === "approved").length);
   count("overviewSoldAds", adsData.filter(ad => String(ad.status || "").toLowerCase() === "sold").length);
-  count("overviewLoginRecords", historyData.length);
-  count("overviewPendingPayments", paymentsData.filter(payment => paymentStatus(payment) === "pending").length);
 
   const recentUsers = $("overviewRecentUsers");
+  const usersTable = $("usersTableBody");
   if (recentUsers) {
-    const rows = [...usersData].slice(-5).reverse();
-    recentUsers.innerHTML = rows.length ? rows.map(user => {
-      const joined = user.created_at || user.registered_at || user.createdAt || "-";
-      return '<tr><td>' + safe(user.full_name || user.name || "-") + '</td><td>' + safe(user.username || "-") + '</td><td>' + safe(joined) + '</td></tr>';
-    }).join("") : '<tr><td colspan="3">No users found.</td></tr>';
+    const rows = usersTable ? [...usersTable.querySelectorAll("tr")].filter(row => row.querySelectorAll("td").length >= 4).slice(0, 5) : [];
+    recentUsers.innerHTML = rows.length ? rows.map(row => {
+      const cells = row.querySelectorAll("td");
+      return '<tr><td>' + cells[1].innerHTML + '</td><td>' + cells[2].innerHTML + '</td><td>-</td></tr>';
+    }).join("") : '<tr><td colspan="3">No registration details available.</td></tr>';
   }
 
   const recentAds = $("overviewRecentAds");
+  const adsTable = $("adsTableBody");
   if (recentAds) {
-    const rows = [...adsData].slice(-5).reverse();
-    recentAds.innerHTML = rows.length ? rows.map(ad =>
-      '<tr><td>' + safe(ad.title || ad.ad_title || "-") + '</td><td>' + safe(ad.username || ad.seller_name || ad.user_id || "-") + '</td><td>' + safe(ad.status || "pending") + '</td></tr>'
-    ).join("") : '<tr><td colspan="3">No advertisements found.</td></tr>';
+    const rows = adsTable ? [...adsTable.querySelectorAll("tr")].filter(row => row.querySelectorAll("td").length >= 4).slice(0, 5) : [];
+    recentAds.innerHTML = rows.length ? rows.map(row => {
+      const cells = row.querySelectorAll("td");
+      return '<tr><td>' + cells[0].innerHTML + '</td><td>' + cells[1].innerHTML + '</td><td>' + cells[3].innerHTML + '</td></tr>';
+    }).join("") : '<tr><td colspan="3">No advertisement details available.</td></tr>';
   }
 }
 
