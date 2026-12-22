@@ -11,6 +11,7 @@ let usersData = [];
 let historyData = [];
 let adsData = [];
 let paymentsData = [];
+let paymentsLoadError = "";
 let settingsData = {};
 
 async function api(path, options = {}) {
@@ -174,6 +175,10 @@ async function loadDashboard() {
 
   if (results[3].status === "fulfilled") {
     paymentsData = results[3].value.payments || [];
+    paymentsLoadError = "";
+  } else {
+    paymentsData = [];
+    paymentsLoadError = results[3].reason?.message || "Payment API load failed.";
   }
 
   setCount("totalUsers", usersData.length);
@@ -305,6 +310,11 @@ function renderAds() {
 function renderPayments() {
   const body = $("paymentsTableBody");
   if (!body) return;
+
+  if (paymentsLoadError) {
+    body.innerHTML = `<tr><td colspan="7">Payment data could not be loaded: ${safe(paymentsLoadError)}</td></tr>`;
+    return;
+  }
 
   if (!paymentsData.length) {
     body.innerHTML = '<tr><td colspan="7">No payment records found.</td></tr>';
