@@ -545,7 +545,15 @@ async function loadAnalytics() {
         body.innerHTML = '<tr><td colspan="2">No data available.</td></tr>';
         return;
       }
-      body.innerHTML = rows.map(row => '<tr><td>' + safe(row[key] ?? "-") + '</td><td>' + number(row.views ?? row.visits) + '</td></tr>').join("");
+      body.innerHTML = rows.map(row => {
+        const fallbackKey = key === "day"
+          ? (row.date ?? row.date_key ?? row.created_at)
+          : key === "month"
+            ? (row.date ?? row.month_key ?? row.created_at)
+            : undefined;
+        const displayValue = row[key] ?? fallbackKey ?? "-";
+        return '<tr><td>' + safe(displayValue) + '</td><td>' + number(row.views ?? row.visits) + '</td></tr>';
+      }).join("");
     };
     renderRows("analyticsPagesBody", a.popular_pages, "page_path", "Views");
     renderRows("analyticsProductsBody", a.popular_products, "item_id", "Views");
