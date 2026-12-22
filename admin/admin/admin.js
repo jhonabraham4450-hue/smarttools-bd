@@ -525,6 +525,38 @@ async function saveSettings(event) {
   }
 }
 
+
+async function loadAnalytics() {
+  message("analyticsMessage", "Loading visitor analytics...");
+  try {
+    const result = await api("/api/admin/analytics");
+    const a = result.analytics || result;
+    const number = value => Number(value || 0).toLocaleString("en-BD");
+    const set = (id, value) => { if ($(id)) $(id).textContent = number(value); };
+    set("analyticsTotalVisits", a.total_visits);
+    set("analyticsTodayVisits", a.today_visits);
+    set("analyticsUniqueVisitors", a.unique_visitors);
+    set("analyticsActiveVisitors", a.active_visitors);
+    set("analyticsProductViews", a.product_views);
+    const renderRows = (id, rows, key, label) => {
+      const body = $(id);
+      if (!body) return;
+      if (!Array.isArray(rows) || !rows.length) {
+        body.innerHTML = '<tr><td colspan="2">No data available.</td></tr>';
+        return;
+      }
+      body.innerHTML = rows.map(row => '<tr><td>' + safe(row[key] ?? "-") + '</td><td>' + number(row.views ?? row.visits) + '</td></tr>').join("");
+    };
+    renderRows("analyticsPagesBody", a.popular_pages, "page_path", "Views");
+    renderRows("analyticsProductsBody", a.popular_products, "item_id", "Views");
+    renderRows("analyticsDailyBody", a.daily_traffic, "day", "Visits");
+    renderRows("analyticsMonthlyBody", a.monthly_traffic, "month", "Visits");
+    message("analyticsMessage", "Visitor analytics loaded.", true);
+  } catch (error) {
+    message("analyticsMessage", error.message || "Analytics load failed.");
+  }
+}
+
 function openPage(pageId) {
   document.querySelectorAll(".admin-page").forEach(page => {
     page.hidden = page.id !== pageId;
@@ -542,7 +574,7 @@ function openPage(pageId) {
     loadDashboard();
   }
 
-  if (pageId === "settingsPage") {
+  if (pageId === "analyticsPage") {\n    loadAnalytics();\n  }\n\n  if (pageId === "settingsPage") {
     loadSettings();
   }
 }
@@ -568,7 +600,7 @@ function initializeAdmin() {
   ].forEach(id => {
     const button = $(id);
     if (button) {
-      button.addEventListener("click", loadDashboard);
+      button.addEventListener("click", id === "refreshAnalytics" ? loadAnalytics : loadDashboard);
     }
   });
 
