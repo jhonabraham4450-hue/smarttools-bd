@@ -470,13 +470,17 @@ function renderPreviews(){
 /* Request signed upload details from Worker */
 
 async function getUploadSignature(){
-  const result=await api("/api/upload-signature",{
-    method:"POST",
-    body:JSON.stringify({})
-  });
+  let result;
+  try{
+    result=await api("/api/upload-signature",{
+      method:"POST",
+      body:JSON.stringify({})
+    });
+  }catch(error){
+    throw new Error("Worker-এর /api/upload-signature সংযোগ ব্যর্থ: "+error.message);
+  }
 
   const details=result.data || result;
-
   const cloudName=details.cloud_name || details.cloudName || CLOUDINARY_NAME;
   const apiKey=details.api_key || details.apiKey;
   const timestamp=details.timestamp;
@@ -484,9 +488,8 @@ async function getUploadSignature(){
   const signature=details.signature;
 
   if(!apiKey || !timestamp || !uploadPreset || !signature){
-    throw new Error("Upload signature response সঠিক নয়। Worker response পরীক্ষা করুন।");
+    throw new Error("Worker থেকে Cloudinary signature অসম্পূর্ণ এসেছে।");
   }
-
   return {cloudName,apiKey,timestamp,uploadPreset,signature};
 }
 
@@ -502,15 +505,20 @@ async function uploadImage(file){
   formData.append("upload_preset",auth.uploadPreset);
   formData.append("signature",auth.signature);
 
-  const response=await fetch(
-    "https://api.cloudinary.com/v1_1/" +
-    encodeURIComponent(auth.cloudName) +
-    "/image/upload",
-    {
-      method:"POST",
-      body:formData
-    }
-  );
+  let response;
+  try{
+    response=await fetch(
+      "https://api.cloudinary.com/v1_1/" +
+      encodeURIComponent(auth.cloudName) +
+      "/image/upload",
+      {
+        method:"POST",
+        body:formData
+      }
+    );
+  }catch(error){
+    throw new Error("Cloudinary image upload সংযোগ ব্যর্থ: "+error.message);
+  }
 
   const result=await response.json().catch(()=>({}));
 
@@ -694,10 +702,16 @@ adForm.addEventListener("submit",async function(e){
       payload.transaction_id=document.getElementById("adTransactionId").value.trim();
     }
 
-    const result=await api("/api/ads",{
-      method:"POST",
-      body:JSON.stringify(payload)
-    });
+    let result;
+    try{
+      result=await api("/api/ads",{
+        method:"POST",
+        body:JSON.stringify(payload)
+      });
+    }catch(error){
+      throw new Error("বিজ্ঞাপন ও পেমেন্টের তথ্য Worker-এ পাঠানোর সময় সমস্যা: "+error.message+
+        "। পুনরায় Submit করার আগে My Payments-এ Transaction ID আছে কি না যাচাই করুন।");
+    }
 
     message.textContent=result.message || "বিজ্ঞাপন সফলভাবে জমা হয়েছে।";
 
