@@ -574,7 +574,11 @@ function openPage(pageId) {
     loadDashboard();
   }
 
-  if (pageId === "analyticsPage") {\n    loadAnalytics();\n  }\n\n  if (pageId === "settingsPage") {
+  if (pageId === "analyticsPage") {
+    loadAnalytics();
+  }
+
+  if (pageId === "settingsPage") {
     loadSettings();
   }
 }
@@ -596,7 +600,8 @@ function initializeAdmin() {
     "refreshHistory",
     "refreshAds",
     "refreshPayments",
-    "refreshRevenue"
+    "refreshRevenue",
+    "refreshAnalytics"
   ].forEach(id => {
     const button = $(id);
     if (button) {
