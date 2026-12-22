@@ -93,7 +93,7 @@ if (path === "/api/admin/analytics" && request.method === "GET") {
       "SELECT item_id, COUNT(*) AS views FROM visitor_events WHERE event_type = 'product_view' AND item_id IS NOT NULL GROUP BY item_id ORDER BY views DESC LIMIT 10"
     );
     const dailyTraffic = await all(
-      "SELECT date(created_at, '+6 hours') AS day, COUNT(*) AS visits FROM visitor_events WHERE event_type = 'page_view' AND created_at >= datetime('now', '-7 days') GROUP BY day ORDER BY day DESC LIMIT 7"
+      "SELECT date(created_at, '+6 hours') AS day, COUNT(*) AS visits FROM visitor_events WHERE event_type = 'page_view' AND created_at >= datetime('now', '-30 days') GROUP BY day ORDER BY day DESC LIMIT 7"
     );
     const monthlyTraffic = await all(
       "SELECT strftime('%Y-%m', datetime(created_at, '+6 hours')) AS month, COUNT(*) AS visits FROM visitor_events WHERE event_type = 'page_view' AND created_at >= datetime('now', '-12 months') GROUP BY month ORDER BY month DESC LIMIT 12"
