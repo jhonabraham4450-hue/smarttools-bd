@@ -228,8 +228,12 @@
         <div role="button" tabindex="0" data-market-category="পণ্য বিক্রি"><span><svg class="ui-icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="M3 8v9l9 5 9-5V8M12 13v9" /></svg></span><b>পণ্য বিক্রি</b><small>Products for sale</small></div><div role="button" tabindex="0" data-market-category="মোবাইল ও ইলেকট্রনিক্স"><span><svg class="ui-icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20" rx="2" /><path d="M11 18h2" /></svg></span><b>মোবাইল ও ইলেকট্রনিক্স</b><small>Mobile & Electronics</small></div><div role="button" tabindex="0" data-market-category="গাড়ি ও মোটরসাইকেল"><span><svg class="ui-icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m5 11 1.5-5h11L19 11l2 2v5h-2m-14 0H3v-5l2-2ZM5 11h14M7 16h.01M17 16h.01" /><circle cx="7" cy="18" r="1" /><circle cx="17" cy="18" r="1" /></svg></span><b>গাড়ি ও মোটরসাইকেল</b><small>Vehicles</small></div><div role="button" tabindex="0" data-market-category="চাকরি ও নিয়োগ"><span><svg class="ui-icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2" /><path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2" /></svg></span><b>চাকরি ও নিয়োগ</b><small>Jobs & Recruitment</small></div><div role="button" tabindex="0" data-market-category="সার্ভিস ও অন্যান্য"><span><svg class="ui-icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M14.7 6.3a5 5 0 0 0-6.4 6.4L3 18l3 3 5.3-5.3a5 5 0 0 0 6.4-6.4L14 13l-3-3 3.7-3.7Z" /></svg></span><b>সার্ভিস ও অন্যান্য</b><small>Services & Others</small></div>
       </div>
       <div class="market-list-head">
-        <div><h3>প্রকাশিত বিজ্ঞাপন</h3><p>Admin অনুমোদিত বিজ্ঞাপনগুলো এখানে দেখা যাবে।</p></div>
-        <button class="btn btn-outline" type="button" id="refreshMarketBtn">রিফ্রেশ</button>
+        <div><h3>প্রকাশিত পণ্য ও বিজ্ঞাপন</h3><p>পণ্যের বিস্তারিত দেখুন, পছন্দের তালিকায় রাখুন অথবা Cart-এ যোগ করুন।</p></div>
+        <div class="market-head-actions">
+          <button class="btn btn-outline" type="button" id="marketWishlistBtn">♡ Wishlist <span id="marketWishlistCount">0</span></button>
+          <button class="btn btn-outline" type="button" id="marketCartBtn">🛒 Cart <span id="marketCartCount">0</span></button>
+          <button class="btn btn-outline" type="button" id="refreshMarketBtn">রিফ্রেশ</button>
+        </div>
       </div>
       <div id="marketAdGrid" class="market-ad-grid" aria-live="polite"><p class="market-loading">বিজ্ঞাপন লোড হচ্ছে...</p></div>
       <div class="market-note"><span><svg class="ui-icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" /><path d="m9 12 2 2 4-4" /></svg></span><div><b>Admin-reviewed advertisements</b><p>প্রতিটি বিজ্ঞাপন যাচাইয়ের পর প্রকাশ করা হবে। ক্রেতা ও বিক্রেতার নিরাপদ যোগাযোগকে গুরুত্ব দেওয়া হবে।</p></div></div>
@@ -271,6 +275,13 @@
         <p class="account-meta">Username: <span id="accountUsername"></span></p>
         <button class="btn btn-outline full" id="logoutBtn" type="button">Logout</button>
       </div>
+    </section>
+  </div>
+  <div class="market-modal-backdrop" id="marketActionModal" hidden>
+    <section class="market-modal" role="dialog" aria-modal="true" aria-labelledby="marketModalTitle">
+      <button class="modal-close" id="marketModalClose" type="button" aria-label="Close">×</button>
+      <h3 id="marketModalTitle">Marketplace</h3>
+      <div id="marketModalContent"></div>
     </section>
   </div>
   <div style="text-align:center;padding:10px"><a href="/admin/" style="color:#8290b5;font-size:11px;text-decoration:none">Admin</a></div>
