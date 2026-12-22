@@ -206,6 +206,7 @@ async function loadDashboard() {
   renderHistory();
   renderAds();
   renderPayments();
+  renderRevenue();
 
   const failed = results.filter(item => item.status === "rejected");
 
@@ -307,6 +308,79 @@ function renderAds() {
   }).join("");
 }
 
+function paymentStatus(payment) {
+  return String(payment.payment_status || payment.status || "pending").toLowerCase();
+}
+
+function paymentDate(payment) {
+  const raw = payment.payment_date || payment.created_at || "";
+  const parsed = raw ? new Date(raw) : null;
+  return parsed && !Number.isNaN(parsed.getTime()) ? parsed : null;
+}
+
+function formatMoney(value) {
+  return "৳" + Number(value || 0).toLocaleString("en-BD", { maximumFractionDigits: 2 });
+}
+
+function renderRevenue() {
+  const period = $("revenuePeriod")?.value || "all";
+  const now = new Date();
+  const todayKey = now.toLocaleDateString("en-CA");
+  const monthKey = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+  const approved = paymentsData.filter(payment => paymentStatus(payment) === "approved");
+  const pending = paymentsData.filter(payment => paymentStatus(payment) === "pending");
+  const rejected = paymentsData.filter(payment => paymentStatus(payment) === "rejected");
+  const validApproved = approved.map(payment => ({ payment, date: paymentDate(payment), amount: Math.max(0, Number(payment.amount || 0)) }));
+  const today = validApproved.filter(item => item.date && item.date.toLocaleDateString("en-CA") === todayKey);
+  const month = validApproved.filter(item => item.date && item.date.getFullYear() === now.getFullYear() && item.date.getMonth() === now.getMonth());
+  const total = validApproved.reduce((sum, item) => sum + item.amount, 0);
+  const periodRows = period === "today" ? today : period === "month" ? month : validApproved;
+  const periodTotal = periodRows.reduce((sum, item) => sum + item.amount, 0);
+
+  if ($("revenueTotal")) $("revenueTotal").textContent = formatMoney(periodTotal);
+  if ($("revenueToday")) $("revenueToday").textContent = formatMoney(today.reduce((sum, item) => sum + item.amount, 0));
+  if ($("revenueMonth")) $("revenueMonth").textContent = formatMoney(month.reduce((sum, item) => sum + item.amount, 0));
+  if ($("revenueApprovedCount")) $("revenueApprovedCount").textContent = approved.length;
+  if ($("revenuePendingCount")) $("revenuePendingCount").textContent = pending.length;
+  if ($("revenueRejectedCount")) $("revenueRejectedCount").textContent = rejected.length;
+
+  const methods = {};
+  periodRows.forEach(({ payment, amount }) => {
+    const method = String(payment.payment_method || payment.method || "Other").trim() || "Other";
+    if (!methods[method]) methods[method] = { count: 0, amount: 0 };
+    methods[method].count += 1;
+    methods[method].amount += amount;
+  });
+  const methodBody = $("revenueMethodsBody");
+  if (methodBody) {
+    const entries = Object.entries(methods);
+    methodBody.innerHTML = entries.length ? entries.map(([method, info]) => `
+      <tr><td>${safe(method)}</td><td>${info.count}</td><td>${formatMoney(info.amount)}</td></tr>
+    `).join("") : '<tr><td colspan="3">এই সময়ের কোনো Approved payment নেই।</td></tr>';
+  }
+
+  const revenueBody = $("revenueTableBody");
+  if (revenueBody) {
+    const rows = [...periodRows].sort((a, b) => (b.date?.getTime() || 0) - (a.date?.getTime() || 0));
+    revenueBody.innerHTML = rows.length ? rows.map(({ payment, date, amount }) => `
+      <tr>
+        <td>${safe(date ? date.toLocaleString("en-GB") : payment.payment_date || payment.created_at || "-")}</td>
+        <td>${safe(payment.payer_name || payment.full_name || payment.username || payment.user_id)}</td>
+        <td>${safe(payment.purpose || "-")}</td>
+        <td>${safe(payment.payment_method || payment.method || "-")}</td>
+        <td>${safe(payment.transaction_id || "-")}</td>
+        <td>${formatMoney(amount)}</td>
+      </tr>
+    `).join("") : '<tr><td colspan="6">এই সময়ের কোনো Verified revenue transaction নেই।</td></tr>';
+  }
+
+  if ($("revenueMessage")) {
+    $("revenueMessage").textContent = paymentsLoadError
+      ? "Payment API থেকে তথ্য পাওয়া যায়নি: " + paymentsLoadError
+      : "Approved payment-ই Revenue হিসেবে গণনা করা হয়েছে। Total verified revenue: " + formatMoney(total);
+  }
+}
+
 function renderPayments() {
   const body = $("paymentsTableBody");
   if (!body) return;
@@ -322,7 +396,7 @@ function renderPayments() {
   }
 
   body.innerHTML = paymentsData.map(payment => {
-    const status = String(payment.status || "pending").toLowerCase();
+    const status = paymentStatus(payment);
     const payer = payment.payer_name || payment.full_name || payment.username || payment.user_id;
     const method = payment.method || payment.payment_method || "-";
     const txn = payment.transaction_id || "-";
@@ -464,6 +538,10 @@ function openPage(pageId) {
     loadDashboard();
   }
 
+  if (pageId === "revenuePage") {
+    loadDashboard();
+  }
+
   if (pageId === "settingsPage") {
     loadSettings();
   }
@@ -485,7 +563,8 @@ function initializeAdmin() {
     "refreshUsers",
     "refreshHistory",
     "refreshAds",
-    "refreshPayments"
+    "refreshPayments",
+    "refreshRevenue"
   ].forEach(id => {
     const button = $(id);
     if (button) {
@@ -497,6 +576,9 @@ function initializeAdmin() {
   if (settingsForm) {
     settingsForm.addEventListener("submit", saveSettings);
   }
+  const revenuePeriod = $("revenuePeriod");
+  if (revenuePeriod) revenuePeriod.addEventListener("change", renderRevenue);
+
   const reloadSettingsButton = $("reloadSettingsBtn");
   if (reloadSettingsButton) {
     reloadSettingsButton.addEventListener("click", loadSettings);
