@@ -564,3 +564,57 @@ document.addEventListener("keydown", event => {
 });
 updateMarketCounts();
 loadMarketplaceAds();
+
+/* SmartTools BD Visitor Analytics tracking */
+(function initVisitorAnalytics() {
+  const ANALYTICS_API = API_BASE + "/api/analytics/track";
+  const VISITOR_KEY = "smarttools_visitor_id";
+
+  function getVisitorId() {
+    try {
+      let id = localStorage.getItem(VISITOR_KEY);
+      if (!id) {
+        id = (window.crypto && crypto.randomUUID)
+          ? crypto.randomUUID().replace(/-/g, "")
+          : "v" + Date.now().toString(36) + Math.random().toString(36).slice(2);
+        localStorage.setItem(VISITOR_KEY, id);
+      }
+      return id;
+    } catch (_) {
+      return "v" + Date.now().toString(36) + Math.random().toString(36).slice(2);
+    }
+  }
+
+  const visitorId = getVisitorId();
+
+  function sendAnalytics(eventType, itemId) {
+    const payload = {
+      visitor_id: visitorId,
+      event_type: eventType,
+      page_path: window.location.pathname || "/",
+      item_id: itemId ? String(itemId).slice(0, 80) : null
+    };
+
+    try {
+      fetch(ANALYTICS_API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        keepalive: true
+      }).catch(() => {});
+    } catch (_) {}
+  }
+
+  // Record one page visit and periodically refresh the active-visitor signal.
+  sendAnalytics("page_view");
+  window.setInterval(() => sendAnalytics("heartbeat"), 60000);
+
+  // Record a product view when a visitor opens its details.
+  if (typeof showMarketProduct === "function") {
+    const originalShowMarketProduct = showMarketProduct;
+    showMarketProduct = function (ad) {
+      if (ad) sendAnalytics("product_view", ad.id ?? ad.ad_id ?? ad.slug ?? ad.title);
+      return originalShowMarketProduct.apply(this, arguments);
+    };
+  }
+})();
