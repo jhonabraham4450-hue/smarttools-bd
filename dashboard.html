@@ -625,9 +625,31 @@ async function loadPostingFeeSettings(){
   }
 }
 
+/* Show a clear message when browser validation blocks the form submit. */
+const adForm=document.getElementById("adForm");
+const adSubmitButton=document.getElementById("submitAdBtn");
+adSubmitButton.addEventListener("click",function(){
+  const message=document.getElementById("adMessage");
+  if(!adForm.checkValidity()){
+    const invalidField=adForm.querySelector(":invalid");
+    const fieldName=invalidField?.labels?.[0]?.textContent?.trim() || invalidField?.getAttribute("placeholder") || "প্রয়োজনীয় ঘর";
+    message.textContent="বিজ্ঞাপন জমা দিতে আগে এই তথ্যটি পূরণ করুন: "+fieldName;
+    if(invalidField){
+      invalidField.scrollIntoView({behavior:"smooth",block:"center"});
+      invalidField.focus({preventScroll:true});
+    }
+  }
+});
+adForm.addEventListener("invalid",function(event){
+  const message=document.getElementById("adMessage");
+  const field=event.target;
+  const fieldName=field?.labels?.[0]?.textContent?.trim() || field?.getAttribute("placeholder") || "প্রয়োজনীয় ঘর";
+  message.textContent="এই তথ্যটি পূরণ করা বাধ্যতামূলক: "+fieldName;
+},true);
+
 /* Submit advertisement with uploaded images */
 
-document.getElementById("adForm").addEventListener("submit",async function(e){
+adForm.addEventListener("submit",async function(e){
   e.preventDefault();
 
   const message=document.getElementById("adMessage");
