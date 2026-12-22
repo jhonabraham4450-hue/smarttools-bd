@@ -124,6 +124,7 @@
           <button class="nav-btn" data-page="adsPage">Advertisements</button>
           <button class="nav-btn" data-page="paymentsPage">Payments</button>
           <button class="nav-btn" data-page="revenuePage">Revenue</button>
+          <button class="nav-btn" data-page="analyticsPage">Visitor Analytics</button>
           <button class="nav-btn" data-page="settingsPage">Settings</button>
         </nav>
 
@@ -132,6 +133,28 @@
           <p>SmartTools BD-এর সকল কার্যক্রম এখান থেকে পরিচালনা করুন।</p>
           <button class="refresh-btn" id="refreshDashboard">Refresh Dashboard</button>
           <p id="dashboardMessage" class="message"></p>
+        </section>
+
+        <section id="analyticsPage" class="admin-page" hidden>
+          <h3>Visitor Analytics</h3>
+          <p>IP address বা ব্যক্তিগত তথ্য সংরক্ষণ না করে ভিজিট ও পণ্য দেখার পরিসংখ্যান।</p>
+          <button type="button" class="refresh-btn" id="refreshAnalytics">Refresh Analytics</button>
+          <div class="stats-grid">
+            <div class="stat-card"><span>Total Visits</span><strong id="analyticsTotalVisits">0</strong></div>
+            <div class="stat-card"><span>Today's Visits</span><strong id="analyticsTodayVisits">0</strong></div>
+            <div class="stat-card"><span>Unique Visitors</span><strong id="analyticsUniqueVisitors">0</strong></div>
+            <div class="stat-card"><span>Active Visitors</span><strong id="analyticsActiveVisitors">0</strong></div>
+            <div class="stat-card"><span>Product Views</span><strong id="analyticsProductViews">0</strong></div>
+          </div>
+          <h4 class="revenue-subtitle">Popular Pages</h4>
+          <div class="table-container"><table><thead><tr><th>Page</th><th>Views</th></tr></thead><tbody id="analyticsPagesBody"><tr><td colspan="2">No analytics data loaded.</td></tr></tbody></table></div>
+          <h4 class="revenue-subtitle">Popular Products</h4>
+          <div class="table-container"><table><thead><tr><th>Product ID</th><th>Views</th></tr></thead><tbody id="analyticsProductsBody"><tr><td colspan="2">No analytics data loaded.</td></tr></tbody></table></div>
+          <h4 class="revenue-subtitle">Daily Traffic</h4>
+          <div class="table-container"><table><thead><tr><th>Date</th><th>Visits</th></tr></thead><tbody id="analyticsDailyBody"><tr><td colspan="2">No analytics data loaded.</td></tr></tbody></table></div>
+          <h4 class="revenue-subtitle">Monthly Traffic</h4>
+          <div class="table-container"><table><thead><tr><th>Month</th><th>Visits</th></tr></thead><tbody id="analyticsMonthlyBody"><tr><td colspan="2">No analytics data loaded.</td></tr></tbody></table></div>
+          <p id="analyticsMessage" class="message" role="status"></p>
         </section>
 
         <section id="usersPage" class="admin-page" hidden>
