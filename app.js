@@ -305,6 +305,134 @@ $$('.tool-action').forEach((link) => link.addEventListener('click', (event) => {
 
 /* Public marketplace: only ads approved by the admin are returned by the API. */
 let activeMarketCategory = "";
+let currentMarketAds = [];
+const MARKET_WISHLIST_KEY = "smarttools_market_wishlist";
+const MARKET_CART_KEY = "smarttools_market_cart";
+
+function readMarketList(key) {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) || "[]");
+    return Array.isArray(value) ? value.map(String) : [];
+  } catch (_) { return []; }
+}
+function saveMarketList(key, values) {
+  try { localStorage.setItem(key, JSON.stringify([...new Set(values.map(String))])); } catch (_) {}
+}
+function marketAdKey(ad) {
+  return String(ad.id ?? ad.ad_id ?? ad.slug ?? (String(ad.title || "product") + "|" + String(ad.created_at || "")));
+}
+function marketPrice(ad) {
+  return ad.price === null || ad.price === undefined || ad.price === ""
+    ? "দাম আলোচনা সাপেক্ষে"
+    : "৳" + Number(ad.price).toLocaleString("en-BD");
+}
+function updateMarketCounts() {
+  const wish = document.getElementById("marketWishlistCount");
+  const cart = document.getElementById("marketCartCount");
+  if (wish) wish.textContent = readMarketList(MARKET_WISHLIST_KEY).length;
+  if (cart) cart.textContent = readMarketList(MARKET_CART_KEY).length;
+}
+function marketActionButton(label, action, key, className) {
+  const button = marketElement("button", className || "market-action-btn", label);
+  button.type = "button";
+  button.dataset.marketAction = action;
+  button.dataset.adKey = key;
+  return button;
+}
+function openMarketModal(title) {
+  const modal = document.getElementById("marketActionModal");
+  document.getElementById("marketModalTitle").textContent = title;
+  document.getElementById("marketModalContent").replaceChildren();
+  modal.hidden = false;
+}
+function closeMarketModal() {
+  document.getElementById("marketActionModal").hidden = true;
+}
+function showMarketProduct(ad) {
+  if (!ad) return;
+  openMarketModal("পণ্যের বিস্তারিত");
+  const content = document.getElementById("marketModalContent");
+  const imageUrl = Array.isArray(ad.images) && ad.images.length
+    ? (ad.images[0].image_url || ad.images[0].secure_url || "") : "";
+  if (imageUrl && /^https:\/\/res\.cloudinary\.com\//i.test(imageUrl)) {
+    const image = marketElement("img", "market-detail-photo");
+    image.src = imageUrl; image.alt = ad.title || "পণ্যের ছবি";
+    content.appendChild(image);
+  }
+  content.appendChild(marketElement("div", "market-ad-category", ad.category || "অন্যান্য"));
+  content.appendChild(marketElement("h2", "market-detail-title", ad.title || "পণ্য"));
+  content.appendChild(marketElement("div", "market-ad-price", marketPrice(ad)));
+  content.appendChild(marketElement("p", "market-detail-description", ad.description || "বিস্তারিত দেওয়া হয়নি।"));
+  if (ad.location) content.appendChild(marketElement("p", "market-ad-meta", "📍 " + ad.location));
+  const seller = ad.seller_name || ad.full_name || ad.username || ad.name;
+  if (seller) content.appendChild(marketElement("p", "market-ad-meta", "বিক্রেতা: " + seller));
+  const actions = marketElement("div", "market-detail-actions");
+  const key = marketAdKey(ad);
+  actions.append(
+    marketActionButton("♡ Wishlist", "wishlist", key),
+    marketActionButton("🛒 Add to Cart", "cart", key, "market-action-btn market-action-primary")
+  );
+  if (ad.contact) {
+    const phone = String(ad.contact).replace(/[^0-9+]/g, "");
+    if (/^[+]?[0-9]{7,15}$/.test(phone)) {
+      const contact = marketElement("a", "market-action-btn market-contact-btn", "বিক্রেতার সঙ্গে যোগাযোগ");
+      contact.href = "tel:" + phone;
+      actions.appendChild(contact);
+    } else {
+      actions.appendChild(marketActionButton("বিক্রেতার যোগাযোগ দেখুন", "contact", key));
+    }
+  }
+  content.appendChild(actions);
+}
+function showMarketCollection(type) {
+  const isCart = type === "cart";
+  const keyName = isCart ? MARKET_CART_KEY : MARKET_WISHLIST_KEY;
+  const ids = readMarketList(keyName);
+  openMarketModal(isCart ? "আপনার Cart" : "আপনার Wishlist");
+  const content = document.getElementById("marketModalContent");
+  const items = ids.map(id => currentMarketAds.find(ad => marketAdKey(ad) === id)).filter(Boolean);
+  if (!items.length) {
+    content.appendChild(marketElement("p", "market-empty", isCart ? "আপনার Cart এখনো খালি।" : "আপনার Wishlist এখনো খালি।"));
+    return;
+  }
+  items.forEach(ad => {
+    const row = marketElement("div", "market-collection-item");
+    row.appendChild(marketElement("div", "", ad.title || "পণ্য"));
+    row.appendChild(marketElement("strong", "", marketPrice(ad)));
+    const actions = marketElement("div", "market-collection-actions");
+    actions.append(
+      marketActionButton("View Details", "details", marketAdKey(ad)),
+      marketActionButton("Remove", "remove-" + type, marketAdKey(ad))
+    );
+    row.appendChild(actions);
+    content.appendChild(row);
+  });
+  if (isCart) content.appendChild(marketElement("p", "market-cart-note", "অর্ডার ও পেমেন্টের জন্য সরাসরি বিক্রেতার সঙ্গে যোগাযোগ করুন। SmartTools BD পণ্যের বিক্রির টাকা সংগ্রহ করে না।"));
+}
+function handleMarketAction(action, key) {
+  const ad = currentMarketAds.find(item => marketAdKey(item) === key);
+  if (action === "details") { showMarketProduct(ad); return; }
+  if (action === "contact") {
+    if (ad && ad.contact) alert("বিক্রেতার যোগাযোগ: " + ad.contact);
+    return;
+  }
+  if (action === "wishlist" || action === "cart") {
+    if (!ad) return;
+    const storageKey = action === "wishlist" ? MARKET_WISHLIST_KEY : MARKET_CART_KEY;
+    const values = readMarketList(storageKey);
+    if (!values.includes(key)) values.push(key);
+    saveMarketList(storageKey, values);
+    updateMarketCounts();
+    alert(action === "wishlist" ? "Wishlist-এ যোগ হয়েছে।" : "Cart-এ যোগ হয়েছে।");
+    return;
+  }
+  if (action === "remove-cart" || action === "remove-wishlist") {
+    const storageKey = action === "remove-cart" ? MARKET_CART_KEY : MARKET_WISHLIST_KEY;
+    saveMarketList(storageKey, readMarketList(storageKey).filter(id => id !== key));
+    updateMarketCounts();
+    showMarketCollection(action === "remove-cart" ? "cart" : "wishlist");
+  }
+}
 
 function marketElement(tag, className, value) {
   const element = document.createElement(tag);
@@ -358,23 +486,14 @@ function renderMarketplaceAds(ads) {
     body.appendChild(marketElement("div", "market-ad-price", price));
     if (ad.location) body.appendChild(marketElement("p", "market-ad-meta", "📍 " + ad.location));
 
-    if (ad.contact) {
-      const contact = document.createElement("a");
-      const phone = String(ad.contact).replace(/[^0-9+]/g, "");
-      contact.className = "market-ad-contact";
-      contact.textContent = "যোগাযোগ করুন";
-      if (/^[+]?[0-9]{7,15}$/.test(phone)) {
-        contact.href = "tel:" + phone;
-      } else {
-        contact.href = "#";
-        contact.addEventListener("click", event => {
-          event.preventDefault();
-          alert("যোগাযোগ: " + ad.contact);
-        });
-      }
-      body.appendChild(contact);
-    }
-
+    const actions = marketElement("div", "market-card-actions");
+    const key = marketAdKey(ad);
+    actions.append(
+      marketActionButton("View Details", "details", key, "market-action-btn market-action-primary"),
+      marketActionButton("♡", "wishlist", key, "market-action-btn market-icon-action"),
+      marketActionButton("🛒", "cart", key, "market-action-btn market-icon-action")
+    );
+    body.appendChild(actions);
     card.appendChild(body);
     grid.appendChild(card);
   });
@@ -395,7 +514,9 @@ async function loadMarketplaceAds() {
     if (!response.ok || !data.success) {
       throw new Error(data.message || "বিজ্ঞাপন লোড করা যায়নি।");
     }
-    renderMarketplaceAds(Array.isArray(data.ads) ? data.ads : []);
+    currentMarketAds = Array.isArray(data.ads) ? data.ads : [];
+    renderMarketplaceAds(currentMarketAds);
+    updateMarketCounts();
   } catch (error) {
     grid.replaceChildren(marketElement("p", "market-error",
       "Marketplace লোড করা যায়নি: " + (error.message || "Network error")));
@@ -424,4 +545,22 @@ if (marketCategories) {
 
 const refreshMarketButton = $("#refreshMarketBtn");
 if (refreshMarketButton) refreshMarketButton.addEventListener("click", loadMarketplaceAds);
+document.getElementById("marketAdGrid")?.addEventListener("click", event => {
+  const button = event.target.closest("[data-market-action]");
+  if (button) handleMarketAction(button.dataset.marketAction, button.dataset.adKey);
+});
+document.getElementById("marketModalContent")?.addEventListener("click", event => {
+  const button = event.target.closest("[data-market-action]");
+  if (button) handleMarketAction(button.dataset.marketAction, button.dataset.adKey);
+});
+document.getElementById("marketWishlistBtn")?.addEventListener("click", () => showMarketCollection("wishlist"));
+document.getElementById("marketCartBtn")?.addEventListener("click", () => showMarketCollection("cart"));
+document.getElementById("marketModalClose")?.addEventListener("click", closeMarketModal);
+document.getElementById("marketActionModal")?.addEventListener("click", event => {
+  if (event.target.id === "marketActionModal") closeMarketModal();
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeMarketModal();
+});
+updateMarketCounts();
 loadMarketplaceAds();
