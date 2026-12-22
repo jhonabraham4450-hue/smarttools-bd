@@ -229,6 +229,7 @@ const CLOUDINARY_NAME = "atr8qtjo";
 let selectedImages = [];
 let currentPostingFee = null;
 let postingFeeLoaded = false;
+let currentUserRole = "user";
 let currentPage = "profile";
 let previousPage = null;
 
@@ -607,11 +608,19 @@ async function loadPostingFeeSettings(){
   const txn=document.getElementById("adTransactionId");
   postingFeeLoaded=false;
   try{
+    // Always read the authenticated role from the Worker; never trust browser-stored role data.
+    const profile=await api("/api/me");
+    const authenticatedUser=profile.user || profile.data?.user || profile;
+    currentUserRole=authenticatedUser.role === "admin" ? "admin" : "user";
+
     const result=await api("/api/public-settings");
     const s=result.settings || {};
-    currentPostingFee=Number(s.adPostingFee ?? 0);
-    if(!Number.isFinite(currentPostingFee) || currentPostingFee<0) throw new Error("পোস্টিং ফি সঠিক নয়");
-    feeBox.textContent="প্রতি বিজ্ঞাপনের পোস্টিং ফি: ৳"+currentPostingFee.toLocaleString("en-US");
+    const configuredFee=Number(s.adPostingFee ?? 0);
+    if(!Number.isFinite(configuredFee) || configuredFee<0) throw new Error("পোস্টিং ফি সঠিক নয়");
+    currentPostingFee=currentUserRole === "admin" ? 0 : configuredFee;
+    feeBox.textContent=currentUserRole === "admin"
+      ? "Admin হিসেবে বিজ্ঞাপন সম্পূর্ণ বিনামূল্যে পোস্ট করতে পারবেন।"
+      : "প্রতি বিজ্ঞাপনের পোস্টিং ফি: ৳"+currentPostingFee.toLocaleString("en-US");
     const numbers=[
       s.bkashNumber ? "bKash: "+s.bkashNumber : "",
       s.nagadNumber ? "Nagad: "+s.nagadNumber : "",
@@ -647,7 +656,7 @@ async function loadPostingFeeSettings(){
         copyButton.textContent="কপি করা যায়নি";
       }
     };
-    const required=currentPostingFee>0;
+    const required=currentUserRole !== "admin" && currentPostingFee>0;
     paymentFields.hidden=!required;
     method.required=required;
     payer.required=required;
