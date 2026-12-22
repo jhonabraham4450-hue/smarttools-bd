@@ -133,6 +133,34 @@
           <p>SmartTools BD-এর সকল কার্যক্রম এখান থেকে পরিচালনা করুন।</p>
           <button class="refresh-btn" id="refreshDashboard">Refresh Dashboard</button>
           <p id="dashboardMessage" class="message"></p>
+
+          <h4 class="revenue-subtitle">Website & Marketplace Summary</h4>
+          <div class="stats-grid">
+            <div class="stat-card"><span>Total Users</span><strong id="overviewTotalUsers">0</strong></div>
+            <div class="stat-card"><span>Active Users</span><strong id="overviewActiveUsers">0</strong></div>
+            <div class="stat-card"><span>Total Ads</span><strong id="overviewTotalAds">0</strong></div>
+            <div class="stat-card"><span>Pending Ads</span><strong id="overviewPendingAds">0</strong></div>
+            <div class="stat-card"><span>Approved Ads</span><strong id="overviewApprovedAds">0</strong></div>
+            <div class="stat-card"><span>Sold Ads</span><strong id="overviewSoldAds">0</strong></div>
+            <div class="stat-card"><span>Login Records</span><strong id="overviewLoginRecords">0</strong></div>
+            <div class="stat-card"><span>Pending Payments</span><strong id="overviewPendingPayments">0</strong></div>
+          </div>
+
+          <h4 class="revenue-subtitle">Quick Actions</h4>
+          <div class="overview-actions">
+            <button type="button" class="nav-btn" data-page="usersPage">Manage Users</button>
+            <button type="button" class="nav-btn" data-page="adsPage">Review Advertisements</button>
+            <button type="button" class="nav-btn" data-page="paymentsPage">Verify Payments</button>
+            <button type="button" class="nav-btn" data-page="revenuePage">View Revenue</button>
+            <button type="button" class="nav-btn" data-page="analyticsPage">Visitor Analytics</button>
+            <button type="button" class="nav-btn" data-page="settingsPage">Website Settings</button>
+          </div>
+
+          <h4 class="revenue-subtitle">Recent Registrations</h4>
+          <div class="table-container"><table><thead><tr><th>User</th><th>Username</th><th>Joined</th></tr></thead><tbody id="overviewRecentUsers"><tr><td colspan="3">No data loaded.</td></tr></tbody></table></div>
+
+          <h4 class="revenue-subtitle">Recent Advertisements</h4>
+          <div class="table-container"><table><thead><tr><th>Advertisement</th><th>Seller</th><th>Status</th></tr></thead><tbody id="overviewRecentAds"><tr><td colspan="3">No data loaded.</td></tr></tbody></table></div>
         </section>
 
         <section id="analyticsPage" class="admin-page" hidden>
