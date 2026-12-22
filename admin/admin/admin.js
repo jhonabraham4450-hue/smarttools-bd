@@ -207,6 +207,7 @@ async function loadDashboard() {
   renderAds();
   renderPayments();
   renderRevenue();
+  renderOverview();
 
   const failed = results.filter(item => item.status === "rejected");
 
@@ -217,6 +218,35 @@ async function loadDashboard() {
     );
   } else {
     message("dashboardMessage", "Dashboard loaded successfully.", true);
+  }
+}
+
+function renderOverview() {
+  const count = (id, value) => { if ($(id)) $(id).textContent = Number(value || 0).toLocaleString("en-BD"); };
+  count("overviewTotalUsers", usersData.length);
+  count("overviewActiveUsers", usersData.filter(user => (user.status || "active") === "active").length);
+  count("overviewTotalAds", adsData.length);
+  count("overviewPendingAds", adsData.filter(ad => String(ad.status || "pending").toLowerCase() === "pending").length);
+  count("overviewApprovedAds", adsData.filter(ad => String(ad.status || "").toLowerCase() === "approved").length);
+  count("overviewSoldAds", adsData.filter(ad => String(ad.status || "").toLowerCase() === "sold").length);
+  count("overviewLoginRecords", historyData.length);
+  count("overviewPendingPayments", paymentsData.filter(payment => paymentStatus(payment) === "pending").length);
+
+  const recentUsers = $("overviewRecentUsers");
+  if (recentUsers) {
+    const rows = [...usersData].slice(-5).reverse();
+    recentUsers.innerHTML = rows.length ? rows.map(user => {
+      const joined = user.created_at || user.registered_at || user.createdAt || "-";
+      return '<tr><td>' + safe(user.full_name || user.name || "-") + '</td><td>' + safe(user.username || "-") + '</td><td>' + safe(joined) + '</td></tr>';
+    }).join("") : '<tr><td colspan="3">No users found.</td></tr>';
+  }
+
+  const recentAds = $("overviewRecentAds");
+  if (recentAds) {
+    const rows = [...adsData].slice(-5).reverse();
+    recentAds.innerHTML = rows.length ? rows.map(ad =>
+      '<tr><td>' + safe(ad.title || ad.ad_title || "-") + '</td><td>' + safe(ad.username || ad.seller_name || ad.user_id || "-") + '</td><td>' + safe(ad.status || "pending") + '</td></tr>'
+    ).join("") : '<tr><td colspan="3">No advertisements found.</td></tr>';
   }
 }
 
