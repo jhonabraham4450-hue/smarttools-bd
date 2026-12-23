@@ -106,11 +106,16 @@ function setAuthMode(mode) {
   $('#registerTab').classList.toggle('active', mode === 'register');
   $('#fullNameWrap').hidden = mode !== 'register';
   $('#registerExtra').hidden = mode !== 'register';
-  $('#identifierLabel').textContent = mode === 'register' ? 'Login Identifier (email/mobile optional)' : 'Username / Email / Mobile';
+  $('#authForm').hidden = false;
+  $('#forgotPasswordForm').hidden = true;
+  $('#resetPasswordForm').hidden = true;
+  $('#forgotPasswordLink').hidden = mode !== 'login';
+  $('#identifierLabel').textContent = mode === 'register' ? 'Username' : 'Username / Email / Mobile';
   $('#identifier').placeholder = mode === 'register' ? 'আপনার username নিচে দিন' : 'Username, email or mobile';
   $('#identifier').required = mode === 'login';
   $('#newUsername').required = mode === 'register';
   $('#fullName').required = mode === 'register';
+  $('#email').required = mode === 'register';
   $('#authSubmit').textContent = mode === 'register' ? 'Create Account' : 'Login';
   $('#password').autocomplete = mode === 'register' ? 'new-password' : 'current-password';
   $('#authMessage').textContent = '';
@@ -202,6 +207,10 @@ async function submitAuth(event) {
       message.textContent = 'Password কমপক্ষে ৮ অক্ষরের হতে হবে।';
       return;
     }
+    if (!payload.email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(payload.email)) {
+      message.textContent = 'সঠিক Email Address দিতে হবে।';
+      return;
+    }
   } else {
     payload = {
       identifier: $('#identifier').value.trim(),
@@ -279,6 +288,77 @@ $('#postAdBtn').addEventListener('click', () => {
 $('#loginTab').addEventListener('click', () => setAuthMode('login'));
 $('#registerTab').addEventListener('click', () => setAuthMode('register'));
 $('#authForm').addEventListener('submit', submitAuth);
+
+$('#forgotPasswordLink').addEventListener('click', () => {
+  $('#authForm').hidden = true;
+  $('#forgotPasswordLink').hidden = true;
+  $('#forgotPasswordForm').hidden = false;
+  $('#resetPasswordForm').hidden = true;
+  $('#authMessage').textContent = '';
+  $('#forgotEmail').value = $('#identifier').value.includes('@') ? $('#identifier').value.trim() : '';
+});
+
+$('#backToLoginFromForgot').addEventListener('click', () => setAuthMode('login'));
+$('#backToLoginFromReset').addEventListener('click', () => setAuthMode('login'));
+
+$('#forgotPasswordForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const email = $('#forgotEmail').value.trim().toLowerCase();
+  const button = $('#sendResetOtpBtn');
+  const message = $('#authMessage');
+  button.disabled = true;
+  button.textContent = 'Sending...';
+  message.textContent = 'OTP পাঠানো হচ্ছে...';
+  try {
+    const response = await fetch(API_BASE + '/api/password/forgot', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ email })
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) throw new Error(data.message || 'OTP পাঠানো যায়নি।');
+    $('#resetEmail').value = email;
+    $('#forgotPasswordForm').hidden = true;
+    $('#resetPasswordForm').hidden = false;
+    message.textContent = data.message || 'OTP পাঠানো হলে Email Inbox দেখুন।';
+  } catch (error) {
+    message.textContent = error.message || 'Network error. আবার চেষ্টা করুন।';
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Send OTP';
+  }
+});
+
+$('#resetPasswordForm').addEventListener('submit', async (event) => {
+  event.preventDefault();
+  const button = $('#confirmResetBtn');
+  const message = $('#authMessage');
+  button.disabled = true;
+  button.textContent = 'Please wait...';
+  message.textContent = 'Password পরিবর্তন হচ্ছে...';
+  try {
+    const response = await fetch(API_BASE + '/api/password/reset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        email: $('#resetEmail').value.trim().toLowerCase(),
+        otp: $('#resetOtp').value.trim(),
+        password: $('#newResetPassword').value
+      })
+    });
+    const data = await response.json();
+    if (!response.ok || !data.success) throw new Error(data.message || 'Password reset failed.');
+    setAuthMode('login');
+    $('#identifier').value = $('#resetEmail').value;
+    $('#authMessage').textContent = data.message || 'Password পরিবর্তন হয়েছে। এখন Login করুন।';
+    $('#resetPasswordForm').reset();
+  } catch (error) {
+    message.textContent = error.message || 'Network error. আবার চেষ্টা করুন।';
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Reset Password';
+  }
+});
 $('#modalClose').addEventListener('click', closeModal);
 
 backdrop.addEventListener('click', (event) => {
