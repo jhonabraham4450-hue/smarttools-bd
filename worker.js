@@ -1814,6 +1814,46 @@ if(d.success)document.getElementById('f').reset();
 
 
 
+  // Buyer order requests: payment remains directly between buyer and seller.
+  if (method === "POST" && path === "/api/orders") {
+    const auth = await getAuth(request, env);
+    if (auth.error) return auth.error;
+    const body = await readJson(request);
+    const adId = Number(body?.ad_id);
+    const buyerPhone = String(body?.buyer_phone || auth.user.phone || "").trim();
+    const buyerNote = String(body?.buyer_note || "").trim();
+    if (!Number.isInteger(adId) || adId < 1 || !buyerPhone || buyerPhone.length > 30 || buyerNote.length > 500) {
+      return json({ success: false, message: "সঠিক পণ্য, মোবাইল নম্বর ও সংক্ষিপ্ত নোট দিন।" }, 400);
+    }
+    const ad = await env.DB.prepare(
+      "SELECT id, user_id, title, price, status FROM ads WHERE id = ?"
+    ).bind(adId).first();
+    if (!ad || ad.status !== "approved") return json({ success: false, message: "এই পণ্যটি এখন অর্ডারের জন্য পাওয়া যাচ্ছে না।" }, 404);
+    if (Number(ad.user_id) === Number(auth.user.id)) return json({ success: false, message: "নিজের বিজ্ঞাপনে Order Request পাঠানো যাবে না।" }, 400);
+    const duplicate = await env.DB.prepare(
+      "SELECT id FROM marketplace_orders WHERE buyer_id = ? AND ad_id = ? AND status = 'pending' LIMIT 1"
+    ).bind(auth.user.id, adId).first();
+    if (duplicate) return json({ success: false, message: "এই পণ্যের জন্য আপনার একটি Pending Request আগে থেকেই আছে।" }, 409);
+    const result = await env.DB.prepare(
+      "INSERT INTO marketplace_orders (ad_id, buyer_id, seller_id, product_title, price_snapshot, buyer_name, buyer_phone, buyer_note, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pending')"
+    ).bind(adId, auth.user.id, ad.user_id, ad.title, ad.price, auth.user.full_name || auth.user.username, buyerPhone, buyerNote).run();
+    return json({ success: true, order_id: Number(result.meta.last_row_id), message: "Order Request Admin-এর কাছে পাঠানো হয়েছে।" });
+  }
+
+  if (method === "GET" && path === "/api/my-orders") {
+    const auth = await getAuth(request, env);
+    if (auth.error) return auth.error;
+    const result = await env.DB.prepare(`
+      SELECT o.*, b.username AS buyer_username, s.username AS seller_username
+      FROM marketplace_orders o
+      LEFT JOIN users b ON b.id = o.buyer_id
+      LEFT JOIN users s ON s.id = o.seller_id
+      WHERE o.buyer_id = ? OR o.seller_id = ?
+      ORDER BY o.id DESC LIMIT 200
+    `).bind(auth.user.id, auth.user.id).all();
+    return json({ success: true, orders: result.results || [] });
+  }
+
   if (method === "GET" && path === "/api/ads") {
 
     try {
@@ -2782,6 +2822,35 @@ if(d.success)document.getElementById('f').reset();
 
 
 
+
+  if (method === "GET" && path === "/api/admin/orders") {
+    const auth = await requireAdmin(request, env);
+    if (auth.error) return auth.error;
+    const result = await env.DB.prepare(`
+      SELECT o.*, b.username AS buyer_username, s.username AS seller_username
+      FROM marketplace_orders o
+      LEFT JOIN users b ON b.id = o.buyer_id
+      LEFT JOIN users s ON s.id = o.seller_id
+      ORDER BY o.id DESC LIMIT 500
+    `).all();
+    return json({ success: true, orders: result.results || [] });
+  }
+
+  if (method === "POST" && path === "/api/admin/order-status") {
+    const auth = await requireAdmin(request, env);
+    if (auth.error) return auth.error;
+    const body = await readJson(request);
+    const orderId = Number(body?.order_id);
+    const status = String(body?.status || "").toLowerCase();
+    if (!Number.isInteger(orderId) || orderId < 1 || !["approved", "rejected"].includes(status)) {
+      return json({ success: false, message: "Valid order_id and status are required." }, 400);
+    }
+    const result = await env.DB.prepare(
+      "UPDATE marketplace_orders SET status = ?, reviewed_at = CURRENT_TIMESTAMP WHERE id = ? AND status = 'pending'"
+    ).bind(status, orderId).run();
+    if (!result.meta.changes) return json({ success: false, message: "Pending order not found or already reviewed." }, 404);
+    return json({ success: true, message: "Order request " + status + "." });
+  }
 
   if (method === "GET" && path === "/api/admin/ads") {
 
