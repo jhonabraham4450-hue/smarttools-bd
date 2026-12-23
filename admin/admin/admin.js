@@ -469,7 +469,7 @@ function renderPayments() {
 async function changeStatus(action, id, status) {
   if (!id) return;
 
-  if (!confirm(`আপনি কি status ${status} করতে চান?`)) {
+  if (action !== "ad-remove" && !confirm(`আপনি কি status ${status} করতে চান?`)) {
     return;
   }
 
@@ -489,6 +489,7 @@ async function changeStatus(action, id, status) {
       alert("অপসারণের কারণ লিখতে হবে।");
       return;
     }
+    if (!confirm("কারণসহ এই বিজ্ঞাপনটি সরিয়ে দেবেন?")) return;
     path = "/api/admin/ad-remove";
     body = { ad_id: id, reason: reason.trim() };
   } else if (action === "payment-status") {
