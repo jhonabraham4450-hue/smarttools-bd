@@ -1794,10 +1794,12 @@ if(d.success)document.getElementById('f').reset();
 
     try {
 
+      await env.DB.prepare(
+        "UPDATE ads SET status = 'expired' WHERE status = 'approved' AND expires_at IS NOT NULL AND expires_at <= CURRENT_TIMESTAMP"
+      ).run();
+
       const result = await env.DB.prepare(
-
-        "SELECT id, user_id, category, title, description, price, location, contact, status, created_at FROM ads WHERE status = 'approved' ORDER BY id DESC LIMIT 100"
-
+        "SELECT id, user_id, category, title, description, price, location, contact, status, created_at, duration_days, expires_at FROM ads WHERE status = 'approved' AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP) ORDER BY id DESC LIMIT 100"
       ).all();
 
 
@@ -1850,7 +1852,12 @@ if(d.success)document.getElementById('f').reset();
     const price = body.price === "" || body.price === null || body.price === undefined ? null : Number(body.price);
     const location = String(body.location || "").trim();
     const contact = String(body.contact || auth.user.phone || "").trim();
+    const durationDays = Number(body.duration_days ?? 7);
     const images = Array.isArray(body.images) ? body.images : [];
+
+    if (![1, 3, 7, 15, 30].includes(durationDays)) {
+      return json({ success: false, message: "বিজ্ঞাপনের মেয়াদ ১, ৩, ৭, ১৫ অথবা ৩০ দিন হতে হবে।" }, 400);
+    }
 
     if (!category || !title) return json({ success: false, message: "Category and title are required" }, 400);
     if (price !== null && (!Number.isFinite(price) || price < 0)) return json({ success: false, message: "Invalid price" }, 400);
@@ -1877,8 +1884,8 @@ if(d.success)document.getElementById('f').reset();
     let adId = null;
     try {
       const adResult = await env.DB.prepare(
-        "INSERT INTO ads (user_id, category, title, description, price, location, contact, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')"
-      ).bind(auth.user.id, category, title, description, price, location, contact).run();
+        "INSERT INTO ads (user_id, category, title, description, price, location, contact, status, duration_days) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?)"
+      ).bind(auth.user.id, category, title, description, price, location, contact, durationDays).run();
       adId = Number(adResult.meta.last_row_id);
 
       let paymentId = null;
@@ -1939,7 +1946,7 @@ if(d.success)document.getElementById('f').reset();
 
       const result = await env.DB.prepare(
 
-        "SELECT id, category, title, description, price, location, contact, status, created_at FROM ads WHERE user_id = ? ORDER BY id DESC"
+        "SELECT id, category, title, description, price, location, contact, status, created_at, duration_days, expires_at, removal_reason, removed_at FROM ads WHERE user_id = ? ORDER BY id DESC"
 
       ).bind(auth.user.id).all();
 
@@ -2725,10 +2732,12 @@ if(d.success)document.getElementById('f').reset();
 
     try {
 
+      await env.DB.prepare(
+        "UPDATE ads SET status = 'expired' WHERE status = 'approved' AND expires_at IS NOT NULL AND expires_at <= CURRENT_TIMESTAMP"
+      ).run();
+
       const result = await env.DB.prepare(
-
         "SELECT ads.*, users.username, users.full_name FROM ads LEFT JOIN users ON users.id = ads.user_id ORDER BY ads.id DESC LIMIT 500"
-
       ).all();
 
 
@@ -3122,44 +3131,33 @@ if(d.success)document.getElementById('f').reset();
     const body = await readJson(request);
     const adId = Number(body && body.ad_id);
     const status = String(body && body.status || "");
-
-    if (!Number.isInteger(adId) || adId < 1 || !["approved", "rejected", "expired"].includes(status)) {
-      return json({ success: false, message: "Provide valid ad_id and status (approved/rejected/expired)" }, 400);
-    }
-
+    if (!Number.isInteger(adId) || adId < 1 || !["approved", "rejected", "expired"].includes(status)) return json({ success: false, message: "Provide valid ad_id and status (approved/rejected/expired)" }, 400);
+    const ad = await env.DB.prepare("SELECT id, status, duration_days, posting_payment_id FROM ads WHERE id = ?").bind(adId).first();
+    if (!ad) return json({ success: false, message: "Ad not found" }, 404);
+    if (ad.status === "removed") return json({ success: false, message: "এই বিজ্ঞাপন Admin সরিয়ে দিয়েছেন; পুনরায় Approve করা যাবে না।" }, 409);
     if (status === "approved") {
-      const ad = await env.DB.prepare(
-        "SELECT id, posting_payment_id FROM ads WHERE id = ?"
-      ).bind(adId).first();
-      if (!ad) return json({ success: false, message: "Ad not found" }, 404);
-
-      const feeRow = await env.DB.prepare(
-        "SELECT setting_value FROM site_settings WHERE setting_key = 'ad_posting_fee'"
-      ).first();
+      const feeRow = await env.DB.prepare("SELECT setting_value FROM site_settings WHERE setting_key = 'ad_posting_fee'").first();
       const feeValue = Number(feeRow?.setting_value ?? 0);
       const postingFee = Number.isFinite(feeValue) && feeValue >= 0 ? feeValue : 0;
-
       if (postingFee > 0) {
-        const payment = ad.posting_payment_id ? await env.DB.prepare(
-          "SELECT id FROM payments WHERE id = ? AND ad_id = ? AND user_id = (SELECT user_id FROM ads WHERE id = ?) AND payment_status = 'approved'"
-        ).bind(ad.posting_payment_id, adId, adId).first() : null;
-        if (!payment) {
-          return json({
-            success: false,
-            message: "এই বিজ্ঞাপন Approve করা যাবে না। আগে সংশ্লিষ্ট Posting Fee Payment Approve করুন।"
-          }, 409);
-        }
+        const payment = ad.posting_payment_id ? await env.DB.prepare("SELECT id FROM payments WHERE id = ? AND ad_id = ? AND user_id = (SELECT user_id FROM ads WHERE id = ?) AND payment_status = 'approved'").bind(ad.posting_payment_id, adId, adId).first() : null;
+        if (!payment) return json({ success: false, message: "এই বিজ্ঞাপন Approve করা যাবে না। আগে সংশ্লিষ্ট Posting Fee Payment Approve করুন।" }, 409);
       }
+      const days = [1, 3, 7, 15, 30].includes(Number(ad.duration_days)) ? Number(ad.duration_days) : 7;
+      const result = await env.DB.prepare("UPDATE ads SET status = 'approved', expires_at = datetime('now', '+' || ? || ' days') WHERE id = ? AND status != 'removed'").bind(days, adId).run();
+      return json({ success: true, message: result.meta.changes ? "Ad approved; expiry timer started." : "Ad not found or unavailable." });
     }
+    const result = await env.DB.prepare("UPDATE ads SET status = ?, expires_at = CASE WHEN ? = 'expired' THEN COALESCE(expires_at, CURRENT_TIMESTAMP) ELSE expires_at END WHERE id = ? AND status != 'removed'").bind(status, status, adId).run();
+    return json({ success: true, message: result.meta.changes ? "Ad status updated" : "Ad not found or unavailable" });
+  }
 
-    const result = await env.DB.prepare(
-      "UPDATE ads SET status = ? WHERE id = ?"
-    ).bind(status, adId).run();
-
-    return json({
-      success: true,
-      message: result.meta.changes ? "Ad status updated" : "Ad not found"
-    });
+  if (method === "POST" && path === "/api/admin/ad-remove") {
+    const body = await readJson(request);
+    const adId = Number(body && body.ad_id);
+    const reason = String(body && body.reason || "").trim();
+    if (!Number.isInteger(adId) || adId < 1 || !reason || reason.length > 500) return json({ success: false, message: "বিজ্ঞাপন ID এবং সর্বোচ্চ ৫০০ অক্ষরের অপসারণের কারণ লিখুন।" }, 400);
+    const result = await env.DB.prepare("UPDATE ads SET status = 'removed', removal_reason = ?, removed_at = CURRENT_TIMESTAMP, removed_by = ? WHERE id = ? AND status != 'removed'").bind(reason, adminAuth.user.id, adId).run();
+    return json({ success: !!result.meta.changes, message: result.meta.changes ? "বিজ্ঞাপনটি সরানো হয়েছে এবং কারণ সংরক্ষণ করা হয়েছে।" : "বিজ্ঞাপন পাওয়া যায়নি অথবা আগেই সরানো হয়েছে।" }, result.meta.changes ? 200 : 404);
   }
 
 
@@ -3178,6 +3176,12 @@ if(d.success)document.getElementById('f').reset();
 
 
 export default {
+
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(env.DB.prepare(
+      "UPDATE ads SET status = 'expired' WHERE status = 'approved' AND expires_at IS NOT NULL AND expires_at <= CURRENT_TIMESTAMP"
+    ).run());
+  },
 
   async fetch(request, env) {
 

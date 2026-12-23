@@ -326,15 +326,16 @@ function renderAds() {
         <td>${safe(ad.title || ad.ad_title)}</td>
         <td>${safe(ad.username || ad.user_id)}</td>
         <td>${safe(ad.category)}</td>
-        <td>${safe(status)}</td>
+        <td>${safe(status)}${ad.expires_at ? "<br><small>Expiry: " + safe(ad.expires_at) + "</small>" : ""}${ad.removal_reason ? "<br><small>কারণ: " + safe(ad.removal_reason) + "</small>" : ""}</td>
         <td>
-          ${status !== "approved" ? `
+          ${status !== "removed" ? '<button class="action-btn danger" data-action="ad-remove" data-id="' + safe(ad.id) + '">Remove</button>' : ""}
+          ${status !== "removed" && status !== "approved" ? `
             <button class="action-btn"
               data-action="ad-status"
               data-id="${safe(ad.id)}"
               data-status="approved">Approve</button>
           ` : ""}
-          ${status !== "rejected" ? `
+          ${status !== "removed" && status !== "rejected" ? `
             <button class="action-btn danger"
               data-action="ad-status"
               data-id="${safe(ad.id)}"
@@ -481,6 +482,15 @@ async function changeStatus(action, id, status) {
   } else if (action === "ad-status") {
     path = "/api/admin/ad-status";
     body = { ad_id: id, status };
+  } else if (action === "ad-remove") {
+    const reason = prompt("বিজ্ঞাপনটি সরানোর কারণ লিখুন (সর্বোচ্চ ৫০০ অক্ষর):");
+    if (reason === null) return;
+    if (!reason.trim()) {
+      alert("অপসারণের কারণ লিখতে হবে।");
+      return;
+    }
+    path = "/api/admin/ad-remove";
+    body = { ad_id: id, reason: reason.trim() };
   } else if (action === "payment-status") {
     path = "/api/admin/payment-status";
     body = { payment_id: id, status };

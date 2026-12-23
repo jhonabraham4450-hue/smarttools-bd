@@ -10,3 +10,6 @@ database_id = "6ec61891-d8c8-4d96-a201-b6fff0ec3a0f"
 
 [vars]
 CLOUDINARY_API_KEY = "579831793686232"
+
+[triggers]
+crons = ["0 * * * *"]
