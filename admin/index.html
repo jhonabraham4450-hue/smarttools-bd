@@ -66,6 +66,22 @@
             <p id="loginMessage" class="message"></p>
 
           </form>
+
+          <button type="button" id="showForgotPassword" class="homepage-btn" style="margin-top:12px;width:100%">Forgot Password?</button>
+          <section id="adminForgotPanel" hidden style="margin-top:18px;text-align:left">
+            <h3>Admin Password Reset</h3>
+            <p>Admin account-এর Email Address দিয়ে OTP নিন।</p>
+            <label for="adminResetEmail">Admin Email</label>
+            <input type="email" id="adminResetEmail" placeholder="Admin email address" autocomplete="email">
+            <button type="button" id="sendAdminResetOtp" class="refresh-btn" style="width:100%;margin-top:10px">Send OTP</button>
+            <label for="adminResetOtp" style="display:block;margin-top:12px">6-digit OTP</label>
+            <input type="text" id="adminResetOtp" inputmode="numeric" maxlength="6" placeholder="Enter OTP">
+            <label for="adminNewPassword" style="display:block;margin-top:12px">New Password</label>
+            <input type="password" id="adminNewPassword" minlength="8" autocomplete="new-password" placeholder="At least 8 characters">
+            <button type="button" id="confirmAdminReset" class="refresh-btn" style="width:100%;margin-top:10px">Reset Password</button>
+            <button type="button" id="cancelAdminReset" class="homepage-btn" style="width:100%;margin-top:8px">Back to Login</button>
+            <p id="adminResetMessage" class="message" role="status"></p>
+          </section>
         </div>
       </section>
 
