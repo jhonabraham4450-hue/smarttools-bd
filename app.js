@@ -1,7 +1,7 @@
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => document.querySelectorAll(selector);
-const API_BASE = 'https://smarttools-bd.jhonabraham4450.workers.dev';
+const API_BASE = location.hostname.endsWith(".smarttools-bd-1nk.pages.dev") && location.hostname !== "smarttools-bd-1nk.pages.dev" ? "https://smarttools-bd-test.jhonabraham4450.workers.dev" : "https://smarttools-bd.jhonabraham4450.workers.dev";
 
 const menu = $('#menuToggle');
 const nav = $('#mainNav');
