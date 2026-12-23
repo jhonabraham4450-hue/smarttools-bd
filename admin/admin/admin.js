@@ -368,14 +368,20 @@ function renderOrders() {
       <td>${safe(order.order_number)}<br><small>${products}</small></td>
       <td>${safe(order.buyer_name)}</td>
       <td>${safe(order.buyer_phone)}<br><small>${safe(order.delivery_address)}</small></td>
-      <td>${safe(order.payment_method)}<br><small>${safe(order.payment_status)}</small></td>
+      <td>${safe(order.payment_method)}${order.online_method ? " · " + safe(order.online_method) : ""}<br><small>${safe(order.payment_status)}${order.payer_name ? " · " + safe(order.payer_name) : ""}${order.transaction_id ? "<br>TXN: " + safe(order.transaction_id) : ""}</small></td>
       <td>${safe(Number(order.subtotal || 0).toLocaleString("en-BD"))}</td>
       <td>${safe(Number(order.delivery_charge || 0).toLocaleString("en-BD"))}</td>
       <td>${safe(Number(order.grand_total || 0).toLocaleString("en-BD"))}</td>
-      <td>${safe(status)} ${status === "pending" ? `
-        <button class="action-btn" data-action="order-status" data-id="${safe(order.id)}" data-status="approved">Approve</button>
-        <button class="action-btn danger" data-action="order-status" data-id="${safe(order.id)}" data-status="rejected">Reject</button>
-      ` : ""}</td>
+      <td>${safe(status)}
+        ${order.payment_method === "online" && order.payment_status === "pending" ? `
+          <button class="action-btn" data-action="order-payment-status" data-id="${safe(order.id)}" data-status="approved">Verify Payment</button>
+          <button class="action-btn danger" data-action="order-payment-status" data-id="${safe(order.id)}" data-status="rejected">Reject Payment</button>
+        ` : ""}
+        ${status === "pending" ? `
+          <button class="action-btn" data-action="order-status" data-id="${safe(order.id)}" data-status="approved">Approve</button>
+          <button class="action-btn danger" data-action="order-status" data-id="${safe(order.id)}" data-status="rejected">Reject</button>
+        ` : ""}
+      </td>
     </tr>`;
   }).join("");
 }
@@ -520,6 +526,9 @@ async function changeStatus(action, id, status) {
     body = { payment_id: id, status };
   } else if (action === "order-status") {
     path = "/api/admin/order-status";
+    body = { order_id: id, status };
+  } else if (action === "order-payment-status") {
+    path = "/api/admin/order-payment-status";
     body = { order_id: id, status };
   } else {
     return;
