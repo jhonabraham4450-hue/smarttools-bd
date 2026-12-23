@@ -272,6 +272,23 @@
           <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" placeholder="কমপক্ষে ৮ অক্ষর" minlength="8" required>
           <button class="btn btn-primary full" id="authSubmit" type="submit">Login</button>
         </form>
+        <button type="button" id="forgotPasswordLink" class="auth-link">Forgot Password?</button>
+        <form id="forgotPasswordForm" hidden>
+          <label for="forgotEmail">Registered Email</label>
+          <input id="forgotEmail" type="email" autocomplete="email" placeholder="name@example.com" required>
+          <button class="btn btn-primary full" type="submit" id="sendResetOtpBtn">Send OTP</button>
+          <button type="button" id="backToLoginFromForgot" class="auth-link">Back to Login</button>
+        </form>
+        <form id="resetPasswordForm" hidden>
+          <label for="resetEmail">Email</label>
+          <input id="resetEmail" type="email" autocomplete="email" required readonly>
+          <label for="resetOtp">6-digit OTP</label>
+          <input id="resetOtp" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="123456" required>
+          <label for="newResetPassword">New Password</label>
+          <input id="newResetPassword" type="password" minlength="8" autocomplete="new-password" required>
+          <button class="btn btn-primary full" type="submit" id="confirmResetBtn">Reset Password</button>
+          <button type="button" id="backToLoginFromReset" class="auth-link">Back to Login</button>
+        </form>
         <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
       </div>
       <div id="accountArea" hidden>
