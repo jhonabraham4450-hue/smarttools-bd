@@ -331,25 +331,45 @@ async function loadProfile(){
 async function loadOrders(){
   const box=document.getElementById("ordersList");
   if(!box) return;
-  box.textContent="Order Request লোড হচ্ছে...";
+  box.textContent="আপনার Order লোড হচ্ছে...";
   try{
-    const data=await api("/api/my-orders");
-    const orders=data.orders || [];
-    if(!orders.length){box.textContent="এখনও কোনো Order Request নেই।";return;}
+    const [buyerResult,sellerResult]=await Promise.all([
+      api("/api/orders"),
+      api("/api/seller/orders")
+    ]);
+    const buyerOrders=buyerResult.orders || [];
+    const sellerOrders=sellerResult.orders || [];
+    if(!buyerOrders.length && !sellerOrders.length){
+      box.textContent="এখনও কোনো Order Request নেই।";
+      return;
+    }
     box.innerHTML="";
-    orders.forEach(order=>{
+    const addOrder=(order,isSeller)=>{
       const item=document.createElement("div");item.className="ad";
-      const title=document.createElement("h3");title.textContent=order.product_title || "পণ্য";
-      const role=document.createElement("p");role.textContent=Number(order.buyer_id)===Number(getUser().id)?"আপনি Buyer":"আপনি Seller";
-      const other=document.createElement("p");other.textContent=Number(order.buyer_id)===Number(getUser().id)?"Seller: "+(order.seller_username || "—"):"Buyer: "+(order.buyer_name || order.buyer_username || "—");
-      const phone=document.createElement("p");phone.textContent=Number(order.buyer_id)===Number(getUser().id)?"আপনার যোগাযোগ: "+(order.buyer_phone || "—"):"Buyer Phone: "+(order.status==="approved"?(order.buyer_phone || "—"):"Admin approval-এর পর দেখা যাবে");
-      const price=document.createElement("p");price.textContent="পণ্যের মূল্য: "+(order.price_snapshot==null?"আলোচনা সাপেক্ষে":"৳"+Number(order.price_snapshot).toLocaleString("en-BD"));
-      const status=document.createElement("strong");status.textContent="Status: "+(order.status || "pending");
-      item.append(title,role,other,phone,price,status);
-      if(order.buyer_note && Number(order.buyer_id)!==Number(getUser().id) && order.status==="approved"){const note=document.createElement("p");note.textContent="Buyer note: "+order.buyer_note;item.appendChild(note);}
+      const title=document.createElement("h3");
+      const products=order.items || [];
+      title.textContent=(isSeller ? "আপনার পণ্যের অর্ডার: " : "আপনার অর্ডার: ")+
+        (products.map(p=>p.product_title || p.title || "পণ্য").join(", ") || order.order_number || "Order");
+      const role=document.createElement("p");role.textContent=isSeller?"Seller Order":"Buyer Order";
+      const number=document.createElement("p");number.textContent="Order ID: "+(order.order_number || order.id || "—");
+      const status=document.createElement("strong");status.textContent="Status: "+(order.status || order.order_status || "pending");
+      const amount=document.createElement("p");amount.textContent="মোট: ৳"+Number(order.grand_total || order.line_total || 0).toLocaleString("en-BD");
+      item.append(title,role,number,amount,status);
+      if(isSeller){
+        const buyer=document.createElement("p");buyer.textContent="Buyer: "+(order.buyer_name || "—");
+        const phone=document.createElement("p");phone.textContent="Buyer Phone: "+(order.buyer_phone || "—");
+        const address=document.createElement("p");address.textContent="Delivery Address: "+(order.delivery_address || "—");
+        item.append(buyer,phone,address);
+      }else{
+        const address=document.createElement("p");address.textContent="Delivery Address: "+(order.delivery_address || "—");
+        const payment=document.createElement("p");payment.textContent="Payment: "+(order.payment_method || "—")+" · "+(order.payment_status || "—");
+        item.append(address,payment);
+      }
       box.appendChild(item);
-    });
-  }catch(error){box.textContent=error.message || "Order Request লোড করা যায়নি।";}
+    };
+    buyerOrders.forEach(order=>addOrder(order,false));
+    sellerOrders.forEach(order=>addOrder(order,true));
+  }catch(error){box.textContent=error.message || "Order লোড করা যায়নি।";}
 }
 
 /* My payment history */
