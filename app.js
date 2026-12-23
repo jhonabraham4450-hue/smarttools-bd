@@ -458,7 +458,7 @@ async function submitMarketOrder(ad) {
 
   const buyerPhone = prompt("আপনার যোগাযোগের মোবাইল নম্বর দিন:", "");
   if (buyerPhone === null) return;
-  if (!/^[+0-9][0-9]\s-]{6,19}$/.test(buyerPhone.trim())) {6,19}$/.test(buyerPhone.trim())) {
+  if (!/^[+0-9][0-9\s-]{6,19}$/.test(buyerPhone.trim())) {6,19}$/.test(buyerPhone.trim())) {6,19}$/.test(buyerPhone.trim())) {
     alert("সঠিক মোবাইল নম্বর দিন।");
     return;
   }
