@@ -166,6 +166,7 @@ footer>small{color:#74809b;font-size:10px}
 .modal input:focus{border-color:#8b5cf6}
 .modal form .btn{margin-top:18px}
 .auth-message{color:#fbbf24;font-size:12px;margin-top:12px}
+.auth-link{display:block;margin:10px auto 0;padding:6px 0;color:#a78bfa;background:transparent;border:0;text-decoration:underline;font-size:13px;cursor:pointer}.auth-link[hidden]{display:none!important}
 .account-meta{color:var(--muted);font-size:13px;margin:10px 0 20px}
 @media(max-width:1000px){
   .site-header{padding-left:4%;padding-right:4%}
