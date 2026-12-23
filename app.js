@@ -298,7 +298,7 @@ $('#sendResetCode')?.addEventListener('click', async () => {
 $('#confirmResetPassword')?.addEventListener('click', async () => {
   const email=$('#resetEmail').value.trim(), otp=$('#resetOtp').value.trim(), password=$('#resetNewPassword').value;
   const message=$('#authMessage'), button=$('#confirmResetPassword');
-  if(!email || !/^\\d{6}$/.test(otp) || password.length<8){message.textContent='Email, ৬ সংখ্যার OTP এবং কমপক্ষে ৮ অক্ষরের Password দিন।';return;}
+  if(!email || !/^\d{6}$/.test(otp) || password.length<8){message.textContent='Email, ৬ সংখ্যার OTP এবং কমপক্ষে ৮ অক্ষরের Password দিন।';return;}
   button.disabled=true; message.textContent='Password পরিবর্তন হচ্ছে...';
   try {
     const r=await fetch(API_BASE+'/api/password/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,otp,password})});
