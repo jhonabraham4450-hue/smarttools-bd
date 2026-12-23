@@ -200,6 +200,12 @@ async function verifyToken(token, secret) {
 
 
 
+async function hashResetCode(value, secret) {
+  const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(value));
+  return bytesToBase64Url(new Uint8Array(signature));
+}
+
 async function hashPassword(password) {
 
   const salt = crypto.getRandomValues(new Uint8Array(16));
@@ -986,7 +992,92 @@ if(d.success)document.getElementById('f').reset();
 
     try {
 
-      await env.DB.prepare("SELECT 1 AS ok").first();
+      await env.DB.prepare("SELECT 1 AS ok")if (method === "POST" && path === "/api/password/forgot") {
+    const body = await readJson(request);
+    const email = String(body && body.email || "").trim().toLowerCase();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ success: false, message: "সঠিক Email Address দিন।" }, 400);
+    if (!env.RESEND_API_KEY || !env.JWT_SECRET) return json({ success: false, message: "Password reset email service is not configured." }, 503);
+    try {
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS password_reset_tokens (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, email TEXT NOT NULL,
+        token_hash TEXT NOT NULL, expires_at INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0,
+        used_at INTEGER, created_at INTEGER NOT NULL
+      )`).run();
+      await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_password_reset_email_created ON password_reset_tokens(email, created_at)").run();
+      const user = await env.DB.prepare("SELECT id, email FROM users WHERE lower(email) = ? AND status = 'active' LIMIT 1").bind(email).first();
+      const generic = "যদি এই Email দিয়ে Active Account থাকে, তাহলে OTP পাঠানো হবে।";
+      if (!user) return json({ success: true, message: generic });
+      const now = Date.now();
+      const recent = await env.DB.prepare("SELECT COUNT(*) AS total FROM password_reset_tokens WHERE email = ? AND created_at > ?").bind(email, now - 3600000).first();
+      if (Number(recent && recent.total || 0) >= 5) return json({ success: true, message: "অনেকবার চেষ্টা হয়েছে। এক ঘণ্টা পরে আবার চেষ্টা করুন।" });
+      const last = await env.DB.prepare("SELECT created_at FROM password_reset_tokens WHERE email = ? ORDER BY id DESC LIMIT 1").bind(email).first();
+      if (last && now - Number(last.created_at) < 60000) return json({ success: true, message: "নতুন OTP পাঠানোর আগে এক মিনিট অপেক্ষা করুন।" });
+      const random = new Uint32Array(1); crypto.getRandomValues(random);
+      const otp = String(random[0] % 1000000).padStart(6, "0");
+      const tokenHash = await hashResetCode(email + ":" + otp, env.JWT_SECRET);
+      await env.DB.prepare("INSERT INTO password_reset_tokens (user_id, email, token_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?)").bind(user.id, email, tokenHash, now + 600000, now).run();
+      const mail = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from: "SmartTools BD <onboarding@resend.dev>", to: [email],
+          subject: "SmartTools BD password reset code",
+          text: "আপনার SmartTools BD Password Reset OTP: " + otp + "\nএই OTP ১০ মিনিটের মধ্যে ব্যবহার করুন। কাউকে OTP দেবেন না।",
+          html: "<div style='font-family:Arial,sans-serif'><h2>SmartTools BD</h2><p>আপনার Password Reset OTP:</p><p style='font-size:30px;font-weight:bold;letter-spacing:8px'>" + otp + "</p><p>এই OTP ১০ মিনিটের মধ্যে ব্যবহার করুন। কাউকে OTP দেবেন না।</p></div>"
+        })
+      });
+      if (!mail.ok) {
+        await env.DB.prepare("DELETE FROM password_reset_tokens WHERE email = ? AND used_at IS NULL").bind(email).run();
+        const mailError = await mail.text();
+        console.error("Resend email error:", mailError.slice(0, 500));
+        return json({ success: false, message: "ইমেইল পাঠানো যায়নি। Resend Domain Verify করা বা test recipient অনুমোদিত কি না পরীক্ষা করুন।" }, 502);
+      }
+      return json({ success: true, message: generic });
+    } catch (error) {
+      console.error("Password reset request error:", String(error.message || error));
+      return json({ success: false, message: "Password reset request failed." }, 500);
+    }
+  }
+
+  if (method === "POST" && path === "/api/password/reset") {
+    const body = await readJson(request);
+    const email = String(body && body.email || "").trim().toLowerCase();
+    const otp = String(body && body.otp || "").trim();
+    const password = String(body && body.password || "");
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\d{6}$/.test(otp)) return json({ success: false, message: "Email এবং ৬ সংখ্যার OTP সঠিকভাবে দিন।" }, 400);
+    if (password.length < 8) return json({ success: false, message: "নতুন Password কমপক্ষে ৮ অক্ষরের হতে হবে।" }, 400);
+    if (!env.JWT_SECRET) return json({ success: false, message: "Password reset service is not configured." }, 503);
+    try {
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS password_reset_tokens (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, email TEXT NOT NULL,
+        token_hash TEXT NOT NULL, expires_at INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0,
+        used_at INTEGER, created_at INTEGER NOT NULL
+      )`).run();
+      const record = await env.DB.prepare("SELECT * FROM password_reset_tokens WHERE email = ? AND used_at IS NULL ORDER BY id DESC LIMIT 1").bind(email).first();
+      if (!record || Number(record.expires_at) < Date.now() || Number(record.attempts) >= 5) return json({ success: false, message: "OTP ভুল হয়েছে বা মেয়াদ শেষ। নতুন OTP নিন।" }, 400);
+      const suppliedHash = await hashResetCode(email + ":" + otp, env.JWT_SECRET || "");
+      if (!safeEqualText(suppliedHash, record.token_hash)) {
+        await env.DB.prepare("UPDATE password_reset_tokens SET attempts = attempts + 1 WHERE id = ?").bind(record.id).run();
+        return json({ success: false, message: "OTP সঠিক নয়। আবার চেষ্টা করুন।" }, 400);
+      }
+      const user = await env.DB.prepare("SELECT id FROM users WHERE id = ? AND lower(email) = ? AND status = 'active' LIMIT 1").bind(record.user_id, email).first();
+      if (!user) return json({ success: false, message: "Account পাওয়া যায়নি।" }, 404);
+      const passwordHash = await hashPassword(password);
+      await env.DB.batch([
+        env.DB.prepare("UPDATE users SET password_hash = ? WHERE id = ?").bind(passwordHash, user.id),
+        env.DB.prepare("UPDATE password_reset_tokens SET used_at = ? WHERE email = ? AND used_at IS NULL").bind(Date.now(), email)
+      ]);
+      return json({ success: true, message: "Password সফলভাবে পরিবর্তন হয়েছে। এখন নতুন Password দিয়ে Login করুন।" });
+    } catch (error) {
+      console.error("Password reset confirmation error:", String(error.message || error));
+      return json({ success: false, message: "Password reset failed." }, 500);
+    }
+  }
+
+  
+
+
+  .first();
 
 
 
