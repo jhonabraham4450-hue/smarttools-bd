@@ -2499,6 +2499,290 @@ if(d.success)document.getElementById('f').reset();
 
 
 
+  if (method === "GET" && path === "/api/admin/orders") {
+    const rows=await env.DB.prepare("SELECT * FROM marketplace_orders ORDER BY id DESC LIMIT 500").all();
+    const orders=rows.results||[];
+    for(const o of orders){const r=await env.DB.prepare("SELECT * FROM marketplace_order_items WHERE order_id=? ORDER BY id").bind(o.id).all();o.items=r.results||[];}
+    return json({success:true,orders});
+  }
+  if (method === "POST" && path === "/api/admin/order-status") {
+    const body=await readJson(request); const id=Number(body?.order_id); const status=String(body?.status||"");
+    if(!Number.isInteger(id)||!["approved","rejected","processing","shipped","delivered","cancelled"].includes(status)) return json({success:false,message:"Invalid order or status."},400);
+    const order=await env.DB.prepare("SELECT id,payment_method,payment_status,status FROM marketplace_orders WHERE id=?").bind(id).first();
+    if(!order) return json({success:false,message:"Order not found."},404);
+    if(status==="approved" && order.payment_method==="online" && order.payment_status!=="approved") return json({success:false,message:"Verify online payment before approving this order."},409);
+    await env.DB.prepare("UPDATE marketplace_orders SET status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(status,id).run();
+    if(status==="approved") await env.DB.prepare("UPDATE marketplace_order_items SET item_status='accepted' WHERE order_id=? AND item_status='pending'").bind(id).run();
+    return json({success:true,message:"Order status updated."});
+  }
+  if (method === "POST" && path === "/api/admin/order-payment-status") {
+    const body=await readJson(request); const id=Number(body?.order_id); const status=String(body?.status||"");
+    if(!Number.isInteger(id)||!["approved","rejected"].includes(status)) return json({success:false,message:"Invalid payment status."},400);
+    const result=await env.DB.prepare("UPDATE marketplace_orders SET payment_status=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND payment_method='online'").bind(status,id).run();
+    return json({success:!!result.meta.changes,message:result.meta.changes?"Order payment updated.":"Online order not found."},result.meta.changes?200:404);
+  }
+
+  // Public payment settings used by the seller ad form.
+  if (method === "GET" && path === "/api/public-settings") {
+    try {
+      const result = await env.DB.prepare(
+        "SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ('ad_posting_fee','bkash_number','nagad_number','rocket_number','payment_instructions','marketplace_delivery_charge','marketplace_commission_rate')"
+      ).all();
+      const values = {};
+      for (const row of (result.results || [])) values[row.setting_key] = row.setting_value;
+      const feeValue = Number(values.ad_posting_fee ?? 0);
+      return json({
+        success: true,
+        settings: {
+          adPostingFee: Number.isFinite(feeValue) && feeValue >= 0 ? feeValue : 0,
+          bkashNumber: values.bkash_number || "",
+          nagadNumber: values.nagad_number || "",
+          rocketNumber: values.rocket_number || "",
+          paymentInstructions: values.payment_instructions || "",
+          marketplaceDeliveryCharge: Math.max(0, Number(values.marketplace_delivery_charge ?? 0) || 0),
+          marketplaceCommissionRate: Math.min(30, Math.max(0, Number(values.marketplace_commission_rate ?? 7) || 0))
+        }
+      });
+    } catch (error) {
+      console.error("Public settings error:", String(error.message || error));
+      return json({ success: false, message: "Could not load payment settings." }, 500);
+    }
+  }
+
+  if (method === "GET" && path === "/api/admin/settings") {
+
+    try {
+
+      const result = await env.DB.prepare(
+
+        "SELECT setting_key, setting_value FROM site_settings ORDER BY setting_key"
+
+      ).all();
+
+
+
+      const saved = {};
+
+
+
+      for (const row of (result.results || [])) {
+
+        saved[row.setting_key] = row.setting_value;
+
+      }
+
+
+
+      const settings = {};
+
+
+
+      for (const [frontendKey, databaseKey] of Object.entries(SETTINGS_MAP)) {
+
+        if (Object.prototype.hasOwnProperty.call(saved, databaseKey)) {
+
+          settings[frontendKey] = saved[databaseKey];
+
+        }
+
+      }
+
+
+
+      return json({
+
+        success: true,
+
+        settings
+
+      });
+
+    } catch (error) {
+
+      console.error("Settings read error:", String(error.message || error));
+
+
+
+      return json({
+
+        success: false,
+
+        message: "Settings table missing. Run migration-settings.sql in D1 first."
+
+      }, 500);
+
+    }
+
+  }
+
+
+
+
+  if (method === "POST" && path === "/api/admin/settings") {
+
+    const body = await readJson(request);
+
+    const settings = body && body.settings;
+
+
+
+    if (!settings || typeof settings !== "object" || Array.isArray(settings)) {
+
+      return json({
+
+        success: false,
+
+        message: "Settings object is required."
+
+      }, 400);
+
+    }
+
+
+
+    const entries = Object.entries(settings);
+
+
+
+    if (
+
+      entries.length > 50 ||
+
+      entries.some(([key, value]) =>
+
+        !Object.prototype.hasOwnProperty.call(SETTINGS_MAP, key) ||
+
+        String(value ?? "").length > 10000
+
+      )
+
+    ) {
+
+      return json({
+
+        success: false,
+
+        message: "Unknown setting or value too long."
+
+      }, 400);
+
+    }
+
+
+
+    try {
+
+      for (const [frontendKey, value] of entries) {
+
+        const databaseKey = SETTINGS_MAP[frontendKey];
+
+
+
+        await env.DB.prepare(
+
+          `INSERT INTO site_settings
+
+           (setting_key, setting_value, updated_at)
+
+           VALUES (?, ?, CURRENT_TIMESTAMP)
+
+           ON CONFLICT(setting_key)
+
+           DO UPDATE SET
+
+             setting_value = excluded.setting_value,
+
+             updated_at = CURRENT_TIMESTAMP`
+
+        ).bind(
+
+          databaseKey,
+
+          String(value ?? "")
+
+        ).run();
+
+      }
+
+
+
+      return json({
+
+        success: true,
+
+        message: "Settings saved successfully",
+
+        count: entries.length
+
+      });
+
+    } catch (error) {
+
+      console.error("Settings save error:", String(error.message || error));
+
+
+
+      return json({
+
+        success: false,
+
+        message: "Could not save settings. Confirm the D1 migration was run."
+
+      }, 500);
+
+    }
+
+  }
+
+
+
+
+  if (method === "GET" && path === "/api/admin/users") {
+
+    const result = await env.DB.prepare(
+
+      "SELECT id, full_name, username, email, phone, role, status, created_at FROM users ORDER BY id DESC LIMIT 500"
+
+    ).all();
+
+
+
+    return json({
+
+      success: true,
+
+      users: result.results || []
+
+    });
+
+  }
+
+
+
+
+  if (method === "GET" && path === "/api/admin/login-history") {
+
+    const result = await env.DB.prepare(
+
+      "SELECT login_history.id, login_history.user_id, users.username, users.full_name, login_history.login_time, login_history.login_status FROM login_history LEFT JOIN users ON users.id = login_history.user_id ORDER BY login_history.id DESC LIMIT 500"
+
+    ).all();
+
+
+
+    return json({
+
+      success: true,
+
+      login_history: result.results || []
+
+    });
+
+  }
+
+
+
+
   if (method === "GET" && path === "/api/admin/ads") {
 
     try {
