@@ -376,7 +376,8 @@ function showMarketProduct(ad) {
   const key = marketAdKey(ad);
   actions.append(
     marketActionButton("♡ Wishlist", "wishlist", key),
-    marketActionButton("🛒 Add to Cart", "cart", key, "market-action-btn market-action-primary")
+    marketActionButton("🛒 Add to Cart", "cart", key, "market-action-btn market-action-primary"),
+    marketActionButton("Buy Now", "buy", key, "market-action-btn market-buy-action")
   );
   if (ad.contact) {
     const phone = String(ad.contact).replace(/[^0-9+]/g, "");
@@ -415,8 +416,40 @@ function showMarketCollection(type) {
   });
   if (isCart) content.appendChild(marketElement("p", "market-cart-note", "অর্ডার ও পেমেন্টের জন্য সরাসরি বিক্রেতার সঙ্গে যোগাযোগ করুন। SmartTools BD পণ্যের বিক্রির টাকা সংগ্রহ করে না।"));
 }
+async function submitMarketOrder(ad) {
+  if (!ad) return;
+  const token = localStorage.getItem("smarttools_bd_token") || localStorage.getItem("smarttools_token") || "";
+  if (!token) {
+    alert("Buy Now ব্যবহার করতে আগে Login করুন।");
+    document.getElementById("loginBtn")?.click();
+    return;
+  }
+  if (!confirm("আপনি কি এই পণ্যটির Order Request Admin-এর কাছে পাঠাতে চান?")) return;
+  const buyerPhone = prompt("আপনার যোগাযোগের মোবাইল নম্বর দিন:", "");
+  if (buyerPhone === null) return;
+  if (!/^[+0-9][0-9\s-]{6,19}$/.test(buyerPhone.trim())) {
+    alert("সঠিক মোবাইল নম্বর দিন।");
+    return;
+  }
+  const buyerNote = prompt("অতিরিক্ত তথ্য (ঐচ্ছিক):", "") || "";
+  try {
+    const response = await fetch(API_BASE + "/api/orders", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      body: JSON.stringify({ ad_id: ad.id, buyer_phone: buyerPhone.trim(), buyer_note: buyerNote.trim() })
+    });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok || !data.success) throw new Error(data.message || "Order request পাঠানো যায়নি।");
+    alert("Order Request Admin-এর কাছে পাঠানো হয়েছে। Admin অনুমোদনের পর আপনার Dashboard-এর My Orders-এ দেখতে পারবেন।");
+    closeMarketModal();
+  } catch (error) {
+    alert(error.message || "Order request পাঠানো যায়নি।");
+  }
+}
+
 function handleMarketAction(action, key) {
   const ad = currentMarketAds.find(item => marketAdKey(item) === key);
+  if (action === "buy") { submitMarketOrder(ad); return; }
   if (action === "details") { showMarketProduct(ad); return; }
   if (action === "contact") {
     if (ad && ad.contact) alert("বিক্রেতার যোগাযোগ: " + ad.contact);
@@ -510,6 +543,7 @@ function renderMarketplaceAds(ads) {
     const key = marketAdKey(ad);
     actions.append(
       marketActionButton("View Details", "details", key, "market-action-btn market-action-primary"),
+      marketActionButton("Buy Now", "buy", key, "market-action-btn market-buy-action"),
       marketActionButton("♡", "wishlist", key, "market-action-btn market-icon-action"),
       marketActionButton("🛒", "cart", key, "market-action-btn market-icon-action")
     );
