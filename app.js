@@ -480,7 +480,7 @@ async function submitMarketOrder(ad) {
     const paymentInfo = selected.key === "bkash" ? "bKash Number: " + settings.bkashNumber
       : selected.key === "nagad" ? "Nagad Number: " + settings.nagadNumber
       : selected.key === "rocket" ? "Rocket Number: " + settings.rocketNumber
-      : "Bank Transfer Instructions:\\n" + settings.bankTransferInstructions;
+      : "Bank Transfer Instructions:\n" + settings.bankTransferInstructions;
     alert("পেমেন্ট সম্পন্ন করে নিচের তথ্য দিন।\n" + paymentInfo);
     const payerName = prompt("যে নামে পেমেন্ট করেছেন সেই নাম লিখুন:", "");
     if (payerName === null || !payerName.trim()) return;
