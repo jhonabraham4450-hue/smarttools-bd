@@ -630,6 +630,15 @@ function openPage(pageId) {
 }
 
 function initializeAdmin() {
+  const forgotPasswordButton = $("adminForgotPasswordBtn");
+  if (forgotPasswordButton) {
+    forgotPasswordButton.addEventListener("click", () => {
+      const notice = $("adminForgotPasswordNotice");
+      if (notice) notice.hidden = !notice.hidden;
+      message("loginMessage", "");
+    });
+  }
+
   const loginForm = $("adminLoginForm");
   if (loginForm) {
     loginForm.addEventListener("submit", login, true);
