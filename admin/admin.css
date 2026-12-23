@@ -620,3 +620,28 @@ footer {
   margin: 24px 0 8px;
 }
 #revenuePage .table-container { margin-bottom: 16px; }
+
+
+/* ===== SmartTools BD Admin premium visual refresh (CSS only) ===== */
+body{background:radial-gradient(ellipse at 8% 0%,rgba(83,104,218,.18),transparent 34%),radial-gradient(ellipse at 100% 18%,rgba(130,74,225,.14),transparent 32%),#080d1b}
+.admin-wrapper{max-width:1460px;padding:clamp(12px,2.5vw,28px)}
+.admin-header,.login-card,.welcome-section,.stat-card,.admin-section,.table-container,.settings-card{
+ background:linear-gradient(150deg,rgba(25,37,66,.97),rgba(14,23,43,.98));
+ border-color:rgba(165,181,232,.18);box-shadow:0 16px 42px rgba(0,0,0,.2)
+}
+.admin-header{position:relative;overflow:hidden;border-radius:18px}
+.admin-header:after{content:"";position:absolute;right:-70px;top:-130px;width:280px;height:280px;border-radius:50%;background:radial-gradient(circle,rgba(126,105,255,.2),transparent 68%);pointer-events:none}
+.brand-icon{box-shadow:0 8px 25px rgba(120,101,255,.3);border:1px solid rgba(255,255,255,.18)}
+.login-section{min-height:62vh;align-items:center}
+.login-card{border-radius:20px;padding:clamp(24px,4vw,38px)}
+.login-card h2,.admin-section h2{letter-spacing:-.5px}
+input,select,textarea{border-radius:10px!important;border-color:#3a4a70!important;background:#0c1528!important;color:#f5f7ff!important}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(139,123,255,.7);outline-offset:1px}
+button,.homepage-btn{border-radius:10px;transition:transform .2s,filter .2s,box-shadow .2s}
+button:hover,.homepage-btn:hover{filter:brightness(1.08);box-shadow:0 8px 20px rgba(95,89,220,.18)}
+.stat-card{border-radius:15px;transition:transform .2s,border-color .2s}
+.stat-card:hover{transform:translateY(-3px);border-color:rgba(151,137,255,.5)}
+.table-container{border-radius:14px;overflow:auto}
+table th{background:#1b2948}
+table td,table th{border-color:rgba(165,181,232,.13)}
+@media(max-width:700px){.admin-header{align-items:flex-start;flex-wrap:wrap}.admin-header-actions{width:100%;display:flex;gap:8px;flex-wrap:wrap}.admin-header-actions>*{flex:1}}
