@@ -273,13 +273,7 @@
           <button class="btn btn-primary full" id="authSubmit" type="submit">Login</button>
         </form>
         <button type="button" id="forgotPasswordBtn" class="text-link" style="margin-top:10px">Forgot Password?</button>
-        <div id="forgotPasswordArea" hidden style="margin-top:14px;padding:14px;border:1px solid #354665;border-radius:12px">
-          <label for="resetEmail">Account Email</label><input id="resetEmail" type="email" placeholder="আপনার account email" autocomplete="email">
-          <button type="button" id="sendResetCode" class="btn btn-outline full">Send OTP</button>
-          <label for="resetOtp">6-digit OTP</label><input id="resetOtp" inputmode="numeric" maxlength="6" placeholder="ইমেইলে পাওয়া OTP">
-          <label for="resetNewPassword">New Password</label><input id="resetNewPassword" type="password" minlength="8" placeholder="কমপক্ষে ৮ অক্ষর">
-          <button type="button" id="confirmResetPassword" class="btn btn-primary full">Reset Password</button>
-        </div>
+        <p id="forgotPasswordNotice" class="auth-message" hidden>পাসওয়ার্ড পুনরুদ্ধারের সুবিধাটি শীঘ্রই চালু হবে।</p>
         <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
       </div>
       <div id="accountArea" hidden>
