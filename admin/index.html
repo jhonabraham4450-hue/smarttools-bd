@@ -124,6 +124,7 @@
           <button class="nav-btn" data-page="usersPage">Users</button>
           <button class="nav-btn" data-page="historyPage">Login History</button>
           <button class="nav-btn" data-page="adsPage">Advertisements</button>
+          <button class="nav-btn" data-page="ordersPage">Orders</button>
           <button class="nav-btn" data-page="paymentsPage">Payments</button>
           <button class="nav-btn" data-page="revenuePage">Revenue</button>
           <button class="nav-btn" data-page="analyticsPage">Visitor Analytics</button>
@@ -248,6 +249,19 @@
               <tbody id="adsTableBody">
                 <tr><td colspan="5">No advertisement data loaded.</td></tr>
               </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="ordersPage" class="admin-page" hidden>
+          <h3>Marketplace Order Requests</h3>
+          <p>Buyer-এর অনুরোধ যাচাই করে Approve বা Reject করুন। পণ্যের মূল্য Buyer সরাসরি Seller-কে পরিশোধ করবেন।</p>
+          <button type="button" id="refreshOrders" class="refresh-btn">Refresh Orders</button>
+          <p id="ordersMessage" class="message"></p>
+          <div class="table-container">
+            <table>
+              <thead><tr><th>Product</th><th>Buyer</th><th>Buyer Phone</th><th>Seller</th><th>Price</th><th>Note</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="ordersTableBody"><tr><td colspan="8">No order requests loaded.</td></tr></tbody>
             </table>
           </div>
         </section>
