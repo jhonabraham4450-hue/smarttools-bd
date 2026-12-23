@@ -424,6 +424,38 @@ async function submitMarketOrder(ad) {
     document.getElementById("loginBtn")?.click();
     return;
   }
+
+  let settings;
+  try {
+    const settingsResponse = await fetch(API_BASE + "/api/public-settings");
+    const settingsData = await settingsResponse.json().catch(() => ({}));
+    if (!settingsResponse.ok || !settingsData.success) throw new Error(settingsData.message || "Payment settings load করা যায়নি।");
+    settings = settingsData.settings || {};
+  } catch (error) {
+    alert(error.message || "Payment settings load করা যায়নি।");
+    return;
+  }
+
+  const methods = [];
+  if (settings.codEnabled !== false) methods.push({ key: "cod", label: "Cash on Delivery (COD)" });
+  if (settings.bkashEnabled && settings.bkashNumber) methods.push({ key: "bkash", label: "bKash" });
+  if (settings.nagadEnabled && settings.nagadNumber) methods.push({ key: "nagad", label: "Nagad" });
+  if (settings.rocketEnabled && settings.rocketNumber) methods.push({ key: "rocket", label: "Rocket" });
+  if (settings.bankTransferEnabled && settings.bankTransferInstructions) methods.push({ key: "bank", label: "Bank Transfer" });
+  if (!methods.length) {
+    alert("এই মুহূর্তে কোনো Payment Method চালু নেই। Admin-এর সঙ্গে যোগাযোগ করুন।");
+    return;
+  }
+
+  const methodPrompt = methods.map((method, index) => (index + 1) + ". " + method.label).join("\n");
+  const choice = prompt("Payment Method বেছে নিন:\n" + methodPrompt + "\n\nনম্বর লিখুন:", "1");
+  if (choice === null) return;
+  const selected = methods[Number(choice) - 1];
+  if (!selected) {
+    alert("সঠিক Payment Method নির্বাচন করুন।");
+    return;
+  }
+
   const buyerPhone = prompt("আপনার যোগাযোগের মোবাইল নম্বর দিন:", "");
   if (buyerPhone === null) return;
   if (!/^[+0-9][0-9\s-]{6,19}$/.test(buyerPhone.trim())) {
@@ -436,21 +468,40 @@ async function submitMarketOrder(ad) {
     alert("সঠিক Delivery Address দিন।");
     return;
   }
-  if (!confirm("COD (Cash on Delivery) Order Request Admin-এর কাছে পাঠাবেন? পণ্যের দাম ও Delivery Charge ডেলিভারির সময় পরিশোধ করবেন।")) return;
+
+  const orderBody = {
+    items: [{ ad_id: Number(ad.id), quantity: 1 }],
+    buyer_phone: buyerPhone.trim(),
+    delivery_address: deliveryAddress.trim(),
+    payment_method: selected.key === "cod" ? "cod" : "online"
+  };
+
+  if (selected.key !== "cod") {
+    const paymentInfo = selected.key === "bkash" ? "bKash Number: " + settings.bkashNumber
+      : selected.key === "nagad" ? "Nagad Number: " + settings.nagadNumber
+      : selected.key === "rocket" ? "Rocket Number: " + settings.rocketNumber
+      : "Bank Transfer Instructions:\n" + settings.bankTransferInstructions;
+    alert("পেমেন্ট সম্পন্ন করে নিচের তথ্য দিন।\n" + paymentInfo);
+    const payerName = prompt("যে নামে পেমেন্ট করেছেন সেই নাম লিখুন:", "");
+    if (payerName === null || !payerName.trim()) return;
+    const transactionId = prompt("Transaction ID লিখুন:", "");
+    if (transactionId === null || !transactionId.trim()) return;
+    orderBody.online_method = selected.key;
+    orderBody.payer_name = payerName.trim();
+    orderBody.transaction_id = transactionId.trim();
+  } else if (!confirm("COD Order Request Admin-এর কাছে পাঠাবেন? পণ্যের দাম ও Delivery Charge ডেলিভারির সময় পরিশোধ করবেন।")) {
+    return;
+  }
+
   try {
     const response = await fetch(API_BASE + "/api/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
-      body: JSON.stringify({
-        items: [{ ad_id: Number(ad.id), quantity: 1 }],
-        buyer_phone: buyerPhone.trim(),
-        delivery_address: deliveryAddress.trim(),
-        payment_method: "cod"
-      })
+      body: JSON.stringify(orderBody)
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.success) throw new Error(data.message || "Order request পাঠানো যায়নি।");
-    alert("আপনার Order Request Admin-এর কাছে পাঠানো হয়েছে। Order ID: " + (data.order_number || data.order_id || "—") + "। Admin অনুমোদনের পর Seller-এর Dashboard-এ যাবে।");
+    alert("আপনার Order Request Admin-এর কাছে পাঠানো হয়েছে। Order ID: " + (data.order_number || data.order_id || "—") + "। Online payment Admin verify করবেন; এরপর order অনুমোদন করা যাবে।");
     closeMarketModal();
   } catch (error) {
     alert(error.message || "Order request পাঠানো যায়নি।");

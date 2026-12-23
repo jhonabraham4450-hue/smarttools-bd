@@ -368,10 +368,16 @@
 
             <div class="settings-group">
               <h4>5. Payment Settings</h4>
+              <p class="settings-note">ক্রেতা Checkout-এ শুধু Enabled করা পেমেন্ট পদ্ধতিগুলো দেখতে পাবে। bKash/Nagad/Rocket চালু করতে নম্বর দিতে হবে; Bank Transfer চালু করতে নির্দেশনা দিতে হবে।</p>
+              <label>bKash Payment<select name="bkashEnabled"><option value="false">Disabled</option><option value="true">Enabled</option></select></label>
               <label>bKash Number<input type="tel" name="bkashNumber"></label>
+              <label>Nagad Payment<select name="nagadEnabled"><option value="false">Disabled</option><option value="true">Enabled</option></select></label>
               <label>Nagad Number<input type="tel" name="nagadNumber"></label>
+              <label>Rocket Payment<select name="rocketEnabled"><option value="false">Disabled</option><option value="true">Enabled</option></select></label>
               <label>Rocket Number<input type="tel" name="rocketNumber"></label>
+              <label>Bank Transfer<select name="bankTransferEnabled"><option value="false">Disabled</option><option value="true">Enabled</option></select></label>
               <label>Bank Transfer Instructions<textarea name="bankTransferInstructions" rows="3"></textarea></label>
+              <label>Cash on Delivery (COD)<select name="codEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></label>
               <label>Payment Instructions<textarea name="paymentInstructions" rows="3"></textarea></label>
             </div>
 
