@@ -363,18 +363,19 @@ function renderOrders() {
   }
   body.innerHTML = ordersData.map(order => {
     const status = String(order.status || "pending").toLowerCase();
+    const products = (order.items || []).map(item => safe(item.product_title) + " × " + safe(item.quantity)).join("<br>") || "-";
     return `<tr>
-      <td>${safe(order.product_title)}</td>
-      <td>${safe(order.buyer_name || order.buyer_username)}</td>
-      <td>${safe(order.buyer_phone)}</td>
-      <td>${safe(order.seller_username)}</td>
-      <td>${order.price_snapshot == null ? "আলোচনা সাপেক্ষে" : "৳" + safe(Number(order.price_snapshot).toLocaleString("en-BD"))}</td>
-      <td>${safe(order.buyer_note || "-")}</td>
-      <td>${safe(status)}</td>
-      <td>${status === "pending" ? `
+      <td>${safe(order.order_number)}<br><small>${products}</small></td>
+      <td>${safe(order.buyer_name)}</td>
+      <td>${safe(order.buyer_phone)}<br><small>${safe(order.delivery_address)}</small></td>
+      <td>${safe(order.payment_method)}<br><small>${safe(order.payment_status)}</small></td>
+      <td>${safe(Number(order.subtotal || 0).toLocaleString("en-BD"))}</td>
+      <td>${safe(Number(order.delivery_charge || 0).toLocaleString("en-BD"))}</td>
+      <td>${safe(Number(order.grand_total || 0).toLocaleString("en-BD"))}</td>
+      <td>${safe(status)} ${status === "pending" ? `
         <button class="action-btn" data-action="order-status" data-id="${safe(order.id)}" data-status="approved">Approve</button>
         <button class="action-btn danger" data-action="order-status" data-id="${safe(order.id)}" data-status="rejected">Reject</button>
-      ` : safe(status)}</td>
+      ` : ""}</td>
     </tr>`;
   }).join("");
 }
