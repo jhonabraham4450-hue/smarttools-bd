@@ -2283,7 +2283,18 @@ if(d.success)document.getElementById('f').reset();
       const transactionId = String(body?.transaction_id || "").trim();
       if (!address || address.length > 1000 || !buyerPhone || buyerPhone.length > 30) return json({success:false,message:"Delivery address and valid phone are required."},400);
       if (!items.length || items.length > 30 || !["online","cod"].includes(paymentMethod)) return json({success:false,message:"Invalid order items or payment method."},400);
-      if (paymentMethod === "online" && (!["bkash","nagad","rocket"].includes(onlineMethod) || !payerName || !transactionId)) return json({success:false,message:"Online payment method, payer name and transaction ID are required."},400);
+      const paymentConfigRows = await env.DB.prepare("SELECT setting_key,setting_value FROM site_settings WHERE setting_key IN ('bkash_number','nagad_number','rocket_number','bank_instructions','payment_bkash_enabled','payment_nagad_enabled','payment_rocket_enabled','payment_bank_enabled','payment_cod_enabled')").all();
+      const paymentConfig = Object.fromEntries((paymentConfigRows.results || []).map(row => [row.setting_key, row.setting_value]));
+      if (paymentMethod === "cod" && paymentConfig.payment_cod_enabled === "false") return json({success:false,message:"Cash on Delivery is currently unavailable."},409);
+      if (paymentMethod === "online") {
+        const methods = {
+          bkash: paymentConfig.payment_bkash_enabled === "true" && !!String(paymentConfig.bkash_number || "").trim(),
+          nagad: paymentConfig.payment_nagad_enabled === "true" && !!String(paymentConfig.nagad_number || "").trim(),
+          rocket: paymentConfig.payment_rocket_enabled === "true" && !!String(paymentConfig.rocket_number || "").trim(),
+          bank: paymentConfig.payment_bank_enabled === "true" && !!String(paymentConfig.bank_instructions || "").trim()
+        };
+        if (!Object.prototype.hasOwnProperty.call(methods, onlineMethod) || !methods[onlineMethod] || !payerName || !transactionId) return json({success:false,message:"Selected payment method is disabled or payment details are incomplete."},400);
+      }
       const seen = new Set(); let subtotal = 0; const orderItems = [];
       for (const item of items) {
         const adId = Number(item.ad_id); const quantity = Number(item.quantity);
@@ -2460,6 +2471,12 @@ if(d.success)document.getElementById('f').reset();
 
     paymentInstructions: "payment_instructions",
 
+    bkashEnabled: "payment_bkash_enabled",
+    nagadEnabled: "payment_nagad_enabled",
+    rocketEnabled: "payment_rocket_enabled",
+    bankTransferEnabled: "payment_bank_enabled",
+    codEnabled: "payment_cod_enabled",
+
 
 
     newUserAlert: "notify_new_user",
@@ -2526,7 +2543,7 @@ if(d.success)document.getElementById('f').reset();
   if (method === "GET" && path === "/api/public-settings") {
     try {
       const result = await env.DB.prepare(
-        "SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ('ad_posting_fee','bkash_number','nagad_number','rocket_number','payment_instructions','marketplace_delivery_charge','marketplace_commission_rate')"
+        "SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ('ad_posting_fee','bkash_number','nagad_number','rocket_number','bank_instructions','payment_instructions','payment_bkash_enabled','payment_nagad_enabled','payment_rocket_enabled','payment_bank_enabled','payment_cod_enabled','marketplace_delivery_charge','marketplace_commission_rate')"
       ).all();
       const values = {};
       for (const row of (result.results || [])) values[row.setting_key] = row.setting_value;
@@ -2538,7 +2555,13 @@ if(d.success)document.getElementById('f').reset();
           bkashNumber: values.bkash_number || "",
           nagadNumber: values.nagad_number || "",
           rocketNumber: values.rocket_number || "",
+          bankTransferInstructions: values.bank_instructions || "",
           paymentInstructions: values.payment_instructions || "",
+          bkashEnabled: values.payment_bkash_enabled === "true",
+          nagadEnabled: values.payment_nagad_enabled === "true",
+          rocketEnabled: values.payment_rocket_enabled === "true",
+          bankTransferEnabled: values.payment_bank_enabled === "true",
+          codEnabled: values.payment_cod_enabled !== "false",
           marketplaceDeliveryCharge: Math.max(0, Number(values.marketplace_delivery_charge ?? 0) || 0),
           marketplaceCommissionRate: Math.min(30, Math.max(0, Number(values.marketplace_commission_rate ?? 7) || 0))
         }
