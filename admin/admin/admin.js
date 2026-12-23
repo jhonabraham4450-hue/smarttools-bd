@@ -10,6 +10,7 @@ let adminToken = localStorage.getItem(TOKEN_KEY) || "";
 let usersData = [];
 let historyData = [];
 let adsData = [];
+let ordersData = [];
 let paymentsData = [];
 let paymentsLoadError = "";
 let settingsData = {};
@@ -158,7 +159,8 @@ async function loadDashboard() {
     api("/api/admin/users"),
     api("/api/admin/login-history"),
     api("/api/admin/ads"),
-    api("/api/admin/payments")
+    api("/api/admin/payments"),
+    api("/api/admin/orders")
   ]);
 
   if (results[0].status === "fulfilled") {
@@ -179,6 +181,11 @@ async function loadDashboard() {
   } else {
     paymentsData = [];
     paymentsLoadError = results[3].reason?.message || "Payment API load failed.";
+  }
+  if (results[4].status === "fulfilled") {
+    ordersData = results[4].value.orders || [];
+  } else {
+    ordersData = [];
   }
 
   setCount("totalUsers", usersData.length);
@@ -206,6 +213,7 @@ async function loadDashboard() {
   renderHistory();
   renderAds();
   renderPayments();
+  renderOrders();
   renderRevenue();
   renderOverview();
 
@@ -343,6 +351,32 @@ function renderAds() {
         </td>
       </tr>
     `;
+  }).join("");
+}
+
+function renderOrders() {
+  const body = $("ordersTableBody");
+  if (!body) return;
+  if (!ordersData.length) {
+    body.innerHTML = '<tr><td colspan="8">No order requests found.</td></tr>';
+    return;
+  }
+  body.innerHTML = ordersData.map(order => {
+    const status = String(order.status || "pending").toLowerCase();
+    const products = (order.items || []).map(item => safe(item.product_title) + " × " + safe(item.quantity)).join("<br>") || "-";
+    return `<tr>
+      <td>${safe(order.order_number)}<br><small>${products}</small></td>
+      <td>${safe(order.buyer_name)}</td>
+      <td>${safe(order.buyer_phone)}<br><small>${safe(order.delivery_address)}</small></td>
+      <td>${safe(order.payment_method)}<br><small>${safe(order.payment_status)}</small></td>
+      <td>${safe(Number(order.subtotal || 0).toLocaleString("en-BD"))}</td>
+      <td>${safe(Number(order.delivery_charge || 0).toLocaleString("en-BD"))}</td>
+      <td>${safe(Number(order.grand_total || 0).toLocaleString("en-BD"))}</td>
+      <td>${safe(status)} ${status === "pending" ? `
+        <button class="action-btn" data-action="order-status" data-id="${safe(order.id)}" data-status="approved">Approve</button>
+        <button class="action-btn danger" data-action="order-status" data-id="${safe(order.id)}" data-status="rejected">Reject</button>
+      ` : ""}</td>
+    </tr>`;
   }).join("");
 }
 
@@ -484,6 +518,9 @@ async function changeStatus(action, id, status) {
   } else if (action === "payment-status") {
     path = "/api/admin/payment-status";
     body = { payment_id: id, status };
+  } else if (action === "order-status") {
+    path = "/api/admin/order-status";
+    body = { order_id: id, status };
   } else {
     return;
   }
@@ -499,6 +536,18 @@ async function changeStatus(action, id, status) {
 
   } catch (error) {
     alert(error.message);
+  }
+}
+
+async function loadOrders() {
+  message("ordersMessage", "Loading order requests...");
+  try {
+    const result = await api("/api/admin/orders");
+    ordersData = result.orders || [];
+    renderOrders();
+    message("ordersMessage", "Order requests loaded.", true);
+  } catch (error) {
+    message("ordersMessage", error.message || "Order requests could not be loaded.");
   }
 }
 
@@ -624,6 +673,10 @@ function openPage(pageId) {
     loadAnalytics();
   }
 
+  if (pageId === "ordersPage") {
+    loadOrders();
+  }
+
   if (pageId === "settingsPage") {
     loadSettings();
   }
@@ -656,11 +709,12 @@ function initializeAdmin() {
     "refreshAds",
     "refreshPayments",
     "refreshRevenue",
-    "refreshAnalytics"
+    "refreshAnalytics",
+    "refreshOrders"
   ].forEach(id => {
     const button = $(id);
     if (button) {
-      button.addEventListener("click", id === "refreshAnalytics" ? loadAnalytics : loadDashboard);
+      button.addEventListener("click", id === "refreshAnalytics" ? loadAnalytics : id === "refreshOrders" ? loadOrders : loadDashboard);
     }
   });
 

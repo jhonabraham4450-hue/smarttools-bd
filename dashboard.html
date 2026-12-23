@@ -108,6 +108,7 @@ nav button{margin:0}
 <button onclick="showPage('ads',this)">My Ads</button>
 <button onclick="showPage('post',this)">Post New Ad</button>
 <button onclick="showPage('payments',this)">My Payments</button>
+<button onclick="showPage('orders',this)">My Orders</button>
 <button onclick="showPage('settings',this)">Account Settings</button>
 </nav>
 
@@ -191,6 +192,13 @@ nav button{margin:0}
 <h2>My Payments</h2>
 <button type="button" onclick="loadPayments()">Refresh Payments</button>
 <div id="paymentsList" class="muted">পেমেন্ট হিস্টোরি লোড হচ্ছে...</div>
+</section>
+
+<section class="page" id="orders">
+<h2>My Orders</h2>
+<p class="muted">আপনার পাঠানো Order Request এবং আপনার পণ্যের Buyer Request এখানে দেখা যাবে। Admin Approve করার পর Seller order details দেখতে পারবেন।</p>
+<button type="button" onclick="loadOrders()">Refresh Orders</button>
+<div id="ordersList" class="muted">Order Request লোড হচ্ছে...</div>
 </section>
 
 <section class="page" id="settings">
@@ -284,6 +292,7 @@ function showPage(id,button){
   back.classList.toggle("visible",!!previousPage);
   if(id==="ads") loadAds();
   if(id==="payments") loadPayments();
+  if(id==="orders") loadOrders();
   if(id==="post") loadPostingFeeSettings();
   if(id==="settings") loadProfile();
 }
@@ -317,6 +326,50 @@ async function loadProfile(){
   }catch(error){
     document.getElementById("welcomeText").textContent=error.message;
   }
+}
+
+async function loadOrders(){
+  const box=document.getElementById("ordersList");
+  if(!box) return;
+  box.textContent="আপনার Order লোড হচ্ছে...";
+  try{
+    const [buyerResult,sellerResult]=await Promise.all([
+      api("/api/orders"),
+      api("/api/seller/orders")
+    ]);
+    const buyerOrders=buyerResult.orders || [];
+    const sellerOrders=sellerResult.orders || [];
+    if(!buyerOrders.length && !sellerOrders.length){
+      box.textContent="এখনও কোনো Order Request নেই।";
+      return;
+    }
+    box.innerHTML="";
+    const addOrder=(order,isSeller)=>{
+      const item=document.createElement("div");item.className="ad";
+      const title=document.createElement("h3");
+      const products=order.items || [];
+      title.textContent=(isSeller ? "আপনার পণ্যের অর্ডার: " : "আপনার অর্ডার: ")+
+        (products.map(p=>p.product_title || p.title || "পণ্য").join(", ") || order.order_number || "Order");
+      const role=document.createElement("p");role.textContent=isSeller?"Seller Order":"Buyer Order";
+      const number=document.createElement("p");number.textContent="Order ID: "+(order.order_number || order.id || "—");
+      const status=document.createElement("strong");status.textContent="Status: "+(order.status || order.order_status || "pending");
+      const amount=document.createElement("p");amount.textContent="মোট: ৳"+Number(order.grand_total || order.line_total || 0).toLocaleString("en-BD");
+      item.append(title,role,number,amount,status);
+      if(isSeller){
+        const buyer=document.createElement("p");buyer.textContent="Buyer: "+(order.buyer_name || "—");
+        const phone=document.createElement("p");phone.textContent="Buyer Phone: "+(order.buyer_phone || "—");
+        const address=document.createElement("p");address.textContent="Delivery Address: "+(order.delivery_address || "—");
+        item.append(buyer,phone,address);
+      }else{
+        const address=document.createElement("p");address.textContent="Delivery Address: "+(order.delivery_address || "—");
+        const payment=document.createElement("p");payment.textContent="Payment: "+(order.payment_method || "—")+" · "+(order.payment_status || "—");
+        item.append(address,payment);
+      }
+      box.appendChild(item);
+    };
+    buyerOrders.forEach(order=>addOrder(order,false));
+    sellerOrders.forEach(order=>addOrder(order,true));
+  }catch(error){box.textContent=error.message || "Order লোড করা যায়নি।";}
 }
 
 /* My payment history */
