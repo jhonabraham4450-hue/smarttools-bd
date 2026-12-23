@@ -1,7 +1,7 @@
 
 "use strict";
 
-const API_BASE = "https://smarttools-bd.jhonabraham4450.workers.dev";
+const API_BASE = location.hostname === "smarttools-bd-1nk.pages.dev" ? "https://smarttools-bd.jhonabraham4450.workers.dev" : "https://smarttools-bd-test.jhonabraham4450.workers.dev";
 const TOKEN_KEY = "smarttools_bd_admin_token";
 
 const $ = id => document.getElementById(id);

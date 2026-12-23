@@ -231,7 +231,7 @@ nav button{margin:0}
 <script>
 "use strict";
 
-const API_BASE = "https://smarttools-bd.jhonabraham4450.workers.dev";
+const API_BASE = location.hostname === "smarttools-bd-1nk.pages.dev" ? "https://smarttools-bd.jhonabraham4450.workers.dev" : "https://smarttools-bd-test.jhonabraham4450.workers.dev";
 const TOKEN_KEY = "smarttools_bd_token";
 const USER_KEY = "smarttools_bd_user";
 const CLOUDINARY_NAME = "atr8qtjo";
@@ -590,6 +590,35 @@ async function loadAds(){
         const reason=document.createElement("p");
         reason.textContent="Admin সরানোর কারণ: " + ad.removal_reason;
         item.appendChild(reason);
+      }
+
+      // Owners may withdraw only their own pending or approved ads.
+      const adStatus=String(ad.status || "").toLowerCase();
+      if(adStatus === "pending" || adStatus === "approved"){
+        const withdrawBtn=document.createElement("button");
+        withdrawBtn.type="button";
+        withdrawBtn.className="danger";
+        withdrawBtn.textContent="বিজ্ঞাপন প্রত্যাহার করুন";
+        withdrawBtn.addEventListener("click",async()=>{
+          if(!confirm("আপনি কি নিশ্চিত যে এই বিজ্ঞাপনটি প্রত্যাহার করতে চান?")){
+            return;
+          }
+          withdrawBtn.disabled=true;
+          withdrawBtn.textContent="প্রত্যাহার হচ্ছে...";
+          try{
+            const result=await api("/api/my-ads/withdraw",{
+              method:"POST",
+              body:JSON.stringify({ad_id:ad.id})
+            });
+            alert(result.message || "বিজ্ঞাপন প্রত্যাহার করা হয়েছে।");
+            await loadAds();
+          }catch(error){
+            alert("বিজ্ঞাপন প্রত্যাহার করা যায়নি: "+error.message);
+            withdrawBtn.disabled=false;
+            withdrawBtn.textContent="বিজ্ঞাপন প্রত্যাহার করুন";
+          }
+        });
+        item.appendChild(withdrawBtn);
       }
 
       if(Array.isArray(ad.images) && ad.images.length){
