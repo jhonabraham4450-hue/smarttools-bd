@@ -84,6 +84,24 @@ button:hover{filter:brightness(1.12)}
 nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 nav button{margin:0}
 }
+
+/* Premium responsive dashboard refresh — visual only */
+body{background:radial-gradient(ellipse at 8% 0%,rgba(78,100,210,.18),transparent 35%),radial-gradient(ellipse at 100% 20%,rgba(124,75,220,.13),transparent 30%),#080d1b;color:#f5f7ff}
+header{background:rgba(17,26,48,.94)!important;border:1px solid rgba(158,178,226,.16);border-radius:16px;box-shadow:0 14px 36px rgba(0,0,0,.22)}
+h1{color:#a99cff!important;letter-spacing:-.5px}
+.wrap{max-width:1180px}
+.welcome{background:radial-gradient(circle at 90% 10%,rgba(94,199,245,.2),transparent 30%),linear-gradient(125deg,#202c58,#33265f 65%,#163c55);border:1px solid rgba(186,197,255,.2);box-shadow:0 18px 45px rgba(0,0,0,.22);border-radius:18px;padding:26px}
+.layout{gap:18px}
+nav,.panel{background:linear-gradient(155deg,#15213b,#101a30);border:1px solid rgba(158,178,226,.17);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.16)}
+nav button{border-radius:10px;margin:4px 0;transition:transform .2s,background .2s}
+nav button:hover{transform:translateX(3px);background:#30305d}
+button{border-radius:10px;transition:transform .2s,filter .2s,box-shadow .2s}
+button:hover{filter:brightness(1.08);box-shadow:0 7px 18px rgba(39,144,220,.18)}
+input,select,textarea{border:1px solid #354665!important;border-radius:10px!important;background:#0c1528!important;color:#f5f7ff!important;padding:12px!important}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(139,123,255,.7);outline-offset:1px}
+.page{border-radius:16px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}nav{display:flex;flex-wrap:wrap;gap:6px}nav button{flex:1 1 135px}.wrap{margin:14px auto}.welcome{padding:20px}}
+
 </style>
 </head>
 <body>
