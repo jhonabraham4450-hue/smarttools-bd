@@ -2354,6 +2354,20 @@ if(d.success)document.getElementById('f').reset();
     }
   }
 
+
+
+  let adminAuth = null;
+
+
+
+  if (path.startsWith("/api/admin/")) {
+
+    adminAuth = await requireAdmin(request, env);
+
+    if (adminAuth.error) return adminAuth.error;
+
+  }
+
   if (method === "GET" && path === "/api/admin/analytics") {
     try {
       const [totals, pages, products, daily, monthly] = await Promise.all([
@@ -2391,18 +2405,6 @@ if(d.success)document.getElementById('f').reset();
     }
   }
 
-
-  let adminAuth = null;
-
-
-
-  if (path.startsWith("/api/admin/")) {
-
-    adminAuth = await requireAdmin(request, env);
-
-    if (adminAuth.error) return adminAuth.error;
-
-  }
 
 
 
