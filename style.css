@@ -628,3 +628,17 @@ footer>small{color:#74809b;font-size:10px}
 .market-sort-box{display:flex;align-items:center;gap:8px;padding:0 11px;height:48px;background:#fff;border:1px solid #d5d5d5;border-radius:10px;color:#555;font-size:12px}
 .market-sort-box select{max-width:170px;border:0;outline:0;background:#fff;color:#111;font:inherit;font-weight:700}
 @media(max-width:560px){.market-discovery-tools{flex-direction:column;align-items:stretch;gap:8px}.market-sort-box{justify-content:space-between}.market-sort-box select{max-width:65%}}
+
+
+/* Buy Now action - marketplace checkout */
+.market-buy-action{
+  background:linear-gradient(135deg,#0fba91,#087f70);
+  border-color:transparent;
+  color:#fff;
+  box-shadow:0 5px 14px #0fba9130;
+}
+.market-buy-action:hover{
+  border-color:#5ce7c4;
+  background:linear-gradient(135deg,#14cda0,#09917f);
+  transform:translateY(-1px);
+}
