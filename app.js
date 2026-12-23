@@ -424,23 +424,33 @@ async function submitMarketOrder(ad) {
     document.getElementById("loginBtn")?.click();
     return;
   }
-  if (!confirm("আপনি কি এই পণ্যটির Order Request Admin-এর কাছে পাঠাতে চান?")) return;
   const buyerPhone = prompt("আপনার যোগাযোগের মোবাইল নম্বর দিন:", "");
   if (buyerPhone === null) return;
   if (!/^[+0-9][0-9\s-]{6,19}$/.test(buyerPhone.trim())) {
     alert("সঠিক মোবাইল নম্বর দিন।");
     return;
   }
-  const buyerNote = prompt("অতিরিক্ত তথ্য (ঐচ্ছিক):", "") || "";
+  const deliveryAddress = prompt("পণ্য পৌঁছে দেওয়ার সম্পূর্ণ ঠিকানা লিখুন:", "");
+  if (deliveryAddress === null) return;
+  if (!deliveryAddress.trim() || deliveryAddress.trim().length > 1000) {
+    alert("সঠিক Delivery Address দিন।");
+    return;
+  }
+  if (!confirm("COD (Cash on Delivery) Order Request Admin-এর কাছে পাঠাবেন? পণ্যের দাম ও Delivery Charge ডেলিভারির সময় পরিশোধ করবেন।")) return;
   try {
     const response = await fetch(API_BASE + "/api/orders", {
       method: "POST",
       headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
-      body: JSON.stringify({ ad_id: ad.id, buyer_phone: buyerPhone.trim(), buyer_note: buyerNote.trim() })
+      body: JSON.stringify({
+        items: [{ ad_id: Number(ad.id), quantity: 1 }],
+        buyer_phone: buyerPhone.trim(),
+        delivery_address: deliveryAddress.trim(),
+        payment_method: "cod"
+      })
     });
     const data = await response.json().catch(() => ({}));
     if (!response.ok || !data.success) throw new Error(data.message || "Order request পাঠানো যায়নি।");
-    alert("Order Request Admin-এর কাছে পাঠানো হয়েছে। Admin অনুমোদনের পর আপনার Dashboard-এর My Orders-এ দেখতে পারবেন।");
+    alert("আপনার Order Request Admin-এর কাছে পাঠানো হয়েছে। Order ID: " + (data.order_number || data.order_id || "—") + "। Admin অনুমোদনের পর Seller-এর Dashboard-এ যাবে।");
     closeMarketModal();
   } catch (error) {
     alert(error.message || "Order request পাঠানো যায়নি।");
