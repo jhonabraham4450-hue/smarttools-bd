@@ -279,6 +279,36 @@ $('#postAdBtn').addEventListener('click', () => {
 $('#loginTab').addEventListener('click', () => setAuthMode('login'));
 $('#registerTab').addEventListener('click', () => setAuthMode('register'));
 $('#authForm').addEventListener('submit', submitAuth);
+$('#forgotPasswordBtn')?.addEventListener('click', () => {
+  $('#forgotPasswordArea').hidden = !$('#forgotPasswordArea').hidden;
+  $('#authMessage').textContent = '';
+});
+$('#sendResetCode')?.addEventListener('click', async () => {
+  const email = $('#resetEmail').value.trim();
+  const message = $('#authMessage');
+  if (!email) { message.textContent = 'আপনার account email দিন।'; return; }
+  const button = $('#sendResetCode'); button.disabled = true; message.textContent = 'OTP পাঠানো হচ্ছে...';
+  try {
+    const r = await fetch(API_BASE + '/api/password/forgot', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email})});
+    const d = await r.json(); if (!r.ok || !d.success) throw new Error(d.message || 'OTP পাঠানো যায়নি');
+    message.textContent = d.message || 'ইমেইল চেক করুন।';
+  } catch(e) { message.textContent = e.message || 'Network error'; }
+  finally { button.disabled = false; }
+});
+$('#confirmResetPassword')?.addEventListener('click', async () => {
+  const email=$('#resetEmail').value.trim(), otp=$('#resetOtp').value.trim(), password=$('#resetNewPassword').value;
+  const message=$('#authMessage'), button=$('#confirmResetPassword');
+  if(!email || !/^\\d{6}$/.test(otp) || password.length<8){message.textContent='Email, ৬ সংখ্যার OTP এবং কমপক্ষে ৮ অক্ষরের Password দিন।';return;}
+  button.disabled=true; message.textContent='Password পরিবর্তন হচ্ছে...';
+  try {
+    const r=await fetch(API_BASE+'/api/password/reset',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,otp,password})});
+    const d=await r.json(); if(!r.ok || !d.success) throw new Error(d.message || 'Password reset failed');
+    message.textContent=d.message || 'Password পরিবর্তন হয়েছে।'; $('#forgotPasswordArea').hidden=true; $('#authForm').reset();
+  } catch(e){message.textContent=e.message || 'Network error';}
+  finally{button.disabled=false;}
+});
+
+
 $('#modalClose').addEventListener('click', closeModal);
 
 backdrop.addEventListener('click', (event) => {
