@@ -735,6 +735,55 @@ async function handle(request, env) {
   }
 
 
+  if (method === "GET" && path === "/admin-setup") {
+    const page = `<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SmartTools BD Test Admin Setup</title>
+<style>
+body{font-family:Arial,sans-serif;background:#101426;color:#fff;display:grid;place-items:center;min-height:100vh;margin:0;padding:18px;box-sizing:border-box}
+.card{width:min(100%,440px);background:#1b2340;padding:24px;border-radius:16px;box-sizing:border-box}
+input,button{width:100%;box-sizing:border-box;padding:13px;margin:8px 0;border-radius:9px;border:1px solid #52608c;font-size:16px}
+button{background:#7965ff;color:#fff;font-weight:bold;border:0}
+small{color:#c4cbe0}#msg{white-space:pre-wrap;color:#ffe38a}
+</style>
+<div class="card">
+<h2>SmartTools BD</h2>
+<p>One-time Test Admin Account Setup</p>
+<form id="f">
+<label>ADMIN_SETUP_KEY</label><input id="key" type="password" autocomplete="off" required>
+<label>Full name</label><input id="name" autocomplete="name" required>
+<label>Admin username</label><input id="username" value="admin" autocomplete="username" required>
+<label>Email (optional)</label><input id="email" type="email" autocomplete="email">
+<label>Phone (optional)</label><input id="phone" autocomplete="tel">
+<label>New password (minimum 12 characters)</label><input id="pw" type="password" minlength="12" autocomplete="new-password" required>
+<label>Confirm password</label><input id="pw2" type="password" minlength="12" autocomplete="new-password" required>
+<button>Create Test Admin Account</button>
+</form>
+<p id="msg"></p>
+<small>Use only on the isolated Test Worker. Never share your setup key or password.</small>
+</div>
+<script>
+document.getElementById('f').addEventListener('submit',async e=>{
+e.preventDefault();
+const v=id=>document.getElementById(id).value.trim();
+const key=v('key'),password=document.getElementById('pw').value,password2=document.getElementById('pw2').value;
+const msg=document.getElementById('msg');
+if(password!==password2){msg.textContent='Passwords do not match.';return}
+if(password.length<12){msg.textContent='Password must be at least 12 characters.';return}
+msg.textContent='Creating Test Admin Account...';
+try{
+const r=await fetch('/api/setup-admin',{method:'POST',headers:{'Content-Type':'application/json','X-Admin-Setup-Key':key},body:JSON.stringify({full_name:v('name'),username:v('username'),email:v('email'),phone:v('phone'),password})});
+const d=await r.json();msg.textContent=d.message||'Request finished';
+if(d.success){document.getElementById('f').reset();msg.textContent=d.message+' You can now return to /admin/ and log in.'}
+}catch(_){msg.textContent='Request failed. Please try again.'}
+});
+</script>
+</html>`;
+    return new Response(page, {status:200,headers:{...corsHeaders,"Content-Type":"text/html; charset=utf-8","Cache-Control":"no-store"}});
+  }
+
   if (method === "GET" && path === "/admin-reset") {
 
     const page = `<!doctype html>
