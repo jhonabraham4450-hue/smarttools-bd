@@ -696,6 +696,30 @@ async function handle(request, env) {
 
 
 
+  // Privacy-conscious visitor analytics: no IP address, name, email, or account data is collected.
+  if (method === "POST" && (path === "/api/analytics/track" || path === "/api/analytics")) {
+    const body = await readJson(request);
+    const visitorId = String(body?.visitor_id || "").trim();
+    const eventType = String(body?.event_type || "");
+    const pagePath = String(body?.page_path || "/").trim();
+    const itemId = body?.item_id == null ? null : String(body.item_id).slice(0, 80);
+    if (!/^[A-Za-z0-9_-]{8,100}$/.test(visitorId) ||
+        !["page_view", "heartbeat", "product_view"].includes(eventType) ||
+        !pagePath.startsWith("/") || pagePath.length > 200) {
+      return json({ success: false, message: "Invalid analytics event." }, 400);
+    }
+    try {
+      await env.DB.prepare(
+        "INSERT INTO analytics_events (visitor_id, event_type, page_path, item_id) VALUES (?, ?, ?, ?)"
+      ).bind(visitorId, eventType, pagePath, itemId).run();
+      return json({ success: true });
+    } catch (error) {
+      console.error("Analytics tracking error:", String(error.message || error));
+      return json({ success: false, message: "Analytics storage is not ready. Run the analytics migration." }, 503);
+    }
+  }
+
+
   if (method === "GET" && path === "/admin-reset") {
 
     const page = `<!doctype html>
@@ -2329,6 +2353,44 @@ if(d.success)document.getElementById('f').reset();
       return json({success:!!result.meta.changes,message:result.meta.changes?"Order item updated":"Order item not found or not available."},result.meta.changes?200:404);
     }
   }
+
+  if (method === "GET" && path === "/api/admin/analytics") {
+    try {
+      const [totals, pages, products, daily, monthly] = await Promise.all([
+        env.DB.prepare(`
+          SELECT
+            SUM(CASE WHEN event_type = 'page_view' THEN 1 ELSE 0 END) AS total_visits,
+            SUM(CASE WHEN event_type = 'page_view' AND date(created_at) = date('now') THEN 1 ELSE 0 END) AS today_visits,
+            COUNT(DISTINCT CASE WHEN event_type = 'page_view' THEN visitor_id END) AS unique_visitors,
+            COUNT(DISTINCT CASE WHEN created_at >= datetime('now', '-5 minutes') THEN visitor_id END) AS active_visitors,
+            SUM(CASE WHEN event_type = 'product_view' THEN 1 ELSE 0 END) AS product_views
+          FROM analytics_events
+        `).first(),
+        env.DB.prepare("SELECT page_path, COUNT(*) AS views FROM analytics_events WHERE event_type = 'page_view' GROUP BY page_path ORDER BY views DESC LIMIT 10").all(),
+        env.DB.prepare("SELECT item_id, COUNT(*) AS views FROM analytics_events WHERE event_type = 'product_view' AND item_id IS NOT NULL GROUP BY item_id ORDER BY views DESC LIMIT 10").all(),
+        env.DB.prepare("SELECT date(created_at) AS day, COUNT(*) AS visits FROM analytics_events WHERE event_type = 'page_view' AND created_at >= datetime('now', '-30 days') GROUP BY date(created_at) ORDER BY day DESC LIMIT 30").all(),
+        env.DB.prepare("SELECT strftime('%Y-%m', created_at) AS month, COUNT(*) AS visits FROM analytics_events WHERE event_type = 'page_view' AND created_at >= datetime('now', '-12 months') GROUP BY strftime('%Y-%m', created_at) ORDER BY month DESC LIMIT 12").all()
+      ]);
+      return json({
+        success: true,
+        analytics: {
+          total_visits: Number(totals?.total_visits || 0),
+          today_visits: Number(totals?.today_visits || 0),
+          unique_visitors: Number(totals?.unique_visitors || 0),
+          active_visitors: Number(totals?.active_visitors || 0),
+          product_views: Number(totals?.product_views || 0),
+          popular_pages: pages.results || [],
+          popular_products: products.results || [],
+          daily_traffic: daily.results || [],
+          monthly_traffic: monthly.results || []
+        }
+      });
+    } catch (error) {
+      console.error("Admin analytics error:", String(error.message || error));
+      return json({ success: false, message: "Analytics data unavailable. Confirm the analytics migration was run." }, 503);
+    }
+  }
+
 
   let adminAuth = null;
 
