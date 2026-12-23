@@ -541,7 +541,11 @@ async function changeStatus(action, id, status) {
     });
 
     alert(result.message || "Updated successfully.");
-    await loadDashboard();
+    if (action === "order-status" || action === "order-payment-status") {
+      await loadOrders();
+    } else {
+      await loadDashboard();
+    }
 
   } catch (error) {
     alert(error.message);
