@@ -1038,7 +1038,7 @@ if(d.success)document.getElementById('f').reset();
         body: JSON.stringify({
           from: "SmartTools BD <onboarding@resend.dev>", to: [email],
           subject: "SmartTools BD password reset code",
-          text: "আপনার SmartTools BD Password Reset OTP: " + otp + "\\nএই OTP ১০ মিনিটের মধ্যে ব্যবহার করুন। কাউকে OTP দেবেন না।",
+          text: "আপনার SmartTools BD Password Reset OTP: " + otp + "\nএই OTP ১০ মিনিটের মধ্যে ব্যবহার করুন। কাউকে OTP দেবেন না।",
           html: "<div style='font-family:Arial,sans-serif'><h2>SmartTools BD</h2><p>আপনার Password Reset OTP:</p><p style='font-size:30px;font-weight:bold;letter-spacing:8px'>" + otp + "</p><p>এই OTP ১০ মিনিটের মধ্যে ব্যবহার করুন। কাউকে OTP দেবেন না।</p></div>"
         })
       });
@@ -1062,6 +1062,7 @@ if(d.success)document.getElementById('f').reset();
     const password = String(body && body.password || "");
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\d{6}$/.test(otp)) return json({ success: false, message: "Email এবং ৬ সংখ্যার OTP সঠিকভাবে দিন।" }, 400);
     if (password.length < 8) return json({ success: false, message: "নতুন Password কমপক্ষে ৮ অক্ষরের হতে হবে।" }, 400);
+    if (!env.JWT_SECRET) return json({ success: false, message: "Password reset service is not configured." }, 503);
     try {
       await env.DB.prepare(`CREATE TABLE IF NOT EXISTS password_reset_tokens (
         id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, email TEXT NOT NULL,
