@@ -207,7 +207,7 @@ async function submitAuth(event) {
       message.textContent = 'Password কমপক্ষে ৮ অক্ষরের হতে হবে।';
       return;
     }
-    if (!payload.email || !/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(payload.email)) {
+    if (!payload.email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) {
       message.textContent = 'সঠিক Email Address দিতে হবে।';
       return;
     }
