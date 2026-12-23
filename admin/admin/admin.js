@@ -52,6 +52,48 @@ function message(id, text, success = false) {
   el.style.color = success ? "#28d99a" : "#ffbd4a";
 }
 
+async function sendAdminResetOtp() {
+  const email = $("adminResetEmail")?.value.trim().toLowerCase();
+  if (!email) return message("adminResetMessage", "Admin Email Address দিন।");
+  const button = $("sendAdminResetOtp");
+  if (button) { button.disabled = true; button.textContent = "Sending..."; }
+  message("adminResetMessage", "OTP পাঠানোর চেষ্টা হচ্ছে...");
+  try {
+    const result = await api("/api/password/forgot", {
+      method: "POST",
+      body: JSON.stringify({ email })
+    });
+    message("adminResetMessage", result.message || "যদি এই Email দিয়ে Active Account থাকে, OTP পাঠানো হবে।", true);
+  } catch (error) {
+    message("adminResetMessage", error.message || "OTP পাঠানো যায়নি।");
+  } finally {
+    if (button) { button.disabled = false; button.textContent = "Send OTP"; }
+  }
+}
+
+async function confirmAdminPasswordReset() {
+  const email = $("adminResetEmail")?.value.trim().toLowerCase();
+  const otp = $("adminResetOtp")?.value.trim();
+  const password = $("adminNewPassword")?.value || "";
+  if (!email || !/^\\d{6}$/.test(otp)) return message("adminResetMessage", "Email ও ৬ সংখ্যার OTP সঠিকভাবে দিন।");
+  if (password.length < 8) return message("adminResetMessage", "নতুন Password কমপক্ষে ৮ অক্ষরের হতে হবে।");
+  const button = $("confirmAdminReset");
+  if (button) { button.disabled = true; button.textContent = "Resetting..."; }
+  try {
+    const result = await api("/api/password/reset", {
+      method: "POST",
+      body: JSON.stringify({ email, otp, password })
+    });
+    message("adminResetMessage", result.message || "Password পরিবর্তন হয়েছে। নতুন Password দিয়ে Login করুন।", true);
+    $("adminPassword").value = password;
+    $("adminForgotPanel").hidden = true;
+  } catch (error) {
+    message("adminResetMessage", error.message || "Password reset failed.");
+  } finally {
+    if (button) { button.disabled = false; button.textContent = "Reset Password"; }
+  }
+}
+
 function showDashboard() {
   if ($("loginSection")) $("loginSection").hidden = true;
   if ($("dashboardSection")) $("dashboardSection").hidden = false;
@@ -645,6 +687,21 @@ function initializeAdmin() {
   if (loginForm) {
     loginForm.addEventListener("submit", login, true);
   }
+
+  const forgotToggle = $("showForgotPassword");
+  if (forgotToggle) forgotToggle.addEventListener("click", () => {
+    $("adminForgotPanel").hidden = !$("adminForgotPanel").hidden;
+    message("adminResetMessage", "");
+  });
+  const sendOtpButton = $("sendAdminResetOtp");
+  if (sendOtpButton) sendOtpButton.addEventListener("click", sendAdminResetOtp);
+  const resetButton = $("confirmAdminReset");
+  if (resetButton) resetButton.addEventListener("click", confirmAdminPasswordReset);
+  const cancelResetButton = $("cancelAdminReset");
+  if (cancelResetButton) cancelResetButton.addEventListener("click", () => {
+    $("adminForgotPanel").hidden = true;
+    message("adminResetMessage", "");
+  });
 
   const logoutButton = $("logoutBtn");
   if (logoutButton) {
