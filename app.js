@@ -279,6 +279,12 @@ $('#postAdBtn').addEventListener('click', () => {
 $('#loginTab').addEventListener('click', () => setAuthMode('login'));
 $('#registerTab').addEventListener('click', () => setAuthMode('register'));
 $('#authForm').addEventListener('submit', submitAuth);
+$('#forgotPasswordBtn')?.addEventListener('click', () => {
+  const notice = $('#forgotPasswordNotice');
+  if (notice) notice.hidden = !notice.hidden;
+  $('#authMessage').textContent = '';
+});
+
 $('#modalClose').addEventListener('click', closeModal);
 
 backdrop.addEventListener('click', (event) => {
