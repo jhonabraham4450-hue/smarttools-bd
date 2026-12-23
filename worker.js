@@ -992,7 +992,38 @@ if(d.success)document.getElementById('f').reset();
 
     try {
 
-      await env.DB.prepare("SELECT 1 AS ok")if (method === "POST" && path === "/api/password/forgot") {
+      await env.DB.prepare("SELECT 1 AS ok").first();
+
+
+
+      return json({
+
+        success: true,
+
+        message: "API and database are connected"
+
+      });
+
+    } catch (error) {
+
+      return json({
+
+        success: false,
+
+        message: "Database check failed",
+
+        detail: String(error.message || error)
+
+      }, 500);
+
+    }
+
+  }
+
+
+
+
+  if (method === "POST" && path === "/api/password/forgot") {
     const body = await readJson(request);
     const email = String(body && body.email || "").trim().toLowerCase();
     if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ success: false, message: "সঠিক Email Address দিন।" }, 400);
@@ -1073,39 +1104,6 @@ if(d.success)document.getElementById('f').reset();
       return json({ success: false, message: "Password reset failed." }, 500);
     }
   }
-
-  
-
-
-  .first();
-
-
-
-      return json({
-
-        success: true,
-
-        message: "API and database are connected"
-
-      });
-
-    } catch (error) {
-
-      return json({
-
-        success: false,
-
-        message: "Database check failed",
-
-        detail: String(error.message || error)
-
-      }, 500);
-
-    }
-
-  }
-
-
 
 
   if (method === "POST" && path === "/api/register") {
