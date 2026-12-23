@@ -84,6 +84,24 @@ button:hover{filter:brightness(1.12)}
 nav{display:grid;grid-template-columns:1fr 1fr;gap:6px}
 nav button{margin:0}
 }
+
+/* Premium responsive dashboard refresh — visual only */
+body{background:radial-gradient(ellipse at 8% 0%,rgba(78,100,210,.18),transparent 35%),radial-gradient(ellipse at 100% 20%,rgba(124,75,220,.13),transparent 30%),#080d1b;color:#f5f7ff}
+header{background:rgba(17,26,48,.94)!important;border:1px solid rgba(158,178,226,.16);border-radius:16px;box-shadow:0 14px 36px rgba(0,0,0,.22)}
+h1{color:#a99cff!important;letter-spacing:-.5px}
+.wrap{max-width:1180px}
+.welcome{background:radial-gradient(circle at 90% 10%,rgba(94,199,245,.2),transparent 30%),linear-gradient(125deg,#202c58,#33265f 65%,#163c55);border:1px solid rgba(186,197,255,.2);box-shadow:0 18px 45px rgba(0,0,0,.22);border-radius:18px;padding:26px}
+.layout{gap:18px}
+nav,.panel{background:linear-gradient(155deg,#15213b,#101a30);border:1px solid rgba(158,178,226,.17);border-radius:16px;box-shadow:0 12px 32px rgba(0,0,0,.16)}
+nav button{border-radius:10px;margin:4px 0;transition:transform .2s,background .2s}
+nav button:hover{transform:translateX(3px);background:#30305d}
+button{border-radius:10px;transition:transform .2s,filter .2s,box-shadow .2s}
+button:hover{filter:brightness(1.08);box-shadow:0 7px 18px rgba(39,144,220,.18)}
+input,select,textarea{border:1px solid #354665!important;border-radius:10px!important;background:#0c1528!important;color:#f5f7ff!important;padding:12px!important}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(139,123,255,.7);outline-offset:1px}
+.page{border-radius:16px}
+@media(max-width:700px){.layout{grid-template-columns:1fr}nav{display:flex;flex-wrap:wrap;gap:6px}nav button{flex:1 1 135px}.wrap{margin:14px auto}.welcome{padding:20px}}
+
 </style>
 </head>
 <body>
@@ -158,6 +176,16 @@ nav button{margin:0}
 <label>Contact Number</label>
 <input id="contact" required placeholder="মোবাইল নম্বর">
 
+<label>বিজ্ঞাপন কত দিন দেখাতে চান?</label>
+<select id="adDurationDays" required>
+<option value="1">১ দিন</option>
+<option value="3">৩ দিন</option>
+<option value="7" selected>৭ দিন (Default)</option>
+<option value="15">১৫ দিন</option>
+<option value="30">৩০ দিন</option>
+</select>
+<div class="muted">Admin অনুমোদনের পর থেকে নির্বাচিত মেয়াদ গণনা শুরু হবে।</div>
+
 <div class="info" id="postingFeeInfo">পোস্টিং ফি লোড হচ্ছে...</div>
 <div id="postingPaymentFields">
 <label>পেমেন্ট মাধ্যম</label>
@@ -221,7 +249,7 @@ nav button{margin:0}
 <script>
 "use strict";
 
-const API_BASE = "https://smarttools-bd.jhonabraham4450.workers.dev";
+const API_BASE = location.hostname === "smarttools-bd-1nk.pages.dev" ? "https://smarttools-bd.jhonabraham4450.workers.dev" : "https://smarttools-bd-test.jhonabraham4450.workers.dev";
 const TOKEN_KEY = "smarttools_bd_token";
 const USER_KEY = "smarttools_bd_user";
 const CLOUDINARY_NAME = "atr8qtjo";
@@ -571,8 +599,45 @@ async function loadAds(){
 
       const status=document.createElement("p");
       status.textContent="Status: " + (ad.status || "Pending");
+      const duration=document.createElement("p");
+      duration.textContent="মেয়াদ: " + (ad.duration_days || 7) + " দিন";
+      const expiry=document.createElement("p");
+      expiry.textContent="শেষ হবে: " + (ad.expires_at || "Admin অনুমোদনের অপেক্ষায়");
+      item.append(title,desc,price,status,duration,expiry);
+      if(ad.removal_reason){
+        const reason=document.createElement("p");
+        reason.textContent="Admin সরানোর কারণ: " + ad.removal_reason;
+        item.appendChild(reason);
+      }
 
-      item.append(title,desc,price,status);
+      // Owners may withdraw only their own pending or approved ads.
+      const adStatus=String(ad.status || "").toLowerCase();
+      if(adStatus === "pending" || adStatus === "approved"){
+        const withdrawBtn=document.createElement("button");
+        withdrawBtn.type="button";
+        withdrawBtn.className="danger";
+        withdrawBtn.textContent="বিজ্ঞাপন প্রত্যাহার করুন";
+        withdrawBtn.addEventListener("click",async()=>{
+          if(!confirm("আপনি কি নিশ্চিত যে এই বিজ্ঞাপনটি প্রত্যাহার করতে চান?")){
+            return;
+          }
+          withdrawBtn.disabled=true;
+          withdrawBtn.textContent="প্রত্যাহার হচ্ছে...";
+          try{
+            const result=await api("/api/my-ads/withdraw",{
+              method:"POST",
+              body:JSON.stringify({ad_id:ad.id})
+            });
+            alert(result.message || "বিজ্ঞাপন প্রত্যাহার করা হয়েছে।");
+            await loadAds();
+          }catch(error){
+            alert("বিজ্ঞাপন প্রত্যাহার করা যায়নি: "+error.message);
+            withdrawBtn.disabled=false;
+            withdrawBtn.textContent="বিজ্ঞাপন প্রত্যাহার করুন";
+          }
+        });
+        item.appendChild(withdrawBtn);
+      }
 
       if(Array.isArray(ad.images) && ad.images.length){
         const imageBox=document.createElement("div");
@@ -733,6 +798,7 @@ adForm.addEventListener("submit",async function(e){
       price:document.getElementById("price").value,
       location:document.getElementById("location").value.trim(),
       contact:document.getElementById("contact").value.trim(),
+      duration_days:Number(document.getElementById("adDurationDays").value || 7),
       images:uploadedImages
     };
     if(currentPostingFee>0){

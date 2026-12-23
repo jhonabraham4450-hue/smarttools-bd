@@ -1,7 +1,7 @@
 
 "use strict";
 
-const API_BASE = "https://smarttools-bd.jhonabraham4450.workers.dev";
+const API_BASE = location.hostname === "smarttools-bd-1nk.pages.dev" ? "https://smarttools-bd.jhonabraham4450.workers.dev" : "https://smarttools-bd-test.jhonabraham4450.workers.dev";
 const TOKEN_KEY = "smarttools_bd_admin_token";
 
 const $ = id => document.getElementById(id);
@@ -50,6 +50,48 @@ function message(id, text, success = false) {
   if (!el) return;
   el.textContent = text;
   el.style.color = success ? "#28d99a" : "#ffbd4a";
+}
+
+async function sendAdminResetOtp() {
+  const email = $("adminResetEmail")?.value.trim().toLowerCase();
+  if (!email) return message("adminResetMessage", "Admin Email Address দিন।");
+  const button = $("sendAdminResetOtp");
+  if (button) { button.disabled = true; button.textContent = "Sending..."; }
+  message("adminResetMessage", "OTP পাঠানোর চেষ্টা হচ্ছে...");
+  try {
+    const result = await api("/api/password/forgot", {
+      method: "POST",
+      body: JSON.stringify({ email })
+    });
+    message("adminResetMessage", result.message || "যদি এই Email দিয়ে Active Account থাকে, OTP পাঠানো হবে।", true);
+  } catch (error) {
+    message("adminResetMessage", error.message || "OTP পাঠানো যায়নি।");
+  } finally {
+    if (button) { button.disabled = false; button.textContent = "Send OTP"; }
+  }
+}
+
+async function confirmAdminPasswordReset() {
+  const email = $("adminResetEmail")?.value.trim().toLowerCase();
+  const otp = $("adminResetOtp")?.value.trim();
+  const password = $("adminNewPassword")?.value || "";
+  if (!email || !/^\\d{6}$/.test(otp)) return message("adminResetMessage", "Email ও ৬ সংখ্যার OTP সঠিকভাবে দিন।");
+  if (password.length < 8) return message("adminResetMessage", "নতুন Password কমপক্ষে ৮ অক্ষরের হতে হবে।");
+  const button = $("confirmAdminReset");
+  if (button) { button.disabled = true; button.textContent = "Resetting..."; }
+  try {
+    const result = await api("/api/password/reset", {
+      method: "POST",
+      body: JSON.stringify({ email, otp, password })
+    });
+    message("adminResetMessage", result.message || "Password পরিবর্তন হয়েছে। নতুন Password দিয়ে Login করুন।", true);
+    $("adminPassword").value = password;
+    $("adminForgotPanel").hidden = true;
+  } catch (error) {
+    message("adminResetMessage", error.message || "Password reset failed.");
+  } finally {
+    if (button) { button.disabled = false; button.textContent = "Reset Password"; }
+  }
 }
 
 function showDashboard() {
@@ -326,15 +368,16 @@ function renderAds() {
         <td>${safe(ad.title || ad.ad_title)}</td>
         <td>${safe(ad.username || ad.user_id)}</td>
         <td>${safe(ad.category)}</td>
-        <td>${safe(status)}</td>
+        <td>${safe(status)}${ad.expires_at ? "<br><small>Expiry: " + safe(ad.expires_at) + "</small>" : ""}${ad.removal_reason ? "<br><small>কারণ: " + safe(ad.removal_reason) + "</small>" : ""}</td>
         <td>
-          ${status !== "approved" ? `
+          ${status !== "removed" ? '<button class="action-btn danger" data-action="ad-remove" data-id="' + safe(ad.id) + '">Remove</button>' : ""}
+          ${status !== "removed" && status !== "approved" ? `
             <button class="action-btn"
               data-action="ad-status"
               data-id="${safe(ad.id)}"
               data-status="approved">Approve</button>
           ` : ""}
-          ${status !== "rejected" ? `
+          ${status !== "removed" && status !== "rejected" ? `
             <button class="action-btn danger"
               data-action="ad-status"
               data-id="${safe(ad.id)}"
@@ -468,7 +511,7 @@ function renderPayments() {
 async function changeStatus(action, id, status) {
   if (!id) return;
 
-  if (!confirm(`আপনি কি status ${status} করতে চান?`)) {
+  if (action !== "ad-remove" && !confirm(`আপনি কি status ${status} করতে চান?`)) {
     return;
   }
 
@@ -481,6 +524,16 @@ async function changeStatus(action, id, status) {
   } else if (action === "ad-status") {
     path = "/api/admin/ad-status";
     body = { ad_id: id, status };
+  } else if (action === "ad-remove") {
+    const reason = prompt("বিজ্ঞাপনটি সরানোর কারণ লিখুন (সর্বোচ্চ ৫০০ অক্ষর):");
+    if (reason === null) return;
+    if (!reason.trim()) {
+      alert("অপসারণের কারণ লিখতে হবে।");
+      return;
+    }
+    if (!confirm("কারণসহ এই বিজ্ঞাপনটি সরিয়ে দেবেন?")) return;
+    path = "/api/admin/ad-remove";
+    body = { ad_id: id, reason: reason.trim() };
   } else if (action === "payment-status") {
     path = "/api/admin/payment-status";
     body = { payment_id: id, status };
@@ -634,6 +687,21 @@ function initializeAdmin() {
   if (loginForm) {
     loginForm.addEventListener("submit", login, true);
   }
+
+  const forgotToggle = $("showForgotPassword");
+  if (forgotToggle) forgotToggle.addEventListener("click", () => {
+    $("adminForgotPanel").hidden = !$("adminForgotPanel").hidden;
+    message("adminResetMessage", "");
+  });
+  const sendOtpButton = $("sendAdminResetOtp");
+  if (sendOtpButton) sendOtpButton.addEventListener("click", sendAdminResetOtp);
+  const resetButton = $("confirmAdminReset");
+  if (resetButton) resetButton.addEventListener("click", confirmAdminPasswordReset);
+  const cancelResetButton = $("cancelAdminReset");
+  if (cancelResetButton) cancelResetButton.addEventListener("click", () => {
+    $("adminForgotPanel").hidden = true;
+    message("adminResetMessage", "");
+  });
 
   const logoutButton = $("logoutBtn");
   if (logoutButton) {

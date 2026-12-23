@@ -82,6 +82,21 @@ async function hmacKey(secret) {
 
 
 
+async function hashResetCode(value, secret) {
+  const key = await crypto.subtle.importKey("raw", encoder.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]);
+  const signature = await crypto.subtle.sign("HMAC", key, encoder.encode(value));
+  return bytesToBase64Url(new Uint8Array(signature));
+}
+
+function safeEqualText(a, b) {
+  const left = encoder.encode(String(a));
+  const right = encoder.encode(String(b));
+  if (left.length !== right.length) return false;
+  let diff = 0;
+  for (let i = 0; i < left.length; i++) diff |= left[i] ^ right[i];
+  return diff === 0;
+}
+
 async function createToken(user, secret) {
 
   const now = Math.floor(Date.now() / 1000);
@@ -696,6 +711,30 @@ async function handle(request, env) {
 
 
 
+  // Privacy-conscious visitor analytics: no IP address, name, email, or account data is collected.
+  if (method === "POST" && (path === "/api/analytics/track" || path === "/api/analytics")) {
+    const body = await readJson(request);
+    const visitorId = String(body?.visitor_id || "").trim();
+    const eventType = String(body?.event_type || "");
+    const pagePath = String(body?.page_path || "/").trim();
+    const itemId = body?.item_id == null ? null : String(body.item_id).slice(0, 80);
+    if (!/^[A-Za-z0-9_-]{8,100}$/.test(visitorId) ||
+        !["page_view", "heartbeat", "product_view"].includes(eventType) ||
+        !pagePath.startsWith("/") || pagePath.length > 200) {
+      return json({ success: false, message: "Invalid analytics event." }, 400);
+    }
+    try {
+      await env.DB.prepare(
+        "INSERT INTO analytics_events (visitor_id, event_type, page_path, item_id) VALUES (?, ?, ?, ?)"
+      ).bind(visitorId, eventType, pagePath, itemId).run();
+      return json({ success: true });
+    } catch (error) {
+      console.error("Analytics tracking error:", String(error.message || error));
+      return json({ success: false, message: "Analytics storage is not ready. Run the analytics migration." }, 503);
+    }
+  }
+
+
   if (method === "GET" && path === "/admin-reset") {
 
     const page = `<!doctype html>
@@ -993,7 +1032,90 @@ if(d.success)document.getElementById('f').reset();
 
 
 
-  if (method === "POST" && path === "/api/register") {
+  if (method === "POST" && path === "/api/password/forgot") {
+    const body = await readJson(request);
+    const email = String(body && body.email || "").trim().toLowerCase();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return json({ success: false, message: "সঠিক Email Address দিন।" }, 400);
+    if (!env.RESEND_API_KEY || !env.JWT_SECRET) return json({ success: false, message: "Password reset email service is not configured." }, 503);
+    try {
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS password_reset_tokens (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, email TEXT NOT NULL,
+        token_hash TEXT NOT NULL, expires_at INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0,
+        used_at INTEGER, created_at INTEGER NOT NULL
+      )`).run();
+      await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_password_reset_email_created ON password_reset_tokens(email, created_at)").run();
+      const user = await env.DB.prepare("SELECT id, email FROM users WHERE lower(email) = ? AND status = 'active' LIMIT 1").bind(email).first();
+      const generic = "যদি এই Email দিয়ে Active Account থাকে, তাহলে OTP পাঠানো হবে।";
+      if (!user) return json({ success: true, message: generic });
+      const now = Date.now();
+      const recent = await env.DB.prepare("SELECT COUNT(*) AS total FROM password_reset_tokens WHERE email = ? AND created_at > ?").bind(email, now - 3600000).first();
+      if (Number(recent && recent.total || 0) >= 5) return json({ success: true, message: "অনেকবার চেষ্টা হয়েছে। এক ঘণ্টা পরে আবার চেষ্টা করুন।" });
+      const last = await env.DB.prepare("SELECT created_at FROM password_reset_tokens WHERE email = ? ORDER BY id DESC LIMIT 1").bind(email).first();
+      if (last && now - Number(last.created_at) < 60000) return json({ success: true, message: "নতুন OTP পাঠানোর আগে এক মিনিট অপেক্ষা করুন।" });
+      const random = new Uint32Array(1); crypto.getRandomValues(random);
+      const otp = String(random[0] % 1000000).padStart(6, "0");
+      const tokenHash = await hashResetCode(email + ":" + otp, env.JWT_SECRET);
+      await env.DB.prepare("INSERT INTO password_reset_tokens (user_id, email, token_hash, expires_at, created_at) VALUES (?, ?, ?, ?, ?)").bind(user.id, email, tokenHash, now + 600000, now).run();
+      const mail = await fetch("https://api.resend.com/emails", {
+        method: "POST",
+        headers: { "Authorization": "Bearer " + env.RESEND_API_KEY, "Content-Type": "application/json" },
+        body: JSON.stringify({
+          from: "SmartTools BD <onboarding@resend.dev>", to: [email],
+          subject: "SmartTools BD password reset code",
+          text: "আপনার SmartTools BD Password Reset OTP: " + otp + "\nএই OTP ১০ মিনিটের মধ্যে ব্যবহার করুন। কাউকে OTP দেবেন না।",
+          html: "<div style='font-family:Arial,sans-serif'><h2>SmartTools BD</h2><p>আপনার Password Reset OTP:</p><p style='font-size:30px;font-weight:bold;letter-spacing:8px'>" + otp + "</p><p>এই OTP ১০ মিনিটের মধ্যে ব্যবহার করুন। কাউকে OTP দেবেন না।</p></div>"
+        })
+      });
+      if (!mail.ok) {
+        await env.DB.prepare("DELETE FROM password_reset_tokens WHERE email = ? AND used_at IS NULL").bind(email).run();
+        const mailError = await mail.text();
+        console.error("Resend email error:", mailError.slice(0, 500));
+        return json({ success: false, message: "ইমেইল পাঠানো যায়নি। Resend Domain Verify করা বা test recipient অনুমোদিত কি না পরীক্ষা করুন।" }, 502);
+      }
+      return json({ success: true, message: generic });
+    } catch (error) {
+      console.error("Password reset request error:", String(error.message || error));
+      return json({ success: false, message: "Password reset request failed." }, 500);
+    }
+  }
+
+  if (method === "POST" && path === "/api/password/reset") {
+    const body = await readJson(request);
+    const email = String(body && body.email || "").trim().toLowerCase();
+    const otp = String(body && body.otp || "").trim();
+    const password = String(body && body.password || "");
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !/^\d{6}$/.test(otp)) return json({ success: false, message: "Email এবং ৬ সংখ্যার OTP সঠিকভাবে দিন।" }, 400);
+    if (password.length < 8) return json({ success: false, message: "নতুন Password কমপক্ষে ৮ অক্ষরের হতে হবে।" }, 400);
+    if (!env.JWT_SECRET) return json({ success: false, message: "Password reset service is not configured." }, 503);
+    try {
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS password_reset_tokens (
+        id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, email TEXT NOT NULL,
+        token_hash TEXT NOT NULL, expires_at INTEGER NOT NULL, attempts INTEGER NOT NULL DEFAULT 0,
+        used_at INTEGER, created_at INTEGER NOT NULL
+      )`).run();
+      const record = await env.DB.prepare("SELECT * FROM password_reset_tokens WHERE email = ? AND used_at IS NULL ORDER BY id DESC LIMIT 1").bind(email).first();
+      if (!record || Number(record.expires_at) < Date.now() || Number(record.attempts) >= 5) return json({ success: false, message: "OTP ভুল হয়েছে বা মেয়াদ শেষ। নতুন OTP নিন।" }, 400);
+      const suppliedHash = await hashResetCode(email + ":" + otp, env.JWT_SECRET || "");
+      if (!safeEqualText(suppliedHash, record.token_hash)) {
+        await env.DB.prepare("UPDATE password_reset_tokens SET attempts = attempts + 1 WHERE id = ?").bind(record.id).run();
+        return json({ success: false, message: "OTP সঠিক নয়। আবার চেষ্টা করুন।" }, 400);
+      }
+      const user = await env.DB.prepare("SELECT id FROM users WHERE id = ? AND lower(email) = ? AND status = 'active' LIMIT 1").bind(record.user_id, email).first();
+      if (!user) return json({ success: false, message: "Account পাওয়া যায়নি।" }, 404);
+      const passwordHash = await hashPassword(password);
+      await env.DB.batch([
+        env.DB.prepare("UPDATE users SET password_hash = ? WHERE id = ?").bind(passwordHash, user.id),
+        env.DB.prepare("UPDATE password_reset_tokens SET used_at = ? WHERE email = ? AND used_at IS NULL").bind(Date.now(), email)
+      ]);
+      return json({ success: true, message: "Password সফলভাবে পরিবর্তন হয়েছে। এখন নতুন Password দিয়ে Login করুন।" });
+    } catch (error) {
+      console.error("Password reset confirmation error:", String(error.message || error));
+      return json({ success: false, message: "Password reset failed." }, 500);
+    }
+  }
+
+  
+if (method === "POST" && path === "/api/register") {
 
     const body = await readJson(request);
 
@@ -1794,10 +1916,12 @@ if(d.success)document.getElementById('f').reset();
 
     try {
 
+      await env.DB.prepare(
+        "UPDATE ads SET status = 'expired' WHERE status = 'approved' AND expires_at IS NOT NULL AND expires_at <= CURRENT_TIMESTAMP"
+      ).run();
+
       const result = await env.DB.prepare(
-
-        "SELECT id, user_id, category, title, description, price, location, contact, status, created_at FROM ads WHERE status = 'approved' ORDER BY id DESC LIMIT 100"
-
+        "SELECT id, user_id, category, title, description, price, location, contact, status, created_at, duration_days, expires_at FROM ads WHERE status = 'approved' AND (expires_at IS NULL OR expires_at > CURRENT_TIMESTAMP) ORDER BY id DESC LIMIT 100"
       ).all();
 
 
@@ -1850,7 +1974,12 @@ if(d.success)document.getElementById('f').reset();
     const price = body.price === "" || body.price === null || body.price === undefined ? null : Number(body.price);
     const location = String(body.location || "").trim();
     const contact = String(body.contact || auth.user.phone || "").trim();
+    const durationDays = Number(body.duration_days ?? 7);
     const images = Array.isArray(body.images) ? body.images : [];
+
+    if (![1, 3, 7, 15, 30].includes(durationDays)) {
+      return json({ success: false, message: "বিজ্ঞাপনের মেয়াদ ১, ৩, ৭, ১৫ অথবা ৩০ দিন হতে হবে।" }, 400);
+    }
 
     if (!category || !title) return json({ success: false, message: "Category and title are required" }, 400);
     if (price !== null && (!Number.isFinite(price) || price < 0)) return json({ success: false, message: "Invalid price" }, 400);
@@ -1877,8 +2006,8 @@ if(d.success)document.getElementById('f').reset();
     let adId = null;
     try {
       const adResult = await env.DB.prepare(
-        "INSERT INTO ads (user_id, category, title, description, price, location, contact, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')"
-      ).bind(auth.user.id, category, title, description, price, location, contact).run();
+        "INSERT INTO ads (user_id, category, title, description, price, location, contact, status, duration_days) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?)"
+      ).bind(auth.user.id, category, title, description, price, location, contact, durationDays).run();
       adId = Number(adResult.meta.last_row_id);
 
       let paymentId = null;
@@ -1939,7 +2068,7 @@ if(d.success)document.getElementById('f').reset();
 
       const result = await env.DB.prepare(
 
-        "SELECT id, category, title, description, price, location, contact, status, created_at FROM ads WHERE user_id = ? ORDER BY id DESC"
+        "SELECT id, category, title, description, price, location, contact, status, created_at, duration_days, expires_at, removal_reason, removed_at FROM ads WHERE user_id = ? ORDER BY id DESC"
 
       ).bind(auth.user.id).all();
 
@@ -2323,6 +2452,8 @@ if(d.success)document.getElementById('f').reset();
     }
   }
 
+
+
   let adminAuth = null;
 
 
@@ -2334,6 +2465,44 @@ if(d.success)document.getElementById('f').reset();
     if (adminAuth.error) return adminAuth.error;
 
   }
+
+  if (method === "GET" && path === "/api/admin/analytics") {
+    try {
+      const [totals, pages, products, daily, monthly] = await Promise.all([
+        env.DB.prepare(`
+          SELECT
+            SUM(CASE WHEN event_type = 'page_view' THEN 1 ELSE 0 END) AS total_visits,
+            SUM(CASE WHEN event_type = 'page_view' AND date(created_at) = date('now') THEN 1 ELSE 0 END) AS today_visits,
+            COUNT(DISTINCT CASE WHEN event_type = 'page_view' THEN visitor_id END) AS unique_visitors,
+            COUNT(DISTINCT CASE WHEN created_at >= datetime('now', '-5 minutes') THEN visitor_id END) AS active_visitors,
+            SUM(CASE WHEN event_type = 'product_view' THEN 1 ELSE 0 END) AS product_views
+          FROM analytics_events
+        `).first(),
+        env.DB.prepare("SELECT page_path, COUNT(*) AS views FROM analytics_events WHERE event_type = 'page_view' GROUP BY page_path ORDER BY views DESC LIMIT 10").all(),
+        env.DB.prepare("SELECT item_id, COUNT(*) AS views FROM analytics_events WHERE event_type = 'product_view' AND item_id IS NOT NULL GROUP BY item_id ORDER BY views DESC LIMIT 10").all(),
+        env.DB.prepare("SELECT date(created_at) AS day, COUNT(*) AS visits FROM analytics_events WHERE event_type = 'page_view' AND created_at >= datetime('now', '-30 days') GROUP BY date(created_at) ORDER BY day DESC LIMIT 30").all(),
+        env.DB.prepare("SELECT strftime('%Y-%m', created_at) AS month, COUNT(*) AS visits FROM analytics_events WHERE event_type = 'page_view' AND created_at >= datetime('now', '-12 months') GROUP BY strftime('%Y-%m', created_at) ORDER BY month DESC LIMIT 12").all()
+      ]);
+      return json({
+        success: true,
+        analytics: {
+          total_visits: Number(totals?.total_visits || 0),
+          today_visits: Number(totals?.today_visits || 0),
+          unique_visitors: Number(totals?.unique_visitors || 0),
+          active_visitors: Number(totals?.active_visitors || 0),
+          product_views: Number(totals?.product_views || 0),
+          popular_pages: pages.results || [],
+          popular_products: products.results || [],
+          daily_traffic: daily.results || [],
+          monthly_traffic: monthly.results || []
+        }
+      });
+    } catch (error) {
+      console.error("Admin analytics error:", String(error.message || error));
+      return json({ success: false, message: "Analytics data unavailable. Confirm the analytics migration was run." }, 503);
+    }
+  }
+
 
 
 
@@ -2725,10 +2894,12 @@ if(d.success)document.getElementById('f').reset();
 
     try {
 
+      await env.DB.prepare(
+        "UPDATE ads SET status = 'expired' WHERE status = 'approved' AND expires_at IS NOT NULL AND expires_at <= CURRENT_TIMESTAMP"
+      ).run();
+
       const result = await env.DB.prepare(
-
         "SELECT ads.*, users.username, users.full_name FROM ads LEFT JOIN users ON users.id = ads.user_id ORDER BY ads.id DESC LIMIT 500"
-
       ).all();
 
 
@@ -3122,44 +3293,33 @@ if(d.success)document.getElementById('f').reset();
     const body = await readJson(request);
     const adId = Number(body && body.ad_id);
     const status = String(body && body.status || "");
-
-    if (!Number.isInteger(adId) || adId < 1 || !["approved", "rejected", "expired"].includes(status)) {
-      return json({ success: false, message: "Provide valid ad_id and status (approved/rejected/expired)" }, 400);
-    }
-
+    if (!Number.isInteger(adId) || adId < 1 || !["approved", "rejected", "expired"].includes(status)) return json({ success: false, message: "Provide valid ad_id and status (approved/rejected/expired)" }, 400);
+    const ad = await env.DB.prepare("SELECT id, status, duration_days, posting_payment_id FROM ads WHERE id = ?").bind(adId).first();
+    if (!ad) return json({ success: false, message: "Ad not found" }, 404);
+    if (ad.status === "removed") return json({ success: false, message: "এই বিজ্ঞাপন Admin সরিয়ে দিয়েছেন; পুনরায় Approve করা যাবে না।" }, 409);
     if (status === "approved") {
-      const ad = await env.DB.prepare(
-        "SELECT id, posting_payment_id FROM ads WHERE id = ?"
-      ).bind(adId).first();
-      if (!ad) return json({ success: false, message: "Ad not found" }, 404);
-
-      const feeRow = await env.DB.prepare(
-        "SELECT setting_value FROM site_settings WHERE setting_key = 'ad_posting_fee'"
-      ).first();
+      const feeRow = await env.DB.prepare("SELECT setting_value FROM site_settings WHERE setting_key = 'ad_posting_fee'").first();
       const feeValue = Number(feeRow?.setting_value ?? 0);
       const postingFee = Number.isFinite(feeValue) && feeValue >= 0 ? feeValue : 0;
-
       if (postingFee > 0) {
-        const payment = ad.posting_payment_id ? await env.DB.prepare(
-          "SELECT id FROM payments WHERE id = ? AND ad_id = ? AND user_id = (SELECT user_id FROM ads WHERE id = ?) AND payment_status = 'approved'"
-        ).bind(ad.posting_payment_id, adId, adId).first() : null;
-        if (!payment) {
-          return json({
-            success: false,
-            message: "এই বিজ্ঞাপন Approve করা যাবে না। আগে সংশ্লিষ্ট Posting Fee Payment Approve করুন।"
-          }, 409);
-        }
+        const payment = ad.posting_payment_id ? await env.DB.prepare("SELECT id FROM payments WHERE id = ? AND ad_id = ? AND user_id = (SELECT user_id FROM ads WHERE id = ?) AND payment_status = 'approved'").bind(ad.posting_payment_id, adId, adId).first() : null;
+        if (!payment) return json({ success: false, message: "এই বিজ্ঞাপন Approve করা যাবে না। আগে সংশ্লিষ্ট Posting Fee Payment Approve করুন।" }, 409);
       }
+      const days = [1, 3, 7, 15, 30].includes(Number(ad.duration_days)) ? Number(ad.duration_days) : 7;
+      const result = await env.DB.prepare("UPDATE ads SET status = 'approved', expires_at = datetime('now', '+' || ? || ' days') WHERE id = ? AND status != 'removed'").bind(days, adId).run();
+      return json({ success: true, message: result.meta.changes ? "Ad approved; expiry timer started." : "Ad not found or unavailable." });
     }
+    const result = await env.DB.prepare("UPDATE ads SET status = ?, expires_at = CASE WHEN ? = 'expired' THEN COALESCE(expires_at, CURRENT_TIMESTAMP) ELSE expires_at END WHERE id = ? AND status != 'removed'").bind(status, status, adId).run();
+    return json({ success: true, message: result.meta.changes ? "Ad status updated" : "Ad not found or unavailable" });
+  }
 
-    const result = await env.DB.prepare(
-      "UPDATE ads SET status = ? WHERE id = ?"
-    ).bind(status, adId).run();
-
-    return json({
-      success: true,
-      message: result.meta.changes ? "Ad status updated" : "Ad not found"
-    });
+  if (method === "POST" && path === "/api/admin/ad-remove") {
+    const body = await readJson(request);
+    const adId = Number(body && body.ad_id);
+    const reason = String(body && body.reason || "").trim();
+    if (!Number.isInteger(adId) || adId < 1 || !reason || reason.length > 500) return json({ success: false, message: "বিজ্ঞাপন ID এবং সর্বোচ্চ ৫০০ অক্ষরের অপসারণের কারণ লিখুন।" }, 400);
+    const result = await env.DB.prepare("UPDATE ads SET status = 'removed', removal_reason = ?, removed_at = CURRENT_TIMESTAMP, removed_by = ? WHERE id = ? AND status != 'removed'").bind(reason, adminAuth.user.id, adId).run();
+    return json({ success: !!result.meta.changes, message: result.meta.changes ? "বিজ্ঞাপনটি সরানো হয়েছে এবং কারণ সংরক্ষণ করা হয়েছে।" : "বিজ্ঞাপন পাওয়া যায়নি অথবা আগেই সরানো হয়েছে।" }, result.meta.changes ? 200 : 404);
   }
 
 
@@ -3178,6 +3338,12 @@ if(d.success)document.getElementById('f').reset();
 
 
 export default {
+
+  async scheduled(controller, env, ctx) {
+    ctx.waitUntil(env.DB.prepare(
+      "UPDATE ads SET status = 'expired' WHERE status = 'approved' AND expires_at IS NOT NULL AND expires_at <= CURRENT_TIMESTAMP"
+    ).run());
+  },
 
   async fetch(request, env) {
 
