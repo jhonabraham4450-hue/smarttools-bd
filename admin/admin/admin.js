@@ -1,7 +1,7 @@
 
 "use strict";
 
-const API_BASE = "https://smarttools-bd.jhonabraham4450.workers.dev";
+const API_BASE = "https://smarttools-bd-cms-preview.jhonabraham4450.workers.dev";
 const TOKEN_KEY = "smarttools_bd_admin_token";
 
 const $ = id => document.getElementById(id);
