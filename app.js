@@ -488,7 +488,7 @@ async function submitMarketOrder(ad) {
     const payerName = prompt("যে নামে পেমেন্ট করেছেন সেই নাম লিখুন:", "");
     if (payerName === null || !payerName.trim()) return;
     const payerPhone = prompt("যে মোবাইল নম্বর থেকে পেমেন্ট করেছেন সেই নম্বর দিন:", "");
-    if (payerPhone === null || !/^[+0-9][0-9\\s-]{6,19}$/.test(payerPhone.trim())) { alert("সঠিক Payment Sender Number দিন।"); return; }
+    if (payerPhone === null || !/^[+0-9][0-9\s-]{6,19}$/.test(payerPhone.trim())) { alert("সঠিক Payment Sender Number দিন।"); return; }
     const transactionId = prompt("Transaction ID লিখুন:", "");
     if (transactionId === null || !transactionId.trim()) return;
     orderBody.online_method = selected.key;
