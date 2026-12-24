@@ -2268,20 +2268,25 @@ if(d.success)document.getElementById('f').reset();
 
   // Marketplace order APIs (separate from ad-posting-fee payments).
   if (path.startsWith("/api/orders") || path.startsWith("/api/seller/orders")) {
-    const auth = await getAuth(request, env);
-    if (auth.error) return auth.error;
-    const user = auth.user;
+    const authorization = request.headers.get("Authorization") || "";
+    let user = null;
+    if (authorization) {
+      const auth = await getAuth(request, env);
+      if (auth.error) return auth.error;
+      user = auth.user;
+    }
 
     if (method === "POST" && path === "/api/orders") {
       const body = await readJson(request);
       const items = Array.isArray(body?.items) ? body.items : [];
-      const buyerPhone = String(body?.buyer_phone || user.phone || "").trim();
+      const buyerName = String(body?.buyer_name || user?.full_name || user?.username || "").trim();
+      const buyerPhone = String(body?.buyer_phone || user?.phone || "").trim();
       const address = String(body?.delivery_address || "").trim();
       const paymentMethod = String(body?.payment_method || "").trim().toLowerCase();
       const onlineMethod = String(body?.online_method || "").trim().toLowerCase();
       const payerName = String(body?.payer_name || "").trim();
       const transactionId = String(body?.transaction_id || "").trim();
-      if (!address || address.length > 1000 || !buyerPhone || buyerPhone.length > 30) return json({success:false,message:"Delivery address and valid phone are required."},400);
+      if (!buyerName || buyerName.length > 120 || !address || address.length > 1000 || !buyerPhone || buyerPhone.length > 30) return json({success:false,message:"Buyer name, delivery address and valid phone are required."},400);
       if (!items.length || items.length > 30 || !["online","cod"].includes(paymentMethod)) return json({success:false,message:"Invalid order items or payment method."},400);
       const paymentConfigRows = await env.DB.prepare("SELECT setting_key,setting_value FROM site_settings WHERE setting_key IN ('bkash_number','nagad_number','rocket_number','bank_instructions','payment_bkash_enabled','payment_nagad_enabled','payment_rocket_enabled','payment_bank_enabled','payment_cod_enabled')").all();
       const paymentConfig = Object.fromEntries((paymentConfigRows.results || []).map(row => [row.setting_key, row.setting_value]));
@@ -2302,7 +2307,7 @@ if(d.success)document.getElementById('f').reset();
         seen.add(adId);
         const ad = await env.DB.prepare("SELECT id,user_id,title,category,price,status FROM ads WHERE id = ?").bind(adId).first();
         if (!ad || ad.status !== "approved" || !Number.isFinite(Number(ad.price)) || Number(ad.price) <= 0) return json({success:false,message:"A product is unavailable or not approved."},409);
-        if (Number(ad.user_id) === Number(user.id)) return json({success:false,message:"You cannot buy your own product."},400);
+        if (user && Number(ad.user_id) === Number(user.id)) return json({success:false,message:"You cannot buy your own product."},400);
         const unit = Number(ad.price); const line = unit * quantity; subtotal += line;
         orderItems.push({ad_id:adId,seller_id:Number(ad.user_id),title:ad.title,category:ad.category,unit,quantity,line});
       }
@@ -2314,8 +2319,10 @@ if(d.success)document.getElementById('f').reset();
       const orderNumber = "STB" + Date.now().toString(36).toUpperCase() + Math.random().toString(36).slice(2,6).toUpperCase();
       const paymentStatus = paymentMethod === "online" ? "pending" : "not_required";
       try {
+        // Guest buyers use buyer_id=0; no account or registration is created.
+        const buyerId = user ? Number(user.id) : 0;
         const result = await env.DB.prepare("INSERT INTO marketplace_orders (order_number,buyer_id,buyer_name,buyer_phone,delivery_address,payment_method,online_method,transaction_id,payer_name,payment_status,subtotal,delivery_charge,commission_rate,commission_total,grand_total,status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'pending')")
-          .bind(orderNumber,user.id,user.full_name,buyerPhone,address,paymentMethod,paymentMethod === "online" ? onlineMethod : null,paymentMethod === "online" ? transactionId : null,paymentMethod === "online" ? payerName : null,paymentStatus,subtotal,delivery,commissionRate,commissionTotal,subtotal+delivery).run();
+          .bind(orderNumber,buyerId,buyerName,buyerPhone,address,paymentMethod,paymentMethod === "online" ? onlineMethod : null,paymentMethod === "online" ? transactionId : null,paymentMethod === "online" ? payerName : null,paymentStatus,subtotal,delivery,commissionRate,commissionTotal,subtotal+delivery).run();
         const orderId = Number(result.meta.last_row_id);
         for (const item of orderItems) {
           const commission = item.line * commissionRate / 100;
