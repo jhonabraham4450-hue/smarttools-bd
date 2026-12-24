@@ -1,0 +1,16 @@
+# SAFE PREVIEW CONFIGURATION
+# Do not deploy until PREVIEW_D1_DATABASE_ID is replaced with the ID
+# of a NEW, dedicated preview D1 database. Never use the production DB ID.
+
+name = "smarttools-bd-cms-preview"
+main = "worker.js"
+compatibility_date = "2026-12-23"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "smarttools-bd-cms-preview-db"
+database_id = "REPLACE_WITH_PREVIEW_D1_DATABASE_ID"
+
+[vars]
+CLOUDINARY_API_KEY = "579831793686232"
