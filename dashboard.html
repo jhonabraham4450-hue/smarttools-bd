@@ -367,9 +367,12 @@ async function loadOrders(){
       item.append(title,role,number,amount,status);
       if(isSeller){
         const buyer=document.createElement("p");buyer.textContent="Buyer: "+(order.buyer_name || "—");
-        const phone=document.createElement("p");phone.textContent="Buyer Phone: "+(order.buyer_phone || "—");
+        const phone=document.createElement("p");phone.textContent="Buyer Contact Number: "+(order.buyer_phone || "—");
         const address=document.createElement("p");address.textContent="Delivery Address: "+(order.delivery_address || "—");
-        item.append(buyer,phone,address);
+        const senderName=document.createElement("p");senderName.textContent="Payment Sender Name: "+(order.payer_name || (order.payment_method==="cod" ? "প্রযোজ্য নয় (COD)" : "—"));
+        const senderPhone=document.createElement("p");senderPhone.textContent="Payment Sender Number: "+(order.payer_phone || (order.payment_method==="cod" ? "প্রযোজ্য নয় (COD)" : "—"));
+        const payment=document.createElement("p");payment.textContent="Payment: "+(order.online_method || order.payment_method || "—")+" · "+(order.payment_status || "—");
+        item.append(buyer,phone,address,senderName,senderPhone,payment);
       }else{
         const address=document.createElement("p");address.textContent="Delivery Address: "+(order.delivery_address || "—");
         const payment=document.createElement("p");payment.textContent="Payment: "+(order.payment_method || "—")+" · "+(order.payment_status || "—");

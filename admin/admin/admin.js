@@ -370,8 +370,8 @@ function renderOrders() {
     return `<tr>
       <td>${safe(order.order_number)}<br><small>${products}</small></td>
       <td>${safe(order.buyer_name)}</td>
-      <td>${safe(order.buyer_phone)}<br><small>${safe(order.delivery_address)}</small></td>
-      <td>${safe(order.payment_method)}${order.online_method ? " · " + safe(order.online_method) : ""}<br><small>${safe(order.payment_status)}${order.payer_name ? " · " + safe(order.payer_name) : ""}${order.transaction_id ? "<br>TXN: " + safe(order.transaction_id) : ""}</small></td>
+      <td>Buyer Contact: ${safe(order.buyer_phone)}<br><small>${safe(order.delivery_address)}</small></td>
+      <td>${safe(order.payment_method)}${order.online_method ? " · " + safe(order.online_method) : ""}<br><small>${safe(order.payment_status)}${order.payer_name ? "<br>Sender Name: " + safe(order.payer_name) : ""}${order.payer_phone ? "<br>Payment Sender Number: " + safe(order.payer_phone) : order.payment_method === "cod" ? "<br>Sender Number: Not applicable (COD)" : ""}${order.transaction_id ? "<br>TXN: " + safe(order.transaction_id) : ""}</small></td>
       <td>${safe(Number(order.subtotal || 0).toLocaleString("en-BD"))}</td>
       <td>${safe(Number(order.delivery_charge || 0).toLocaleString("en-BD"))}</td>
       <td>${safe(Number(order.grand_total || 0).toLocaleString("en-BD"))}</td>
