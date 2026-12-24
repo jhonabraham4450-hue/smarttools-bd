@@ -463,6 +463,62 @@
           </form>
         </section>
 
+
+        <section id="homepageContentPage" class="admin-page" hidden>
+          <h3>Homepage Content Management</h3>
+          <p>Homepage banner, short video, offers এবং scrolling news ticker এখান থেকে পরিচালনা করুন।</p>
+          <form id="homepageContentForm" class="settings-group">
+            <input type="hidden" name="id">
+            <label>Content Type
+              <select name="content_type" required>
+                <option value="banner">Homepage Slider Banner</option>
+                <option value="offer">Special Offer</option>
+                <option value="ticker">Scrolling News Ticker</option>
+              </select>
+            </label>
+            <label>Title<input name="title" maxlength="160" placeholder="যেমন: ঈদ স্পেশাল অফার"></label>
+            <label>Text / Description<textarea name="body" rows="3" maxlength="1200" placeholder="Banner বা offer-এর লেখা; ticker-এর জন্য এখানেই news লিখুন"></textarea></label>
+            <label>Ready-made Design
+              <select name="template_key">
+                <option value="gradient-purple">Purple AI Glow</option>
+                <option value="gradient-blue">Blue Technology</option>
+                <option value="marketplace">Marketplace Promo</option>
+                <option value="festive">Festive Offer</option>
+              </select>
+            </label>
+            <label>Upload Image or Short Video (optional)
+              <input id="homepageMediaFile" type="file" accept="image/*,video/mp4,video/webm">
+            </label>
+            <p id="homepageUploadMessage" class="message" role="status"></p>
+            <label>Media URL<input name="media_url" type="url" placeholder="Upload করলে এখানে URL বসবে"></label>
+            <input type="hidden" name="media_type" value="none">
+            <label>Button Text (optional)<input name="button_label" maxlength="60" placeholder="যেমন: এখনই দেখুন"></label>
+            <label>Button Link (optional)<input name="button_url" type="url" placeholder="https://... অথবা /marketplace/"></label>
+            <label>Start Date &amp; Time (optional)<input name="starts_at" type="datetime-local"></label>
+            <label>End Date &amp; Time (optional)<input name="ends_at" type="datetime-local"></label>
+            <label>Display Order<input name="sort_order" type="number" value="0"></label>
+            <label>Publication Status
+              <select name="is_active">
+                <option value="true">Publish</option>
+                <option value="false">Unpublish</option>
+              </select>
+            </label>
+            <div class="settings-actions">
+              <button type="submit">Save Homepage Content</button>
+              <button type="button" id="resetHomepageContent" class="refresh-btn">Clear Form</button>
+              <button type="button" id="refreshHomepageContent" class="refresh-btn">Refresh List</button>
+            </div>
+            <p id="homepageContentMessage" class="message" role="status"></p>
+          </form>
+          <h4>Saved Homepage Content</h4>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>Type</th><th>Title / Text</th><th>Media</th><th>Status</th><th>Actions</th></tr></thead>
+              <tbody id="homepageContentTable"><tr><td colspan="5">Loading...</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
       </section>
 
     </main>
