@@ -2420,8 +2420,8 @@ if(d.success)document.getElementById('f').reset();
     const template = String(body?.template_key||"gradient-purple");
     const buttonLabel = String(body?.button_label||"").trim();
     const buttonUrl = String(body?.button_url||"").trim();
-    const startsAt = String(body?.starts_at||"").trim()||null;
-    const endsAt = String(body?.ends_at||"").trim()||null;
+    const startsAt = String(body?.starts_at||"").trim().replace("T"," ")||null;
+    const endsAt = String(body?.ends_at||"").trim().replace("T"," ")||null;
     const active = body?.is_active === false || String(body?.is_active)==="false" || String(body?.is_active)==="0" ? 0 : 1;
     const sort = Math.max(0,Math.min(9999,Number(body?.sort_order)||0));
     if (!["banner","offer","ticker"].includes(type) || title.length>160 || text.length>2000 ||
