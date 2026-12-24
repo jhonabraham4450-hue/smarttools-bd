@@ -1,7 +1,7 @@
 
 (function(){
   "use strict";
-  const API="https://smarttools-bd.jhonabraham4450.workers.dev";
+  const API="https://smarttools-bd-cms-preview.jhonabraham4450.workers.dev";
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
   const safeLink=v=>/^(https:\/\/|\/|#)/i.test(String(v||""))?String(v):"#";
   function mediaMarkup(item,cls){
@@ -21,7 +21,7 @@
       let current=0,timer;
       const slides=[...wrap.querySelectorAll(".home-cms-slide")],dots=[...wrap.querySelectorAll("[data-slide]")];
       const show=n=>{current=(n+slides.length)%slides.length;slides.forEach((el,i)=>el.hidden=i!==current);dots.forEach((el,i)=>el.classList.toggle("active",i===current));};
-      const restart=()=>{clearInterval(timer);if(slides.length>1)timer=setInterval(()=>show(current+1),5000);};
+      const restart=()=>{clearInterval(timer);if(slides.length>1)timer=setInterval(()=>show(current+1),3000);};
       wrap.addEventListener("click",e=>{if(e.target.closest("[data-prev]")){show(current-1);restart();}if(e.target.closest("[data-next]")){show(current+1);restart();}const dot=e.target.closest("[data-slide]");if(dot){show(Number(dot.dataset.slide));restart();}});
       restart();
     }
