@@ -285,7 +285,7 @@ function renderUsers() {
         <td>${safe(user.full_name || user.name)}</td>
         <td>${safe(user.username)}</td>
         <td>${safe(user.email || user.phone)}</td>
-        <td>${safe(status)}</td>
+        <td>${safe(status)}<br><small>মেয়াদ: ${safe(ad.duration_days || 7)} দিন<br>${ad.expires_at ? "শেষ: " + safe(ad.expires_at) : "অনুমোদনের পর শুরু হবে"}</small>${ad.removal_reason ? "<br><small>কারণ: " + safe(ad.removal_reason) + "</small>" : ""}</td>
         <td>
           <button class="action-btn"
             data-action="user-status"
@@ -347,6 +347,9 @@ function renderAds() {
               data-action="ad-status"
               data-id="${safe(ad.id)}"
               data-status="rejected">Reject</button>
+          ` : ""}
+          ${status !== "removed" ? `
+            <button class="action-btn danger" data-action="ad-remove" data-id="${safe(ad.id)}">Remove</button>
           ` : ""}
         </td>
       </tr>
@@ -521,6 +524,15 @@ async function changeStatus(action, id, status) {
   } else if (action === "ad-status") {
     path = "/api/admin/ad-status";
     body = { ad_id: id, status };
+  } else if (action === "ad-remove") {
+    const reason = prompt("বিজ্ঞাপনটি সরানোর কারণ লিখুন (সর্বোচ্চ ৫০০ অক্ষর):");
+    if (reason === null) return;
+    if (!reason.trim() || reason.trim().length > 500) {
+      alert("অপসারণের কারণ ১-৫০০ অক্ষরের মধ্যে লিখুন।");
+      return;
+    }
+    path = "/api/admin/ad-remove";
+    body = { ad_id: id, reason: reason.trim() };
   } else if (action === "payment-status") {
     path = "/api/admin/payment-status";
     body = { payment_id: id, status };
