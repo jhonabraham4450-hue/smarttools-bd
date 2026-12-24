@@ -2,7 +2,7 @@ const corsHeaders = {
 
   "Access-Control-Allow-Origin": "*",
 
-  "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
+  "Access-Control-Allow-Methods": "GET, POST, DELETE, OPTIONS",
 
   "Access-Control-Allow-Headers": "Content-Type, Authorization, X-Admin-Setup-Key",
 
@@ -2370,6 +2370,19 @@ if(d.success)document.getElementById('f').reset();
     }
   }
 
+
+  if (method === "GET" && path === "/api/homepage-content") {
+    try {
+      const result = await env.DB.prepare(
+        "SELECT id,content_type,title,body,media_url,media_type,template_key,button_label,button_url,starts_at,ends_at,sort_order FROM homepage_content WHERE is_active=1 AND (starts_at IS NULL OR starts_at='' OR starts_at<=datetime('now')) AND (ends_at IS NULL OR ends_at='' OR ends_at>=datetime('now')) ORDER BY sort_order ASC,id DESC"
+      ).all();
+      return json({success:true,items:result.results||[]});
+    } catch (error) {
+      console.error("Homepage content read error:", String(error.message||error));
+      return json({success:false,message:"Homepage content is not ready yet."},503);
+    }
+  }
+
   let adminAuth = null;
 
 
@@ -2385,6 +2398,74 @@ if(d.success)document.getElementById('f').reset();
 
 
 
+
+
+  if (method === "GET" && path === "/api/admin/homepage-content") {
+    try {
+      const result = await env.DB.prepare("SELECT * FROM homepage_content ORDER BY content_type,sort_order,id DESC").all();
+      return json({success:true,items:result.results||[]});
+    } catch (error) {
+      return json({success:false,message:"Homepage content table is missing. Run the homepage CMS migration."},503);
+    }
+  }
+
+  if (method === "POST" && path === "/api/admin/homepage-content") {
+    const body = await readJson(request);
+    const id = Number(body?.id||0);
+    const type = String(body?.content_type||"");
+    const title = String(body?.title||"").trim();
+    const text = String(body?.body||"").trim();
+    const mediaUrl = String(body?.media_url||"").trim();
+    const mediaType = String(body?.media_type||"none");
+    const template = String(body?.template_key||"gradient-purple");
+    const buttonLabel = String(body?.button_label||"").trim();
+    const buttonUrl = String(body?.button_url||"").trim();
+    const startsAt = String(body?.starts_at||"").trim().replace("T"," ")||null;
+    const endsAt = String(body?.ends_at||"").trim().replace("T"," ")||null;
+    const active = body?.is_active === false || String(body?.is_active)==="false" || String(body?.is_active)==="0" ? 0 : 1;
+    const sort = Math.max(0,Math.min(9999,Number(body?.sort_order)||0));
+    if (!["banner","offer","ticker"].includes(type) || title.length>160 || text.length>2000 ||
+        !["none","image","video"].includes(mediaType) || !["gradient-purple","blue-tech","marketplace","festive"].includes(template) ||
+        mediaUrl.length>1000 || buttonLabel.length>80 || buttonUrl.length>500) {
+      return json({success:false,message:"Invalid homepage content fields."},400);
+    }
+    if (mediaUrl && !/^https:\/\//i.test(mediaUrl)) return json({success:false,message:"Media URL must use HTTPS."},400);
+    if (buttonUrl && !/^(https:\/\/|\/|#)/i.test(buttonUrl)) return json({success:false,message:"Button link must be HTTPS or an internal path."},400);
+    try {
+      if (id) {
+        await env.DB.prepare("UPDATE homepage_content SET content_type=?,title=?,body=?,media_url=?,media_type=?,template_key=?,button_label=?,button_url=?,starts_at=?,ends_at=?,is_active=?,sort_order=?,updated_at=CURRENT_TIMESTAMP WHERE id=?")
+          .bind(type,title,text,mediaUrl,mediaType,template,buttonLabel,buttonUrl,startsAt,endsAt,active,sort,id).run();
+      } else {
+        await env.DB.prepare("INSERT INTO homepage_content (content_type,title,body,media_url,media_type,template_key,button_label,button_url,starts_at,ends_at,is_active,sort_order) VALUES (?,?,?,?,?,?,?,?,?,?,?,?)")
+          .bind(type,title,text,mediaUrl,mediaType,template,buttonLabel,buttonUrl,startsAt,endsAt,active,sort).run();
+      }
+      return json({success:true,message:"Homepage content saved."});
+    } catch (error) {
+      console.error("Homepage content save error:",String(error.message||error));
+      return json({success:false,message:"Could not save homepage content. Run the homepage CMS migration first."},503);
+    }
+  }
+
+  if (method === "DELETE" && path === "/api/admin/homepage-content") {
+    const id = Number(new URL(request.url).searchParams.get("id"));
+    if (!Number.isInteger(id)||id<1) return json({success:false,message:"Valid content ID is required."},400);
+    const result = await env.DB.prepare("DELETE FROM homepage_content WHERE id=?").bind(id).run();
+    return json({success:!!result.meta.changes,message:result.meta.changes?"Homepage content deleted.":"Content not found."},result.meta.changes?200:404);
+  }
+
+  if (method === "POST" && path === "/api/admin/homepage-upload-signature") {
+    if (!env.CLOUDINARY_API_KEY || !env.CLOUDINARY_API_SECRET) return json({success:false,message:"Cloudinary upload is not configured."},503);
+    try {
+      const body = await readJson(request);
+      const resourceType = body?.resource_type === "video" ? "video" : "image";
+      const timestamp = Math.floor(Date.now()/1000);
+      const params = {folder:"smarttools-homepage",timestamp:String(timestamp)};
+      const signature = await cloudinarySignature(params,env.CLOUDINARY_API_SECRET);
+      return json({success:true,cloud_name:"atr8qtjo",api_key:env.CLOUDINARY_API_KEY,timestamp,folder:"smarttools-homepage",signature,resource_type:resourceType});
+    } catch (error) {
+      return json({success:false,message:"Could not prepare media upload."},500);
+    }
+  }
 
   if (method === "GET" && path === "/api/admin/analytics") {
     try {

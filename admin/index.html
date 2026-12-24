@@ -129,6 +129,8 @@
           <button class="nav-btn" data-page="revenuePage">Revenue</button>
           <button class="nav-btn" data-page="analyticsPage">Visitor Analytics</button>
           <button class="nav-btn" data-page="settingsPage">Settings</button>
+          <button class="nav-btn" data-page="homepageContentPage">Homepage CMS</button>
+
         </nav>
 
         <section id="overviewPage" class="admin-page">
@@ -325,6 +327,53 @@
           </div>
         </section>
 
+
+        <section id="homepageContentPage" class="admin-page" hidden>
+          <h3>Homepage Slider, Offers &amp; News Ticker</h3>
+          <p>Ready-made design বেছে নিন অথবা নিজের ছবি/ভিডিও আপলোড করুন। Start/End date ঐচ্ছিক।</p>
+          <form id="homepageContentForm">
+            <input type="hidden" name="id">
+            <div class="settings-group">
+              <label>Content Type
+                <select name="content_type" required>
+                  <option value="banner">Hero Slider Banner</option>
+                  <option value="offer">Special Offer</option>
+                  <option value="ticker">TV News Ticker</option>
+                </select>
+              </label>
+              <label>Title<input name="title" maxlength="160" placeholder="SmartTools BD-তে স্বাগতম"></label>
+              <label>Details / Ticker Text<textarea name="body" rows="3" maxlength="2000" placeholder="আপনার অফার বা চলমান সংবাদ লিখুন"></textarea></label>
+              <label>Ready-made Design
+                <select name="template_key">
+                  <option value="gradient-purple">Purple AI Glow</option>
+                  <option value="blue-tech">Blue Technology</option>
+                  <option value="marketplace">Marketplace Promo</option>
+                  <option value="festive">Festive Offer</option>
+                </select>
+              </label>
+              <label>নিজের ছবি বা ছোট ভিডিও Upload<input id="homepageMediaFile" type="file" accept="image/*,video/mp4,video/webm"></label>
+              <p class="settings-note">সর্বোচ্চ ২৫ MB। ভিডিও ২–৮ সেকেন্ডের MP4/WebM হলে ভালো। Upload-এর পর URL স্বয়ংক্রিয়ভাবে যুক্ত হবে।</p>
+              <input type="hidden" name="media_url">
+              <input type="hidden" name="media_type" value="none">
+              <p id="homepageUploadMessage" class="message" role="status"></p>
+              <label>Button Text (ঐচ্ছিক)<input name="button_label" maxlength="80" placeholder="Explore Now"></label>
+              <label>Button Link (ঐচ্ছিক)<input name="button_url" maxlength="500" placeholder="/marketplace বা https://..."></label>
+              <label>Start Date / Time<input name="starts_at" type="datetime-local"></label>
+              <label>End Date / Time<input name="ends_at" type="datetime-local"></label>
+              <label>Display Order<input name="sort_order" type="number" min="0" max="9999" value="0"></label>
+              <label>Publish Status<select name="is_active"><option value="true">Published</option><option value="false">Unpublished</option></select></label>
+            </div>
+            <div class="settings-actions">
+              <button type="submit">Save Homepage Content</button>
+              <button type="button" class="refresh-btn" id="resetHomepageContent">New Content / Clear</button>
+              <button type="button" class="refresh-btn" id="refreshHomepageContent">Refresh List</button>
+            </div>
+            <p id="homepageContentMessage" class="message" role="status"></p>
+          </form>
+          <h4 class="revenue-subtitle">Published &amp; Saved Content</h4>
+          <div class="table-container"><table><thead><tr><th>Type</th><th>Title / Text</th><th>Media</th><th>Status</th><th>Action</th></tr></thead><tbody id="homepageContentTable"><tr><td colspan="5">No homepage content loaded.</td></tr></tbody></table></div>
+        </section>
+
         <section id="settingsPage" class="admin-page" hidden>
           <h3>Website Settings</h3>
           <p>সব পরিবর্তন D1 database-এ Save হবে।</p>
@@ -414,6 +463,9 @@
             <p id="settingsMessage" class="message" role="status">Saved settings loaded</p>
           </form>
         </section>
+
+
+        
 
       </section>
 
