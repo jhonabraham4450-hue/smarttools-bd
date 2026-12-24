@@ -665,6 +665,58 @@ async function loadAnalytics() {
   }
 }
 
+
+async function loadHomepageContent() {
+  try {
+    const result=await api("/api/admin/homepage-content");
+    const rows=result.items||[];
+    const body=$("homepageContentTable");
+    if(!body)return;
+    body.innerHTML=rows.length?rows.map(item=>'<tr><td>'+safe(item.content_type)+'</td><td>'+safe(item.title||item.body)+'</td><td>'+safe(item.media_type||"none")+'</td><td>'+(item.is_active?'Published':'Unpublished')+'</td><td><button type="button" data-home-edit="'+item.id+'">Edit</button> <button type="button" data-home-delete="'+item.id+'">Delete</button></td></tr>').join(""):'<tr><td colspan="5">No homepage content yet.</td></tr>';
+    body.querySelectorAll("[data-home-edit]").forEach(btn=>btn.addEventListener("click",()=>fillHomepageContent(rows.find(x=>Number(x.id)===Number(btn.dataset.homeEdit)))));
+    body.querySelectorAll("[data-home-delete]").forEach(btn=>btn.addEventListener("click",async()=>{if(!confirm("এই Homepage content মুছে ফেলবেন?"))return;try{await api("/api/admin/homepage-content?id="+btn.dataset.homeDelete,{method:"DELETE"});await loadHomepageContent();message("homepageContentMessage","Content deleted.",true);}catch(e){message("homepageContentMessage",e.message);}}));
+  }catch(e){message("homepageContentMessage",e.message);}
+}
+function fillHomepageContent(item){
+  const form=$("homepageContentForm");if(!form||!item)return;
+  ["id","content_type","title","body","template_key","media_url","media_type","button_label","button_url","starts_at","ends_at","sort_order","is_active"].forEach(k=>{
+    const field=form.elements.namedItem(k);if(!field)return;
+    let value=item[k]??"";
+    if(k==="starts_at"||k==="ends_at")value=value?String(value).replace(" ","T").slice(0,16):"";
+    if(k==="is_active")value=String(Boolean(Number(value)));
+    field.value=value;
+  });
+  message("homepageContentMessage","Editing content #"+item.id);
+}
+async function uploadHomepageMedia(file){
+  if(!file)return;
+  if(file.size>25*1024*1024)throw new Error("ফাইল ২৫ MB-এর মধ্যে রাখুন।");
+  const type=file.type.startsWith("video/")?"video":"image";
+  if(type==="video"&&!["video/mp4","video/webm"].includes(file.type))throw new Error("শুধু MP4 বা WebM ভিডিও দিন।");
+  const sign=await api("/api/admin/homepage-upload-signature",{method:"POST",body:JSON.stringify({resource_type:type})});
+  const data=new FormData();data.append("file",file);data.append("api_key",sign.api_key);data.append("timestamp",String(sign.timestamp));data.append("folder",sign.folder);data.append("signature",sign.signature);
+  const response=await fetch("https://api.cloudinary.com/v1_1/"+sign.cloud_name+"/"+type+"/upload",{method:"POST",body:data});
+  const uploaded=await response.json();
+  if(!response.ok||!uploaded.secure_url)throw new Error(uploaded.error?.message||"Media upload failed.");
+  $("homepageContentForm").elements.namedItem("media_url").value=uploaded.secure_url;
+  $("homepageContentForm").elements.namedItem("media_type").value=type;
+  message("homepageUploadMessage","Upload successful: "+file.name,true);
+}
+function initializeHomepageCMS(){
+  const form=$("homepageContentForm");if(!form)return;
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const payload=Object.fromEntries(new FormData(form).entries());
+    payload.is_active=payload.is_active==="true";
+    try{await api("/api/admin/homepage-content",{method:"POST",body:JSON.stringify(payload)});message("homepageContentMessage","Homepage content saved successfully.",true);form.reset();form.elements.namedItem("media_type").value="none";await loadHomepageContent();}
+    catch(error){message("homepageContentMessage",error.message);}
+  });
+  $("homepageMediaFile")?.addEventListener("change",async event=>{try{await uploadHomepageMedia(event.target.files?.[0]);}catch(e){message("homepageUploadMessage",e.message);}});
+  $("refreshHomepageContent")?.addEventListener("click",loadHomepageContent);
+  $("resetHomepageContent")?.addEventListener("click",()=>{form.reset();form.elements.namedItem("id").value="";form.elements.namedItem("media_type").value="none";message("homepageContentMessage","Ready for new content.");});
+  loadHomepageContent();
+}
+
 function openPage(pageId) {
   document.querySelectorAll(".admin-page").forEach(page => {
     page.hidden = page.id !== pageId;
@@ -760,7 +812,7 @@ function initializeAdmin() {
     );
   });
 
-  checkSession();
+  initializeHomepageCMS();\n  checkSession();
 }
 
 // Initialize immediately when the deferred script runs; otherwise wait for DOM.
