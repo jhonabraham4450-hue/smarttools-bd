@@ -1,0 +1,828 @@
+
+"use strict";
+
+const API_BASE = "https://smarttools-bd-cms-preview.jhonabraham4450.workers.dev";
+const TOKEN_KEY = "smarttools_bd_preview_admin_token";
+
+const $ = id => document.getElementById(id);
+
+let adminToken = localStorage.getItem(TOKEN_KEY) || "";
+let usersData = [];
+let historyData = [];
+let adsData = [];
+let ordersData = [];
+let paymentsData = [];
+let paymentsLoadError = "";
+let settingsData = {};
+
+async function api(path, options = {}) {
+  const headers = {
+    "Content-Type": "application/json",
+    ...(adminToken ? { Authorization: `Bearer ${adminToken}` } : {}),
+    ...(options.headers || {})
+  };
+
+  const response = await fetch(API_BASE + path, {
+    ...options,
+    headers
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok || data.success === false) {
+    throw new Error(data.message || `API Error: ${response.status}`);
+  }
+
+  return data;
+}
+
+function safe(value) {
+  return String(value ?? "-").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+function message(id, text, success = false) {
+  const el = $(id);
+  if (!el) return;
+  el.textContent = text;
+  el.style.color = success ? "#28d99a" : "#ffbd4a";
+}
+
+function showDashboard() {
+  if ($("loginSection")) $("loginSection").hidden = true;
+  if ($("dashboardSection")) $("dashboardSection").hidden = false;
+  if ($("logoutBtn")) $("logoutBtn").hidden = false;
+}
+
+function showLogin() {
+  if ($("loginSection")) $("loginSection").hidden = false;
+  if ($("dashboardSection")) $("dashboardSection").hidden = true;
+  if ($("logoutBtn")) $("logoutBtn").hidden = true;
+}
+
+function logout() {
+  localStorage.removeItem(TOKEN_KEY);
+  adminToken = "";
+  showLogin();
+}
+
+async function login(event) {
+  event.preventDefault();
+
+  const button = $("loginBtn");
+  const username = $("adminUsername").value.trim();
+  const password = $("adminPassword").value;
+
+  if (!username || !password) {
+    message("loginMessage", "Username ও Password দিন।");
+    return;
+  }
+
+  if (button) {
+    button.disabled = true;
+    button.textContent = "PLEASE WAIT...";
+  }
+
+  message("loginMessage", "Logging in...");
+
+  try {
+    const result = await api("/api/login", {
+      method: "POST",
+      body: JSON.stringify({
+        identifier: username,
+        password
+      })
+    });
+
+    if (!result.user || result.user.role !== "admin") {
+      throw new Error("এই অ্যাকাউন্টটি Admin নয়।");
+    }
+
+    if (!result.token) {
+      throw new Error("Login token পাওয়া যায়নি।");
+    }
+
+    adminToken = result.token;
+    localStorage.setItem(TOKEN_KEY, adminToken);
+
+    showDashboard();
+    message("loginMessage", "Login successful.", true);
+
+    await loadDashboard();
+
+  } catch (error) {
+    message("loginMessage", error.message || "Login failed.");
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = "LOGIN TO DASHBOARD";
+    }
+  }
+}
+
+async function checkSession() {
+  if (!adminToken) {
+    showLogin();
+    return;
+  }
+
+  try {
+    const result = await api("/api/me");
+
+    if (!result.user || result.user.role !== "admin") {
+      throw new Error("Admin access required");
+    }
+
+    showDashboard();
+    await loadDashboard();
+
+  } catch (error) {
+    logout();
+  }
+}
+
+function setCount(id, value) {
+  if ($(id)) {
+    $(id).textContent = Number(value || 0);
+  }
+}
+
+async function loadDashboard() {
+  message("dashboardMessage", "Loading dashboard...");
+
+  const results = await Promise.allSettled([
+    api("/api/admin/users"),
+    api("/api/admin/login-history"),
+    api("/api/admin/ads"),
+    api("/api/admin/payments"),
+    api("/api/admin/orders")
+  ]);
+
+  if (results[0].status === "fulfilled") {
+    usersData = results[0].value.users || [];
+  }
+
+  if (results[1].status === "fulfilled") {
+    historyData = results[1].value.login_history || [];
+  }
+
+  if (results[2].status === "fulfilled") {
+    adsData = results[2].value.ads || [];
+  }
+
+  if (results[3].status === "fulfilled") {
+    paymentsData = results[3].value.payments || [];
+    paymentsLoadError = "";
+  } else {
+    paymentsData = [];
+    paymentsLoadError = results[3].reason?.message || "Payment API load failed.";
+  }
+  if (results[4].status === "fulfilled") {
+    ordersData = results[4].value.orders || [];
+  } else {
+    ordersData = [];
+  }
+
+  setCount("totalUsers", usersData.length);
+
+  setCount(
+    "activeUsers",
+    usersData.filter(user => user.status === "active").length
+  );
+
+  setCount("totalAds", adsData.length);
+
+  setCount(
+    "pendingAds",
+    adsData.filter(ad => ad.status === "pending").length
+  );
+
+  setCount("totalLogins", historyData.length);
+
+  setCount(
+    "pendingPayments",
+    paymentsData.filter(payment => payment.status === "pending").length
+  );
+
+  renderUsers();
+  renderHistory();
+  renderAds();
+  renderPayments();
+  renderOrders();
+  renderRevenue();
+  renderOverview();
+
+  const failed = results.filter(item => item.status === "rejected");
+
+  if (failed.length) {
+    message(
+      "dashboardMessage",
+      `${failed.length}টি তথ্য লোড হয়নি। Refresh করে চেষ্টা করুন।`
+    );
+  } else {
+    message("dashboardMessage", "Dashboard loaded successfully.", true);
+  }
+}
+
+function renderOverview() {
+  const count = (id, value) => { if ($(id)) $(id).textContent = Number(value || 0).toLocaleString("en-BD"); };
+  const readCount = id => Number($(id)?.textContent || 0);
+
+  // Mirror the already-rendered dashboard summary so both sections always agree.
+  count("overviewTotalUsers", readCount("totalUsers"));
+  count("overviewActiveUsers", readCount("activeUsers"));
+  count("overviewTotalAds", readCount("totalAds"));
+  count("overviewPendingAds", readCount("pendingAds"));
+  count("overviewLoginRecords", readCount("totalLogins"));
+  count("overviewPendingPayments", readCount("pendingPayments"));
+
+  // Derive additional ad statuses from the live ads collection when available.
+  count("overviewApprovedAds", adsData.filter(ad => String(ad.status || "").toLowerCase() === "approved").length);
+  count("overviewSoldAds", adsData.filter(ad => String(ad.status || "").toLowerCase() === "sold").length);
+
+  const recentUsers = $("overviewRecentUsers");
+  const usersTable = $("usersTableBody");
+  if (recentUsers) {
+    const rows = usersTable ? [...usersTable.querySelectorAll("tr")].filter(row => row.querySelectorAll("td").length >= 4).slice(0, 5) : [];
+    recentUsers.innerHTML = rows.length ? rows.map(row => {
+      const cells = row.querySelectorAll("td");
+      return '<tr><td>' + cells[1].innerHTML + '</td><td>' + cells[2].innerHTML + '</td><td>-</td></tr>';
+    }).join("") : '<tr><td colspan="3">No registration details available.</td></tr>';
+  }
+
+  const recentAds = $("overviewRecentAds");
+  const adsTable = $("adsTableBody");
+  if (recentAds) {
+    const rows = adsTable ? [...adsTable.querySelectorAll("tr")].filter(row => row.querySelectorAll("td").length >= 4).slice(0, 5) : [];
+    recentAds.innerHTML = rows.length ? rows.map(row => {
+      const cells = row.querySelectorAll("td");
+      return '<tr><td>' + cells[0].innerHTML + '</td><td>' + cells[1].innerHTML + '</td><td>' + cells[3].innerHTML + '</td></tr>';
+    }).join("") : '<tr><td colspan="3">No advertisement details available.</td></tr>';
+  }
+}
+
+function renderUsers() {
+  const body = $("usersTableBody");
+  if (!body) return;
+
+  if (!usersData.length) {
+    body.innerHTML = '<tr><td colspan="6">No users found.</td></tr>';
+    return;
+  }
+
+  body.innerHTML = usersData.map(user => {
+    const status = user.status || "active";
+    const nextStatus = status === "blocked" ? "active" : "blocked";
+
+    return `
+      <tr>
+        <td>${safe(user.id)}</td>
+        <td>${safe(user.full_name || user.name)}</td>
+        <td>${safe(user.username)}</td>
+        <td>${safe(user.email || user.phone)}</td>
+        <td>${safe(status)}</td>
+        <td>
+          <button class="action-btn"
+            data-action="user-status"
+            data-id="${safe(user.id)}"
+            data-status="${nextStatus}">
+            ${nextStatus === "active" ? "Activate" : "Block"}
+          </button>
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function renderHistory() {
+  const body = $("historyTableBody");
+  if (!body) return;
+
+  if (!historyData.length) {
+    body.innerHTML = '<tr><td colspan="3">No login records found.</td></tr>';
+    return;
+  }
+
+  body.innerHTML = historyData.map(item => `
+    <tr>
+      <td>${safe(item.username || item.identity || item.user_id)}</td>
+      <td>${safe(item.login_at || item.login_time)}</td>
+      <td>${safe(item.login_status || item.ip_address || item.user_agent)}</td>
+    </tr>
+  `).join("");
+}
+
+function renderAds() {
+  const body = $("adsTableBody");
+  if (!body) return;
+
+  if (!adsData.length) {
+    body.innerHTML = '<tr><td colspan="5">No advertisements found.</td></tr>';
+    return;
+  }
+
+  body.innerHTML = adsData.map(ad => {
+    const status = ad.status || "pending";
+
+    return `
+      <tr>
+        <td>${safe(ad.title || ad.ad_title)}</td>
+        <td>${safe(ad.username || ad.user_id)}</td>
+        <td>${safe(ad.category)}</td>
+        <td>${safe(status)}</td>
+        <td>
+          ${status !== "approved" ? `
+            <button class="action-btn"
+              data-action="ad-status"
+              data-id="${safe(ad.id)}"
+              data-status="approved">Approve</button>
+          ` : ""}
+          ${status !== "rejected" ? `
+            <button class="action-btn danger"
+              data-action="ad-status"
+              data-id="${safe(ad.id)}"
+              data-status="rejected">Reject</button>
+          ` : ""}
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function renderOrders() {
+  const body = $("ordersTableBody");
+  if (!body) return;
+  if (!ordersData.length) {
+    body.innerHTML = '<tr><td colspan="8">No order requests found.</td></tr>';
+    return;
+  }
+  body.innerHTML = ordersData.map(order => {
+    const status = String(order.status || "pending").toLowerCase();
+    const products = (order.items || []).map(item => safe(item.product_title) + " × " + safe(item.quantity)).join("<br>") || "-";
+    return `<tr>
+      <td>${safe(order.order_number)}<br><small>${products}</small></td>
+      <td>${safe(order.buyer_name)}</td>
+      <td>${safe(order.buyer_phone)}<br><small>${safe(order.delivery_address)}</small></td>
+      <td>${safe(order.payment_method)}${order.online_method ? " · " + safe(order.online_method) : ""}<br><small>${safe(order.payment_status)}${order.payer_name ? " · " + safe(order.payer_name) : ""}${order.transaction_id ? "<br>TXN: " + safe(order.transaction_id) : ""}</small></td>
+      <td>${safe(Number(order.subtotal || 0).toLocaleString("en-BD"))}</td>
+      <td>${safe(Number(order.delivery_charge || 0).toLocaleString("en-BD"))}</td>
+      <td>${safe(Number(order.grand_total || 0).toLocaleString("en-BD"))}</td>
+      <td>${safe(status)}
+        ${order.payment_method === "online" && order.payment_status === "pending" ? `
+          <button class="action-btn" data-action="order-payment-status" data-id="${safe(order.id)}" data-status="approved">Verify Payment</button>
+          <button class="action-btn danger" data-action="order-payment-status" data-id="${safe(order.id)}" data-status="rejected">Reject Payment</button>
+        ` : ""}
+        ${status === "pending" ? `
+          <button class="action-btn" data-action="order-status" data-id="${safe(order.id)}" data-status="approved">Approve</button>
+          <button class="action-btn danger" data-action="order-status" data-id="${safe(order.id)}" data-status="rejected">Reject</button>
+        ` : ""}
+      </td>
+    </tr>`;
+  }).join("");
+}
+
+function paymentStatus(payment) {
+  return String(payment.payment_status || payment.status || "pending").toLowerCase();
+}
+
+function paymentDate(payment) {
+  const raw = payment.payment_date || payment.created_at || "";
+  const parsed = raw ? new Date(raw) : null;
+  return parsed && !Number.isNaN(parsed.getTime()) ? parsed : null;
+}
+
+function formatMoney(value) {
+  return "৳" + Number(value || 0).toLocaleString("en-BD", { maximumFractionDigits: 2 });
+}
+
+function renderRevenue() {
+  const period = $("revenuePeriod")?.value || "all";
+  const now = new Date();
+  const todayKey = now.toLocaleDateString("en-CA");
+  const monthKey = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+  const approved = paymentsData.filter(payment => paymentStatus(payment) === "approved");
+  const pending = paymentsData.filter(payment => paymentStatus(payment) === "pending");
+  const rejected = paymentsData.filter(payment => paymentStatus(payment) === "rejected");
+  const validApproved = approved.map(payment => ({ payment, date: paymentDate(payment), amount: Math.max(0, Number(payment.amount || 0)) }));
+  const today = validApproved.filter(item => item.date && item.date.toLocaleDateString("en-CA") === todayKey);
+  const month = validApproved.filter(item => item.date && item.date.getFullYear() === now.getFullYear() && item.date.getMonth() === now.getMonth());
+  const total = validApproved.reduce((sum, item) => sum + item.amount, 0);
+  const periodRows = period === "today" ? today : period === "month" ? month : validApproved;
+  const periodTotal = periodRows.reduce((sum, item) => sum + item.amount, 0);
+
+  if ($("revenueTotal")) $("revenueTotal").textContent = formatMoney(periodTotal);
+  if ($("revenueToday")) $("revenueToday").textContent = formatMoney(today.reduce((sum, item) => sum + item.amount, 0));
+  if ($("revenueMonth")) $("revenueMonth").textContent = formatMoney(month.reduce((sum, item) => sum + item.amount, 0));
+  if ($("revenueApprovedCount")) $("revenueApprovedCount").textContent = approved.length;
+  if ($("revenuePendingCount")) $("revenuePendingCount").textContent = pending.length;
+  if ($("revenueRejectedCount")) $("revenueRejectedCount").textContent = rejected.length;
+
+  const methods = {};
+  periodRows.forEach(({ payment, amount }) => {
+    const method = String(payment.payment_method || payment.method || "Other").trim() || "Other";
+    if (!methods[method]) methods[method] = { count: 0, amount: 0 };
+    methods[method].count += 1;
+    methods[method].amount += amount;
+  });
+  const methodBody = $("revenueMethodsBody");
+  if (methodBody) {
+    const entries = Object.entries(methods);
+    methodBody.innerHTML = entries.length ? entries.map(([method, info]) => `
+      <tr><td>${safe(method)}</td><td>${info.count}</td><td>${formatMoney(info.amount)}</td></tr>
+    `).join("") : '<tr><td colspan="3">এই সময়ের কোনো Approved payment নেই।</td></tr>';
+  }
+
+  const revenueBody = $("revenueTableBody");
+  if (revenueBody) {
+    const rows = [...periodRows].sort((a, b) => (b.date?.getTime() || 0) - (a.date?.getTime() || 0));
+    revenueBody.innerHTML = rows.length ? rows.map(({ payment, date, amount }) => `
+      <tr>
+        <td>${safe(date ? date.toLocaleString("en-GB") : payment.payment_date || payment.created_at || "-")}</td>
+        <td>${safe(payment.payer_name || payment.full_name || payment.username || payment.user_id)}</td>
+        <td>${safe(payment.purpose || "-")}</td>
+        <td>${safe(payment.payment_method || payment.method || "-")}</td>
+        <td>${safe(payment.transaction_id || "-")}</td>
+        <td>${formatMoney(amount)}</td>
+      </tr>
+    `).join("") : '<tr><td colspan="6">এই সময়ের কোনো Verified revenue transaction নেই।</td></tr>';
+  }
+
+  if ($("revenueMessage")) {
+    $("revenueMessage").textContent = paymentsLoadError
+      ? "Payment API থেকে তথ্য পাওয়া যায়নি: " + paymentsLoadError
+      : "Approved payment-ই Revenue হিসেবে গণনা করা হয়েছে। Total verified revenue: " + formatMoney(total);
+  }
+}
+
+function renderPayments() {
+  const body = $("paymentsTableBody");
+  if (!body) return;
+
+  if (paymentsLoadError) {
+    body.innerHTML = `<tr><td colspan="7">Payment data could not be loaded: ${safe(paymentsLoadError)}</td></tr>`;
+    return;
+  }
+
+  if (!paymentsData.length) {
+    body.innerHTML = '<tr><td colspan="7">No payment records found.</td></tr>';
+    return;
+  }
+
+  body.innerHTML = paymentsData.map(payment => {
+    const status = paymentStatus(payment);
+    const payer = payment.payer_name || payment.full_name || payment.username || payment.user_id;
+    const method = payment.method || payment.payment_method || "-";
+    const txn = payment.transaction_id || "-";
+    const date = payment.created_at || payment.payment_date || "-";
+
+    return `
+      <tr>
+        <td>${safe(payer)}<br><small>@${safe(payment.username || "-")} · ID: ${safe(payment.user_id)}</small></td>
+        <td>${safe(payment.purpose || "-")}</td>
+        <td>৳${safe(Number(payment.amount || 0).toLocaleString("en-BD"))}</td>
+        <td>${safe(method)}<br><small>TXN: ${safe(txn)}</small></td>
+        <td>${safe(date)}</td>
+        <td>${safe(status)}</td>
+        <td>
+          ${status === "pending" ? `
+            <button class="action-btn"
+              data-action="payment-status"
+              data-id="${safe(payment.id)}"
+              data-status="approved">Approve</button>
+            <button class="action-btn danger"
+              data-action="payment-status"
+              data-id="${safe(payment.id)}"
+              data-status="rejected">Reject</button>
+          ` : safe(status)}
+        </td>
+      </tr>
+    `;
+  }).join("");
+}
+
+async function changeStatus(action, id, status) {
+  if (!id) return;
+
+  if (!confirm(`আপনি কি status ${status} করতে চান?`)) {
+    return;
+  }
+
+  let path = "";
+  let body = {};
+
+  if (action === "user-status") {
+    path = "/api/admin/user-status";
+    body = { user_id: id, status };
+  } else if (action === "ad-status") {
+    path = "/api/admin/ad-status";
+    body = { ad_id: id, status };
+  } else if (action === "payment-status") {
+    path = "/api/admin/payment-status";
+    body = { payment_id: id, status };
+  } else if (action === "order-status") {
+    path = "/api/admin/order-status";
+    body = { order_id: id, status };
+  } else if (action === "order-payment-status") {
+    path = "/api/admin/order-payment-status";
+    body = { order_id: id, status };
+  } else {
+    return;
+  }
+
+  try {
+    const result = await api(path, {
+      method: "POST",
+      body: JSON.stringify(body)
+    });
+
+    alert(result.message || "Updated successfully.");
+    if (action === "order-status" || action === "order-payment-status") {
+      await loadOrders();
+    } else {
+      await loadDashboard();
+    }
+
+  } catch (error) {
+    alert(error.message);
+  }
+}
+
+async function loadOrders() {
+  message("ordersMessage", "Loading order requests...");
+  try {
+    const result = await api("/api/admin/orders");
+    ordersData = result.orders || [];
+    renderOrders();
+    message("ordersMessage", "Order requests loaded.", true);
+  } catch (error) {
+    message("ordersMessage", error.message || "Order requests could not be loaded.");
+  }
+}
+
+async function loadSettings() {
+  message("settingsMessage", "Loading saved settings...");
+
+  try {
+    const result = await api("/api/admin/settings");
+    settingsData = result.settings || {};
+    const form = $("settingsForm");
+
+    if (form) {
+      Object.entries(settingsData).forEach(([key, value]) => {
+        const field = form.elements.namedItem(key);
+        if (!field) return;
+        if (field instanceof RadioNodeList) return;
+        if (field.tagName === "SELECT" && (value === true || value === false)) {
+          field.value = String(value);
+        } else {
+          field.value = value ?? "";
+        }
+      });
+    }
+
+    message("settingsMessage", "Saved settings loaded.", true);
+  } catch (error) {
+    message("settingsMessage", error.message || "Settings load failed.");
+  }
+}
+
+async function saveSettings(event) {
+  event.preventDefault();
+  const form = $("settingsForm");
+  if (!form) return;
+
+  const settings = {};
+  Array.from(form.elements).forEach(field => {
+    if (!field.name || field.disabled) return;
+    settings[field.name] = field.value;
+  });
+
+  const saveButton = form.querySelector('button[type="submit"]');
+  if (saveButton) {
+    saveButton.disabled = true;
+    saveButton.textContent = "Saving...";
+  }
+
+  try {
+    const result = await api("/api/admin/settings", {
+      method: "POST",
+      body: JSON.stringify({ settings })
+    });
+    settingsData = settings;
+    message("settingsMessage", result.message || "All settings saved successfully.", true);
+  } catch (error) {
+    message("settingsMessage", error.message || "Settings save failed.");
+  } finally {
+    if (saveButton) {
+      saveButton.disabled = false;
+      saveButton.textContent = "Save All Settings";
+    }
+  }
+}
+
+
+async function loadAnalytics() {
+  message("analyticsMessage", "Loading visitor analytics...");
+  try {
+    const result = await api("/api/admin/analytics");
+    const a = result.analytics || result;
+    const number = value => Number(value || 0).toLocaleString("en-BD");
+    const set = (id, value) => { if ($(id)) $(id).textContent = number(value); };
+    set("analyticsTotalVisits", a.total_visits);
+    set("analyticsTodayVisits", a.today_visits);
+    set("analyticsUniqueVisitors", a.unique_visitors);
+    set("analyticsActiveVisitors", a.active_visitors);
+    set("analyticsProductViews", a.product_views);
+    const renderRows = (id, rows, key, label) => {
+      const body = $(id);
+      if (!body) return;
+      if (!Array.isArray(rows) || !rows.length) {
+        body.innerHTML = '<tr><td colspan="2">No data available.</td></tr>';
+        return;
+      }
+      body.innerHTML = rows.map(row => {
+        const fallbackKey = key === "day"
+          ? (row.date ?? row.date_key ?? row.created_at)
+          : key === "month"
+            ? (row.date ?? row.month_key ?? row.created_at)
+            : undefined;
+        const displayValue = row[key] ?? fallbackKey ?? "-";
+        return '<tr><td>' + safe(displayValue) + '</td><td>' + number(row.views ?? row.visits) + '</td></tr>';
+      }).join("");
+    };
+    renderRows("analyticsPagesBody", a.popular_pages, "page_path", "Views");
+    renderRows("analyticsProductsBody", a.popular_products, "item_id", "Views");
+    renderRows("analyticsDailyBody", a.daily_traffic, "day", "Visits");
+    renderRows("analyticsMonthlyBody", a.monthly_traffic, "month", "Visits");
+    message("analyticsMessage", "Visitor analytics loaded.", true);
+  } catch (error) {
+    message("analyticsMessage", error.message || "Analytics load failed.");
+  }
+}
+
+
+async function loadHomepageContent() {
+  try {
+    const result=await api("/api/admin/homepage-content");
+    const rows=result.items||[];
+    const body=$("homepageContentTable");
+    if(!body)return;
+    body.innerHTML=rows.length?rows.map(item=>'<tr><td>'+safe(item.content_type)+'</td><td>'+safe(item.title||item.body)+'</td><td>'+safe(item.media_type||"none")+'</td><td>'+(item.is_active?'Published':'Unpublished')+'</td><td><button type="button" data-home-edit="'+item.id+'">Edit</button> <button type="button" data-home-delete="'+item.id+'">Delete</button></td></tr>').join(""):'<tr><td colspan="5">No homepage content yet.</td></tr>';
+    body.querySelectorAll("[data-home-edit]").forEach(btn=>btn.addEventListener("click",()=>fillHomepageContent(rows.find(x=>Number(x.id)===Number(btn.dataset.homeEdit)))));
+    body.querySelectorAll("[data-home-delete]").forEach(btn=>btn.addEventListener("click",async()=>{if(!confirm("এই Homepage content মুছে ফেলবেন?"))return;try{await api("/api/admin/homepage-content?id="+btn.dataset.homeDelete,{method:"DELETE"});await loadHomepageContent();message("homepageContentMessage","Content deleted.",true);}catch(e){message("homepageContentMessage",e.message);}}));
+  }catch(e){message("homepageContentMessage",e.message);}
+}
+function fillHomepageContent(item){
+  const form=$("homepageContentForm");if(!form||!item)return;
+  ["id","content_type","title","body","template_key","media_url","media_type","button_label","button_url","starts_at","ends_at","sort_order","is_active"].forEach(k=>{
+    const field=form.elements.namedItem(k);if(!field)return;
+    let value=item[k]??"";
+    if(k==="starts_at"||k==="ends_at")value=value?String(value).replace(" ","T").slice(0,16):"";
+    if(k==="is_active")value=String(Boolean(Number(value)));
+    field.value=value;
+  });
+  message("homepageContentMessage","Editing content #"+item.id);
+}
+async function uploadHomepageMedia(file){
+  if(!file)return;
+  if(file.size>25*1024*1024)throw new Error("ফাইল ২৫ MB-এর মধ্যে রাখুন।");
+  const type=file.type.startsWith("video/")?"video":"image";
+  if(type==="video"&&!["video/mp4","video/webm"].includes(file.type))throw new Error("শুধু MP4 বা WebM ভিডিও দিন।");
+  const sign=await api("/api/admin/homepage-upload-signature",{method:"POST",body:JSON.stringify({resource_type:type})});
+  const data=new FormData();data.append("file",file);data.append("api_key",sign.api_key);data.append("timestamp",String(sign.timestamp));data.append("folder",sign.folder);data.append("signature",sign.signature);
+  const response=await fetch("https://api.cloudinary.com/v1_1/"+sign.cloud_name+"/"+type+"/upload",{method:"POST",body:data});
+  const uploaded=await response.json();
+  if(!response.ok||!uploaded.secure_url)throw new Error(uploaded.error?.message||"Media upload failed.");
+  $("homepageContentForm").elements.namedItem("media_url").value=uploaded.secure_url;
+  $("homepageContentForm").elements.namedItem("media_type").value=type;
+  message("homepageUploadMessage","Upload successful: "+file.name,true);
+}
+function initializeHomepageCMS(){
+  const form=$("homepageContentForm");if(!form)return;
+  form.addEventListener("submit",async event=>{
+    event.preventDefault();
+    const payload=Object.fromEntries(new FormData(form).entries());
+    payload.is_active=payload.is_active==="true";
+    try{await api("/api/admin/homepage-content",{method:"POST",body:JSON.stringify(payload)});message("homepageContentMessage","Homepage content saved successfully.",true);form.reset();form.elements.namedItem("media_type").value="none";await loadHomepageContent();}
+    catch(error){message("homepageContentMessage",error.message);}
+  });
+  $("homepageMediaFile")?.addEventListener("change",async event=>{try{await uploadHomepageMedia(event.target.files?.[0]);}catch(e){message("homepageUploadMessage",e.message);}});
+  $("refreshHomepageContent")?.addEventListener("click",loadHomepageContent);
+  $("resetHomepageContent")?.addEventListener("click",()=>{form.reset();form.elements.namedItem("id").value="";form.elements.namedItem("media_type").value="none";message("homepageContentMessage","Ready for new content.");});
+  loadHomepageContent();
+}
+
+function openPage(pageId) {
+  document.querySelectorAll(".admin-page").forEach(page => {
+    page.hidden = page.id !== pageId;
+  });
+
+  document.querySelectorAll(".nav-btn").forEach(button => {
+    button.classList.toggle("active", button.dataset.page === pageId);
+  });
+
+  if (pageId === "paymentsPage") {
+    loadDashboard();
+  }
+
+  if (pageId === "revenuePage") {
+    loadDashboard();
+  }
+
+  if (pageId === "analyticsPage") {
+    loadAnalytics();
+  }
+
+  if (pageId === "ordersPage") {
+    loadOrders();
+  }
+
+  if (pageId === "settingsPage") {
+    loadSettings();
+  }
+
+  if (pageId === "homepageContentPage") {
+    loadHomepageContent();
+  }
+}
+
+function initializeAdmin() {
+  const forgotPasswordButton = $("adminForgotPasswordBtn");
+  if (forgotPasswordButton) {
+    forgotPasswordButton.addEventListener("click", () => {
+      const notice = $("adminForgotPasswordNotice");
+      if (notice) notice.hidden = !notice.hidden;
+      message("loginMessage", "");
+    });
+  }
+
+  const loginForm = $("adminLoginForm");
+  if (loginForm) {
+    loginForm.addEventListener("submit", login, true);
+  }
+
+  const logoutButton = $("logoutBtn");
+  if (logoutButton) {
+    logoutButton.addEventListener("click", logout);
+  }
+
+  [
+    "refreshDashboard",
+    "refreshUsers",
+    "refreshHistory",
+    "refreshAds",
+    "refreshPayments",
+    "refreshRevenue",
+    "refreshAnalytics",
+    "refreshOrders"
+  ].forEach(id => {
+    const button = $(id);
+    if (button) {
+      button.addEventListener("click", id === "refreshAnalytics" ? loadAnalytics : id === "refreshOrders" ? loadOrders : loadDashboard);
+    }
+  });
+
+  const settingsForm = $("settingsForm");
+  if (settingsForm) {
+    settingsForm.addEventListener("submit", saveSettings);
+  }
+  const revenuePeriod = $("revenuePeriod");
+  if (revenuePeriod) revenuePeriod.addEventListener("change", renderRevenue);
+
+  const reloadSettingsButton = $("reloadSettingsBtn");
+  if (reloadSettingsButton) {
+    reloadSettingsButton.addEventListener("click", loadSettings);
+  }
+
+  document.querySelectorAll(".nav-btn").forEach(button => {
+    button.addEventListener("click", () => {
+      openPage(button.dataset.page);
+    });
+  });
+
+  document.addEventListener("click", event => {
+    const button = event.target.closest("[data-action]");
+    if (!button) return;
+
+    changeStatus(
+      button.dataset.action,
+      button.dataset.id,
+      button.dataset.status
+    );
+  });
+
+  initializeHomepageCMS();
+  checkSession();
+}
+
+// Initialize immediately when the deferred script runs; otherwise wait for DOM.
+if (document.readyState === "loading") {
+  document.addEventListener("DOMContentLoaded", initializeAdmin, { once: true });
+} else {
+  initializeAdmin();
+}
