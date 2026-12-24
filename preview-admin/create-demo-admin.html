@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Create Preview Demo Admin</title>
+<style>
+body{font-family:Arial,sans-serif;background:#f3f5f9;margin:0;padding:24px;color:#172033}
+main{max-width:480px;margin:30px auto;background:#fff;padding:24px;border-radius:14px;box-shadow:0 5px 24px #0001}
+h2{margin-top:0}label{display:block;margin:14px 0 6px;font-weight:600}
+input{box-sizing:border-box;width:100%;padding:12px;border:1px solid #ccd3df;border-radius:8px;font-size:16px}
+button{margin-top:18px;width:100%;padding:13px;border:0;border-radius:8px;background:#175cd3;color:#fff;font-size:16px;font-weight:700}
+.note{font-size:13px;color:#596579;line-height:1.5}.result{margin-top:14px;white-space:pre-wrap;overflow-wrap:anywhere}
+</style>
+</head>
+<body><main>
+<h2>Preview Demo Admin Setup</h2>
+<p class="note">এই পেজটি শুধু আলাদা Preview Worker/Database ব্যবহার করে। Main Admin বা Production-এ কোনো পরিবর্তন করবে না। Setup key এখানে লিখুন; ChatGPT-তে পাঠাবেন না।</p>
+<label>Preview ADMIN_SETUP_KEY</label>
+<input id="setupKey" type="password" autocomplete="off" placeholder="Cloudflare Preview Worker secret">
+<label>Username</label><input value="previewadmin" readonly>
+<label>Password</label><input value="SmartPreview@2026!" readonly>
+<button id="create">Create demo admin</button>
+<div class="result" id="result"></div>
+<script>
+const API="https://smarttools-bd-cms-preview.jhonabraham4450.workers.dev";
+document.getElementById("create").addEventListener("click",async()=>{
+ const key=document.getElementById("setupKey").value.trim();
+ const out=document.getElementById("result");
+ if(!key){out.textContent="আগে Preview ADMIN_SETUP_KEY লিখুন।";return;}
+ const btn=document.getElementById("create");btn.disabled=true;btn.textContent="Creating...";
+ try{
+  const r=await fetch(API+"/api/setup-admin",{method:"POST",headers:{"Content-Type":"application/json","X-Admin-Setup-Key":key},body:JSON.stringify({full_name:"Preview Demo Admin",username:"previewadmin",email:"previewadmin@example.invalid",password:"SmartPreview@2026!"})});
+  const data=await r.json().catch(()=>({message:"Unexpected response"}));
+  out.textContent=r.ok?"সফল! Demo Admin তৈরি হয়েছে। এখন Preview Admin Login পেজে যান।\n"+JSON.stringify(data):"তৈরি হয়নি: "+(data.message||JSON.stringify(data));
+ }catch(e){out.textContent="Request failed: "+e.message;}
+ finally{btn.disabled=false;btn.textContent="Create demo admin";}
+});
+</script>
+</main></body></html>
