@@ -812,7 +812,8 @@ function initializeAdmin() {
     );
   });
 
-  initializeHomepageCMS();\n  checkSession();
+  initializeHomepageCMS();
+  checkSession();
 }
 
 // Initialize immediately when the deferred script runs; otherwise wait for DOM.
