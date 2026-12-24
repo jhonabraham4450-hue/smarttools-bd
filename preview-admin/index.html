@@ -1,0 +1,484 @@
+
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10152d">
+  <title>SmartTools BD - Preview Admin</title>
+
+  <link rel="stylesheet" href="../admin/admin.css">
+</head>
+
+<body>
+
+  <div class="admin-wrapper">
+
+    <header class="admin-header">
+      <div class="admin-brand">
+        <span class="brand-icon">S</span>
+        <div>
+          <h1>SmartTools BD</h1>
+          <p>Administration Panel</p>
+        </div>
+      </div>
+
+      <div class="admin-header-actions">
+        <a class="homepage-btn" href="/" target="_blank" rel="noopener">Visit Homepage</a>
+        <button id="logoutBtn" class="logout-btn" hidden>
+          Logout
+        </button>
+      </div>
+    </header>
+
+    <main>
+
+      <section id="loginSection" class="login-section">
+        <div class="login-card">
+
+          <h2>Admin Login</h2>
+          <p>অ্যাডমিন প্যানেলে প্রবেশ করুন</p>
+
+          <form id="adminLoginForm">
+
+            <label for="adminUsername">Admin Username</label>
+            <input
+              type="text"
+              id="adminUsername"
+              placeholder="Enter admin username"
+              autocomplete="username"
+              required
+            >
+
+            <label for="adminPassword">Password</label>
+            <input
+              type="password"
+              id="adminPassword"
+              placeholder="Enter password"
+              autocomplete="current-password"
+              required
+            >
+
+            <button type="submit" id="loginBtn">
+              LOGIN TO DASHBOARD
+            </button>
+
+            <p id="loginMessage" class="message"></p>
+
+          </form>
+          <button type="button" id="adminForgotPasswordBtn" style="margin-top:10px;background:none;border:0;color:#2563eb;text-decoration:underline;cursor:pointer;">Forgot Password?</button>
+          <p id="adminForgotPasswordNotice" class="message" hidden>পাসওয়ার্ড পুনরুদ্ধারের সুবিধাটি শীঘ্রই চালু হবে।</p>
+        </div>
+      </section>
+
+      <section id="dashboardSection" hidden>
+
+        <div class="welcome-section">
+          <div>
+            <h2>Admin Dashboard</h2>
+            <p>Welcome to SmartTools BD Management</p>
+          </div>
+          <span class="admin-status">ADMIN</span>
+        </div>
+
+        <section class="dashboard-section">
+          <h3>Overview</h3>
+
+          <div class="stats-grid">
+
+            <div class="stat-card">
+              <span>Total Users</span>
+              <strong id="totalUsers">0</strong>
+            </div>
+
+            <div class="stat-card">
+              <span>Active Users</span>
+              <strong id="activeUsers">0</strong>
+            </div>
+
+            <div class="stat-card">
+              <span>Total Ads</span>
+              <strong id="totalAds">0</strong>
+            </div>
+
+            <div class="stat-card">
+              <span>Pending Ads</span>
+              <strong id="pendingAds">0</strong>
+            </div>
+
+            <div class="stat-card">
+              <span>Login Records</span>
+              <strong id="totalLogins">0</strong>
+            </div>
+
+            <div class="stat-card">
+              <span>Pending Payments</span>
+              <strong id="pendingPayments">0</strong>
+            </div>
+
+          </div>
+        </section>
+
+        <nav class="admin-navigation">
+          <button class="nav-btn active" data-page="overviewPage">Overview</button>
+          <button class="nav-btn" data-page="usersPage">Users</button>
+          <button class="nav-btn" data-page="historyPage">Login History</button>
+          <button class="nav-btn" data-page="adsPage">Advertisements</button>
+          <button class="nav-btn" data-page="ordersPage">Orders</button>
+          <button class="nav-btn" data-page="paymentsPage">Payments</button>
+          <button class="nav-btn" data-page="revenuePage">Revenue</button>
+          <button class="nav-btn" data-page="analyticsPage">Visitor Analytics</button>
+          <button class="nav-btn" data-page="settingsPage">Settings</button>
+          <button class="nav-btn" data-page="homepageContentPage">Homepage CMS</button>
+
+        </nav>
+
+        <section id="overviewPage" class="admin-page">
+          <h3>Dashboard Overview</h3>
+          <p>SmartTools BD-এর সকল কার্যক্রম এখান থেকে পরিচালনা করুন।</p>
+          <button class="refresh-btn" id="refreshDashboard">Refresh Dashboard</button>
+          <p id="dashboardMessage" class="message"></p>
+
+          <h4 class="revenue-subtitle">Website & Marketplace Summary</h4>
+          <div class="stats-grid">
+            <div class="stat-card"><span>Total Users</span><strong id="overviewTotalUsers">0</strong></div>
+            <div class="stat-card"><span>Active Users</span><strong id="overviewActiveUsers">0</strong></div>
+            <div class="stat-card"><span>Total Ads</span><strong id="overviewTotalAds">0</strong></div>
+            <div class="stat-card"><span>Pending Ads</span><strong id="overviewPendingAds">0</strong></div>
+            <div class="stat-card"><span>Approved Ads</span><strong id="overviewApprovedAds">0</strong></div>
+            <div class="stat-card"><span>Sold Ads</span><strong id="overviewSoldAds">0</strong></div>
+            <div class="stat-card"><span>Login Records</span><strong id="overviewLoginRecords">0</strong></div>
+            <div class="stat-card"><span>Pending Payments</span><strong id="overviewPendingPayments">0</strong></div>
+          </div>
+
+          <h4 class="revenue-subtitle">Quick Actions</h4>
+          <div class="overview-actions">
+            <button type="button" class="nav-btn" data-page="usersPage">Manage Users</button>
+            <button type="button" class="nav-btn" data-page="adsPage">Review Advertisements</button>
+            <button type="button" class="nav-btn" data-page="paymentsPage">Verify Payments</button>
+            <button type="button" class="nav-btn" data-page="revenuePage">View Revenue</button>
+            <button type="button" class="nav-btn" data-page="analyticsPage">Visitor Analytics</button>
+            <button type="button" class="nav-btn" data-page="settingsPage">Website Settings</button>
+          </div>
+
+          <h4 class="revenue-subtitle">Recent Registrations</h4>
+          <div class="table-container"><table><thead><tr><th>User</th><th>Username</th><th>Joined</th></tr></thead><tbody id="overviewRecentUsers"><tr><td colspan="3">No data loaded.</td></tr></tbody></table></div>
+
+          <h4 class="revenue-subtitle">Recent Advertisements</h4>
+          <div class="table-container"><table><thead><tr><th>Advertisement</th><th>Seller</th><th>Status</th></tr></thead><tbody id="overviewRecentAds"><tr><td colspan="3">No data loaded.</td></tr></tbody></table></div>
+        </section>
+
+        <section id="analyticsPage" class="admin-page" hidden>
+          <h3>Visitor Analytics</h3>
+          <p>IP address বা ব্যক্তিগত তথ্য সংরক্ষণ না করে ভিজিট ও পণ্য দেখার পরিসংখ্যান।</p>
+          <button type="button" class="refresh-btn" id="refreshAnalytics">Refresh Analytics</button>
+          <div class="stats-grid">
+            <div class="stat-card"><span>Total Visits</span><strong id="analyticsTotalVisits">0</strong></div>
+            <div class="stat-card"><span>Today's Visits</span><strong id="analyticsTodayVisits">0</strong></div>
+            <div class="stat-card"><span>Unique Visitors</span><strong id="analyticsUniqueVisitors">0</strong></div>
+            <div class="stat-card"><span>Active Visitors</span><strong id="analyticsActiveVisitors">0</strong></div>
+            <div class="stat-card"><span>Product Views</span><strong id="analyticsProductViews">0</strong></div>
+          </div>
+          <h4 class="revenue-subtitle">Popular Pages</h4>
+          <div class="table-container"><table><thead><tr><th>Page</th><th>Views</th></tr></thead><tbody id="analyticsPagesBody"><tr><td colspan="2">No analytics data loaded.</td></tr></tbody></table></div>
+          <h4 class="revenue-subtitle">Popular Products</h4>
+          <div class="table-container"><table><thead><tr><th>Product ID</th><th>Views</th></tr></thead><tbody id="analyticsProductsBody"><tr><td colspan="2">No analytics data loaded.</td></tr></tbody></table></div>
+          <h4 class="revenue-subtitle">Daily Traffic</h4>
+          <div class="table-container"><table><thead><tr><th>Date</th><th>Visits</th></tr></thead><tbody id="analyticsDailyBody"><tr><td colspan="2">No analytics data loaded.</td></tr></tbody></table></div>
+          <h4 class="revenue-subtitle">Monthly Traffic</h4>
+          <div class="table-container"><table><thead><tr><th>Month</th><th>Visits</th></tr></thead><tbody id="analyticsMonthlyBody"><tr><td colspan="2">No analytics data loaded.</td></tr></tbody></table></div>
+          <p id="analyticsMessage" class="message" role="status"></p>
+        </section>
+
+        <section id="usersPage" class="admin-page" hidden>
+          <h3>User Management</h3>
+          <button id="refreshUsers" class="refresh-btn">Refresh Users</button>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>Name</th>
+                  <th>Username</th>
+                  <th>Email / Phone</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody">
+                <tr><td colspan="6">No user data loaded.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="historyPage" class="admin-page" hidden>
+          <h3>Login History</h3>
+          <button id="refreshHistory" class="refresh-btn">Refresh History</button>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Login Time</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="historyTableBody">
+                <tr><td colspan="3">No login records loaded.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="adsPage" class="admin-page" hidden>
+          <h3>Advertisement Management</h3>
+          <button id="refreshAds" class="refresh-btn">Refresh Ads</button>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Ad Title</th>
+                  <th>Owner</th>
+                  <th>Category</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="adsTableBody">
+                <tr><td colspan="5">No advertisement data loaded.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="ordersPage" class="admin-page" hidden>
+          <h3>Marketplace Order Requests</h3>
+          <p>Buyer-এর অনুরোধ যাচাই করে Approve বা Reject করুন। পণ্যের মূল্য Buyer সরাসরি Seller-কে পরিশোধ করবেন।</p>
+          <button type="button" id="refreshOrders" class="refresh-btn">Refresh Orders</button>
+          <p id="ordersMessage" class="message"></p>
+          <div class="table-container">
+            <table>
+              <thead><tr><th>Order / Products</th><th>Buyer</th><th>Phone / Address</th><th>Payment</th><th>Subtotal</th><th>Delivery</th><th>Total</th><th>Status / Action</th></tr></thead>
+              <tbody id="ordersTableBody"><tr><td colspan="8">No order requests loaded.</td></tr></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="revenuePage" class="admin-page" hidden>
+          <h3>Revenue Dashboard</h3>
+          <p>শুধু Admin-verified Approved payment এখানে আয় হিসেবে গণনা হবে।</p>
+          <div class="revenue-toolbar">
+            <label for="revenuePeriod">Report Period</label>
+            <select id="revenuePeriod">
+              <option value="all">All Time</option>
+              <option value="today">Today</option>
+              <option value="month">This Month</option>
+            </select>
+            <button type="button" class="refresh-btn" id="refreshRevenue">Refresh Revenue</button>
+          </div>
+          <div class="stats-grid revenue-stats">
+            <div class="stat-card"><span>Total Verified Revenue</span><strong id="revenueTotal">৳0</strong></div>
+            <div class="stat-card"><span>Today Revenue</span><strong id="revenueToday">৳0</strong></div>
+            <div class="stat-card"><span>This Month Revenue</span><strong id="revenueMonth">৳0</strong></div>
+            <div class="stat-card"><span>Approved Payments</span><strong id="revenueApprovedCount">0</strong></div>
+            <div class="stat-card"><span>Pending Payments</span><strong id="revenuePendingCount">0</strong></div>
+            <div class="stat-card"><span>Rejected Payments</span><strong id="revenueRejectedCount">0</strong></div>
+          </div>
+          <h4 class="revenue-subtitle">Payment Method Summary</h4>
+          <div class="table-container">
+            <table><thead><tr><th>Method</th><th>Approved Transactions</th><th>Verified Revenue</th></tr></thead>
+              <tbody id="revenueMethodsBody"><tr><td colspan="3">No revenue data loaded.</td></tr></tbody>
+            </table>
+          </div>
+          <h4 class="revenue-subtitle">Verified Revenue Transactions</h4>
+          <div class="table-container">
+            <table><thead><tr><th>Date</th><th>Payer</th><th>Purpose</th><th>Method</th><th>Transaction ID</th><th>Amount</th></tr></thead>
+              <tbody id="revenueTableBody"><tr><td colspan="6">No revenue data loaded.</td></tr></tbody>
+            </table>
+          </div>
+          <p id="revenueMessage" class="message" role="status"></p>
+        </section>
+
+        <section id="paymentsPage" class="admin-page" hidden>
+          <h3>Payment Management</h3>
+          <button id="refreshPayments" class="refresh-btn">Refresh Payments</button>
+
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>User / Payer</th>
+                  <th>Purpose</th>
+                  <th>Amount</th>
+                  <th>Method / Transaction ID</th>
+                  <th>Payment Date</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="paymentsTableBody">
+                <tr><td colspan="7">No payment data loaded.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+
+        <section id="homepageContentPage" class="admin-page" hidden>
+          <h3>Homepage Slider, Offers &amp; News Ticker</h3>
+          <p>Ready-made design বেছে নিন অথবা নিজের ছবি/ভিডিও আপলোড করুন। Start/End date ঐচ্ছিক।</p>
+          <form id="homepageContentForm">
+            <input type="hidden" name="id">
+            <div class="settings-group">
+              <label>Content Type
+                <select name="content_type" required>
+                  <option value="banner">Hero Slider Banner</option>
+                  <option value="offer">Special Offer</option>
+                  <option value="ticker">TV News Ticker</option>
+                </select>
+              </label>
+              <label>Title<input name="title" maxlength="160" placeholder="SmartTools BD-তে স্বাগতম"></label>
+              <label>Details / Ticker Text<textarea name="body" rows="3" maxlength="2000" placeholder="আপনার অফার বা চলমান সংবাদ লিখুন"></textarea></label>
+              <label>Ready-made Design
+                <select name="template_key">
+                  <option value="gradient-purple">Purple AI Glow</option>
+                  <option value="blue-tech">Blue Technology</option>
+                  <option value="marketplace">Marketplace Promo</option>
+                  <option value="festive">Festive Offer</option>
+                </select>
+              </label>
+              <label>নিজের ছবি বা ছোট ভিডিও Upload<input id="homepageMediaFile" type="file" accept="image/*,video/mp4,video/webm"></label>
+              <p class="settings-note">সর্বোচ্চ ২৫ MB। ভিডিও ২–৮ সেকেন্ডের MP4/WebM হলে ভালো। Upload-এর পর URL স্বয়ংক্রিয়ভাবে যুক্ত হবে।</p>
+              <input type="hidden" name="media_url">
+              <input type="hidden" name="media_type" value="none">
+              <p id="homepageUploadMessage" class="message" role="status"></p>
+              <label>Button Text (ঐচ্ছিক)<input name="button_label" maxlength="80" placeholder="Explore Now"></label>
+              <label>Button Link (ঐচ্ছিক)<input name="button_url" maxlength="500" placeholder="/marketplace বা https://..."></label>
+              <label>Start Date / Time<input name="starts_at" type="datetime-local"></label>
+              <label>End Date / Time<input name="ends_at" type="datetime-local"></label>
+              <label>Display Order<input name="sort_order" type="number" min="0" max="9999" value="0"></label>
+              <label>Publish Status<select name="is_active"><option value="true">Published</option><option value="false">Unpublished</option></select></label>
+            </div>
+            <div class="settings-actions">
+              <button type="submit">Save Homepage Content</button>
+              <button type="button" class="refresh-btn" id="resetHomepageContent">New Content / Clear</button>
+              <button type="button" class="refresh-btn" id="refreshHomepageContent">Refresh List</button>
+            </div>
+            <p id="homepageContentMessage" class="message" role="status"></p>
+          </form>
+          <h4 class="revenue-subtitle">Published &amp; Saved Content</h4>
+          <div class="table-container"><table><thead><tr><th>Type</th><th>Title / Text</th><th>Media</th><th>Status</th><th>Action</th></tr></thead><tbody id="homepageContentTable"><tr><td colspan="5">No homepage content loaded.</td></tr></tbody></table></div>
+        </section>
+
+        <section id="settingsPage" class="admin-page" hidden>
+          <h3>Website Settings</h3>
+          <p>সব পরিবর্তন D1 database-এ Save হবে।</p>
+
+          <form id="settingsForm">
+            <div class="settings-group">
+              <h4>1. Website Settings</h4>
+              <label>Website Name<input type="text" name="siteName" placeholder="SmartTools BD"></label>
+              <label>Logo URL<input type="url" name="logoUrl" placeholder="https://..."></label>
+              <label>Favicon URL<input type="url" name="faviconUrl" placeholder="https://..."></label>
+              <label>Website Description<textarea name="siteDescription" rows="2"></textarea></label>
+              <label>Contact Email<input type="email" name="contactEmail"></label>
+              <label>Contact Phone<input type="tel" name="contactPhone"></label>
+              <label class="setting-toggle">Maintenance Mode<select name="maintenanceMode"><option value="false">Off</option><option value="true">On</option></select></label>
+            </div>
+
+            <div class="settings-group">
+              <h4>2. Admin &amp; Security</h4>
+              <label>Admin Display Name<input type="text" name="adminDisplayName"></label>
+              <label>Admin Notification Email<input type="email" name="adminNotificationEmail"></label>
+              <label class="setting-toggle">Login Alert<select name="loginAlert"><option value="true">On</option><option value="false">Off</option></select></label>
+              <p class="settings-note">Admin username/password পরিবর্তন আলাদা নিরাপদ Account Security ফিচার থেকে হবে।</p>
+            </div>
+
+            <div class="settings-group">
+              <h4>3. User Settings</h4>
+              <label>Registration<select name="registrationEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></label>
+              <label>Login<select name="loginEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></label>
+              <label>Email Verification<select name="emailVerification"><option value="false">Off</option><option value="true">On</option></select></label>
+              <label>Mobile Verification<select name="mobileVerification"><option value="false">Off</option><option value="true">On</option></select></label>
+              <label>New User Approval<select name="newUserApproval"><option value="false">Off</option><option value="true">On</option></select></label>
+            </div>
+
+            <div class="settings-group">
+              <h4>4. Advertisement Settings</h4>
+              <label>Ad Posting Fee (৳)<input type="number" min="0" step="0.01" name="adPostingFee"></label>
+              <label>Featured Ad Fee (৳)<input type="number" min="0" step="0.01" name="featuredAdFee"></label>
+              <label>Ad Duration (days)<input type="number" min="1" step="1" name="adDuration"></label>
+              <label>Ad Approval<select name="adApproval"><option value="admin">Admin approval required</option><option value="automatic">Automatic</option></select></label>
+            </div>
+
+            <div class="settings-group">
+              <h4>5. Payment Settings</h4>
+              <p class="settings-note">ক্রেতা Checkout-এ শুধু Enabled করা পেমেন্ট পদ্ধতিগুলো দেখতে পাবে। bKash/Nagad/Rocket চালু করতে নম্বর দিতে হবে; Bank Transfer চালু করতে নির্দেশনা দিতে হবে।</p>
+              <label>bKash Payment<select name="bkashEnabled"><option value="false">Disabled</option><option value="true">Enabled</option></select></label>
+              <label>bKash Number<input type="tel" name="bkashNumber"></label>
+              <label>Nagad Payment<select name="nagadEnabled"><option value="false">Disabled</option><option value="true">Enabled</option></select></label>
+              <label>Nagad Number<input type="tel" name="nagadNumber"></label>
+              <label>Rocket Payment<select name="rocketEnabled"><option value="false">Disabled</option><option value="true">Enabled</option></select></label>
+              <label>Rocket Number<input type="tel" name="rocketNumber"></label>
+              <label>Bank Transfer<select name="bankTransferEnabled"><option value="false">Disabled</option><option value="true">Enabled</option></select></label>
+              <label>Bank Transfer Instructions<textarea name="bankTransferInstructions" rows="3"></textarea></label>
+              <label>Cash on Delivery (COD)<select name="codEnabled"><option value="true">Enabled</option><option value="false">Disabled</option></select></label>
+              <label>Payment Instructions<textarea name="paymentInstructions" rows="3"></textarea></label>
+            </div>
+
+            <div class="settings-group">
+              <h4>6. Notification Settings</h4>
+              <label>New User Alert<select name="newUserAlert"><option value="true">On</option><option value="false">Off</option></select></label>
+              <label>New Ad Alert<select name="newAdAlert"><option value="true">On</option><option value="false">Off</option></select></label>
+              <label>Payment Alert<select name="paymentAlert"><option value="true">On</option><option value="false">Off</option></select></label>
+              <label>Notification Email<input type="email" name="notificationEmail"></label>
+            </div>
+
+            <div class="settings-group">
+              <h4>7. Homepage &amp; Tools</h4>
+              <label>Homepage Banner Text<textarea name="homepageBannerText" rows="2"></textarea></label>
+              <label>Trending Zone<select name="trendingZone"><option value="true">Show</option><option value="false">Hide</option></select></label>
+              <label>Tools Section<select name="toolsSection"><option value="true">Show</option><option value="false">Hide</option></select></label>
+              <label>Marketplace Section<select name="marketplaceSection"><option value="true">Show</option><option value="false">Hide</option></select></label>
+              <label>Featured Tools (comma separated)<textarea name="featuredTools" rows="2" placeholder="PDF to Word, CV Maker, QR Code Generator"></textarea></label>
+            </div>
+
+            <div class="settings-group">
+              <h4>8. Legal &amp; Support</h4>
+              <label>About Us<textarea name="aboutUs" rows="4"></textarea></label>
+              <label>Privacy Policy<textarea name="privacyPolicy" rows="4"></textarea></label>
+              <label>Terms &amp; Conditions<textarea name="termsConditions" rows="4"></textarea></label>
+              <label>Customer Support URL<input type="url" name="customerSupportUrl"></label>
+              <label>Support WhatsApp<input type="tel" name="supportWhatsApp"></label>
+            </div>
+
+            <div class="settings-actions">
+              <button type="submit">Save All Settings</button>
+              <button type="button" id="reloadSettingsBtn" class="refresh-btn">Reload Saved Settings</button>
+            </div>
+            <p id="settingsMessage" class="message" role="status">Saved settings loaded</p>
+          </form>
+        </section>
+
+
+        
+
+      </section>
+
+    </main>
+
+    <footer>
+      <p>© 2026 SmartTools BD | Admin Panel</p>
+    </footer>
+
+  </div>
+
+  <!-- সঠিক JavaScript ফাইলের অবস্থান -->
+  <script src="./preview-admin.js" defer></script>
+
+</body>
+</html>
