@@ -159,6 +159,16 @@ nav button{margin:0}
 <label>Contact Number</label>
 <input id="contact" required placeholder="মোবাইল নম্বর">
 
+<label>বিজ্ঞাপনের মেয়াদ</label>
+<select id="durationDays" required>
+<option value="1">১ দিন</option>
+<option value="3">৩ দিন</option>
+<option value="7" selected>৭ দিন</option>
+<option value="15">১৫ দিন</option>
+<option value="30">৩০ দিন</option>
+</select>
+<div class="muted">Admin অনুমোদন করার পর নির্বাচিত মেয়াদের Countdown শুরু হবে।</div>
+
 <div class="info" id="postingFeeInfo">পোস্টিং ফি লোড হচ্ছে...</div>
 <div id="postingPaymentFields">
 <label>পেমেন্ট মাধ্যম</label>
@@ -624,8 +634,20 @@ async function loadAds(){
 
       const status=document.createElement("p");
       status.textContent="Status: " + (ad.status || "Pending");
-
-      item.append(title,desc,price,status);
+      const duration=document.createElement("p");
+      duration.textContent="নির্বাচিত মেয়াদ: " + Number(ad.duration_days || 7) + " দিন";
+      const expiry=document.createElement("p");
+      if(ad.expires_at){
+        expiry.textContent="মেয়াদ শেষ: " + new Date(ad.expires_at.replace(" ","T")+"Z").toLocaleString("bn-BD");
+      }else if(ad.status==="pending"){
+        expiry.textContent="Admin অনুমোদনের পর মেয়াদ শুরু হবে।";
+      }
+      item.append(title,desc,price,status,duration,expiry);
+      if(ad.removal_reason){
+        const reason=document.createElement("p");
+        reason.textContent="Admin অপসারণের কারণ: "+ad.removal_reason;
+        item.appendChild(reason);
+      }
 
       if(Array.isArray(ad.images) && ad.images.length){
         const imageBox=document.createElement("div");
@@ -786,6 +808,7 @@ adForm.addEventListener("submit",async function(e){
       price:document.getElementById("price").value,
       location:document.getElementById("location").value.trim(),
       contact:document.getElementById("contact").value.trim(),
+      duration_days:Number(document.getElementById("durationDays").value),
       images:uploadedImages
     };
     if(currentPostingFee>0){
