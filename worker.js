@@ -2275,6 +2275,10 @@ if(d.success)document.getElementById('f').reset();
       if (auth.error) return auth.error;
       user = auth.user;
     }
+    // Only order creation is public; order history and seller actions still require login.
+    if (!user && !(method === "POST" && path === "/api/orders")) {
+      return json({ success: false, message: "Login required for order history and seller actions." }, 401);
+    }
 
     if (method === "POST" && path === "/api/orders") {
       const body = await readJson(request);
