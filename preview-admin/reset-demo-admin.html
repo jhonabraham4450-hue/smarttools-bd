@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Preview Demo Admin Password Reset</title>
+  <style>
+    *{box-sizing:border-box}body{margin:0;padding:24px 14px;background:#f3f6fb;font-family:Arial,sans-serif;color:#172033}
+    .card{max-width:440px;margin:30px auto;background:#fff;padding:24px;border-radius:14px;box-shadow:0 8px 28px #18243a18}
+    h2{margin:0 0 10px;font-size:22px}p{line-height:1.55;color:#4b5563}
+    label{display:block;margin:16px 0 7px;font-weight:700}
+    input{width:100%;padding:13px;border:1px solid #cbd5e1;border-radius:8px;font-size:16px}
+    button{width:100%;margin-top:20px;padding:14px;border:0;border-radius:8px;background:#175cd3;color:white;font-size:16px;font-weight:700}
+    #message{margin-top:16px;overflow-wrap:anywhere}
+    .note{font-size:13px;background:#fff7e6;padding:10px;border-radius:8px}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <h2>Preview Demo Admin Password Reset</h2>
+    <p>এই পেজটি শুধু আলাদা Preview Worker ও Database-এর <b>previewadmin</b> অ্যাকাউন্টের Password পরিবর্তন করবে। Production Admin বা Database-এ কোনো পরিবর্তন করবে না।</p>
+    <p class="note">Preview ADMIN_SETUP_KEY এখানে লিখুন। এই Key ChatGPT-তে বা অন্য কারও সঙ্গে শেয়ার করবেন না।</p>
+    <form id="resetForm">
+      <label for="setupKey">Preview ADMIN_SETUP_KEY</label>
+      <input id="setupKey" type="password" autocomplete="off" required>
+      <label for="newPassword">নতুন Password (কমপক্ষে ১২ অক্ষর)</label>
+      <input id="newPassword" type="password" minlength="12" value="SmartPreview@2026!" required>
+      <button id="resetBtn" type="submit">Reset Preview Admin Password</button>
+    </form>
+    <p id="message" role="status"></p>
+  </main>
+<script>
+const API = "https://smarttools-bd-cms-preview.jhonabraham4450.workers.dev";
+document.getElementById("resetForm").addEventListener("submit", async function(event) {
+  event.preventDefault();
+  const button = document.getElementById("resetBtn");
+  const message = document.getElementById("message");
+  button.disabled = true;
+  button.textContent = "অপেক্ষা করুন...";
+  message.textContent = "";
+  try {
+    const response = await fetch(API + "/api/reset-preview-admin-password", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "X-Admin-Setup-Key": document.getElementById("setupKey").value
+      },
+      body: JSON.stringify({ password: document.getElementById("newPassword").value })
+    });
+    const result = await response.json();
+    if (!response.ok || !result.success) throw new Error(result.message || "Password reset failed");
+    message.textContent = "সফল! Preview Demo Admin-এর Password Reset হয়েছে। এখন Preview Admin Login পেজে যান।";
+    message.style.color = "green";
+  } catch (error) {
+    message.textContent = "সমস্যা: " + error.message;
+    message.style.color = "crimson";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Reset Preview Admin Password";
+  }
+});
+</script>
+</body>
+</html>
