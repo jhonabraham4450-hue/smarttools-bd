@@ -285,7 +285,7 @@ function renderUsers() {
         <td>${safe(user.full_name || user.name)}</td>
         <td>${safe(user.username)}</td>
         <td>${safe(user.email || user.phone)}</td>
-        <td>${safe(status)}<br><small>মেয়াদ: ${safe(ad.duration_days || 7)} দিন<br>${ad.expires_at ? "শেষ: " + safe(ad.expires_at) : "অনুমোদনের পর শুরু হবে"}</small>${ad.removal_reason ? "<br><small>কারণ: " + safe(ad.removal_reason) + "</small>" : ""}</td>
+        <td>${safe(status)}</td>
         <td>
           <button class="action-btn"
             data-action="user-status"
@@ -334,15 +334,15 @@ function renderAds() {
         <td>${safe(ad.title || ad.ad_title)}</td>
         <td>${safe(ad.username || ad.user_id)}</td>
         <td>${safe(ad.category)}</td>
-        <td>${safe(status)}</td>
+        <td>${safe(status)}<br><small>মেয়াদ: ${safe(ad.duration_days || 7)} দিন<br>${ad.expires_at ? "শেষ: " + safe(ad.expires_at) : "অনুমোদনের পর শুরু হবে"}</small>${ad.removal_reason ? "<br><small>কারণ: " + safe(ad.removal_reason) + "</small>" : ""}</td>
         <td>
-          ${status !== "approved" ? `
+          ${status !== "approved" && status !== "removed" ? `
             <button class="action-btn"
               data-action="ad-status"
               data-id="${safe(ad.id)}"
               data-status="approved">Approve</button>
           ` : ""}
-          ${status !== "rejected" ? `
+          ${status !== "rejected" && status !== "removed" ? `
             <button class="action-btn danger"
               data-action="ad-status"
               data-id="${safe(ad.id)}"
