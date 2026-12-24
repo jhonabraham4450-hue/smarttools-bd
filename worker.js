@@ -2289,6 +2289,7 @@ if(d.success)document.getElementById('f').reset();
       const paymentMethod = String(body?.payment_method || "").trim().toLowerCase();
       const onlineMethod = String(body?.online_method || "").trim().toLowerCase();
       const payerName = String(body?.payer_name || "").trim();
+      const payerPhone = String(body?.payer_phone || "").trim();
       const transactionId = String(body?.transaction_id || "").trim();
       if (!buyerName || buyerName.length > 120 || !address || address.length > 1000 || !buyerPhone || buyerPhone.length > 30) return json({success:false,message:"Buyer name, delivery address and valid phone are required."},400);
       if (!items.length || items.length > 30 || !["online","cod"].includes(paymentMethod)) return json({success:false,message:"Invalid order items or payment method."},400);
@@ -2302,7 +2303,7 @@ if(d.success)document.getElementById('f').reset();
           rocket: paymentConfig.payment_rocket_enabled === "true" && !!String(paymentConfig.rocket_number || "").trim(),
           bank: paymentConfig.payment_bank_enabled === "true" && !!String(paymentConfig.bank_instructions || "").trim()
         };
-        if (!Object.prototype.hasOwnProperty.call(methods, onlineMethod) || !methods[onlineMethod] || !payerName || !transactionId) return json({success:false,message:"Selected payment method is disabled or payment details are incomplete."},400);
+        if (!Object.prototype.hasOwnProperty.call(methods, onlineMethod) || !methods[onlineMethod] || !payerName || !/^[+0-9][0-9\s-]{6,19}$/.test(payerPhone) || !transactionId) return json({success:false,message:"Selected payment method is disabled or payment sender details are incomplete."},400);
       }
       const seen = new Set(); let subtotal = 0; const orderItems = [];
       for (const item of items) {
@@ -2325,8 +2326,8 @@ if(d.success)document.getElementById('f').reset();
       try {
         // Guest buyers use buyer_id=0; no account or registration is created.
         const buyerId = user ? Number(user.id) : 0;
-        const result = await env.DB.prepare("INSERT INTO marketplace_orders (order_number,buyer_id,buyer_name,buyer_phone,delivery_address,payment_method,online_method,transaction_id,payer_name,payment_status,subtotal,delivery_charge,commission_rate,commission_total,grand_total,status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'pending')")
-          .bind(orderNumber,buyerId,buyerName,buyerPhone,address,paymentMethod,paymentMethod === "online" ? onlineMethod : null,paymentMethod === "online" ? transactionId : null,paymentMethod === "online" ? payerName : null,paymentStatus,subtotal,delivery,commissionRate,commissionTotal,subtotal+delivery).run();
+        const result = await env.DB.prepare("INSERT INTO marketplace_orders (order_number,buyer_id,buyer_name,buyer_phone,delivery_address,payment_method,online_method,transaction_id,payer_name,payer_phone,payment_status,subtotal,delivery_charge,commission_rate,commission_total,grand_total,status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,'pending')")
+          .bind(orderNumber,buyerId,buyerName,buyerPhone,address,paymentMethod,paymentMethod === "online" ? onlineMethod : null,paymentMethod === "online" ? transactionId : null,paymentMethod === "online" ? payerName : null,paymentMethod === "online" ? payerPhone : null,paymentStatus,subtotal,delivery,commissionRate,commissionTotal,subtotal+delivery).run();
         const orderId = Number(result.meta.last_row_id);
         for (const item of orderItems) {
           const commission = item.line * commissionRate / 100;
@@ -2357,7 +2358,7 @@ if(d.success)document.getElementById('f').reset();
       return json({success:true,orders});
     }
     if (method === "GET" && path === "/api/seller/orders") {
-      const rows = await env.DB.prepare("SELECT i.*,o.order_number,o.buyer_name,o.buyer_phone,o.delivery_address,o.payment_method,o.online_method,o.payment_status,o.status AS order_status,o.created_at AS order_created_at FROM marketplace_order_items i JOIN marketplace_orders o ON o.id=i.order_id WHERE i.seller_id=? AND o.status IN ('approved','processing','shipped','delivered') ORDER BY o.id DESC").bind(user.id).all();
+      const rows = await env.DB.prepare("SELECT i.*,o.order_number,o.buyer_name,o.buyer_phone,o.delivery_address,o.payment_method,o.online_method,o.payer_name,o.payer_phone,o.transaction_id,o.payment_status,o.status AS order_status,o.created_at AS order_created_at FROM marketplace_order_items i JOIN marketplace_orders o ON o.id=i.order_id WHERE i.seller_id=? AND o.status IN ('approved','processing','shipped','delivered') ORDER BY o.id DESC").bind(user.id).all();
       return json({success:true,orders:rows.results||[]});
     }
     if (method === "POST" && path === "/api/seller/orders/status") {
