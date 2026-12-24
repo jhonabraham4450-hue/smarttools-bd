@@ -495,7 +495,7 @@ async function requireAdmin(request, env) {
 
 
 
-async async function cloudinarySignature(params, secret) {
+async function cloudinarySignature(params, secret) {
 
   const keys = Object.keys(params).sort();
 
