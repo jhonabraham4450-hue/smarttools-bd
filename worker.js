@@ -2266,6 +2266,53 @@ if(d.success)document.getElementById('f').reset();
 
 
 
+  // Preview-only demo admin password reset. Protected by the separate Preview ADMIN_SETUP_KEY.
+  if (method === "POST" && path === "/api/reset-preview-admin-password") {
+    if (!env.ADMIN_SETUP_KEY) {
+      return json({ success: false, message: "ADMIN_SETUP_KEY secret is missing" }, 500);
+    }
+
+    const suppliedKey = request.headers.get("X-Admin-Setup-Key") || "";
+    if (suppliedKey !== env.ADMIN_SETUP_KEY) {
+      return json({ success: false, message: "Invalid setup key" }, 403);
+    }
+
+    const body = await readJson(request);
+    if (!body) {
+      return json({ success: false, message: "Invalid JSON body" }, 400);
+    }
+
+    const newPassword = String(body.password || "");
+    if (newPassword.length < 12) {
+      return json({ success: false, message: "Password must be at least 12 characters" }, 400);
+    }
+
+    try {
+      const admin = await env.DB.prepare(
+        "SELECT id FROM users WHERE lower(username) = ? AND role = ? LIMIT 1"
+      ).bind("previewadmin", "admin").first();
+
+      if (!admin) {
+        return json({ success: false, message: "Preview demo admin was not found" }, 404);
+      }
+
+      const passwordHash = await hashPassword(newPassword);
+      const result = await env.DB.prepare(
+        "UPDATE users SET password_hash = ? WHERE id = ? AND lower(username) = ? AND role = ?"
+      ).bind(passwordHash, admin.id, "previewadmin", "admin").run();
+
+      if (!result.meta || result.meta.changes !== 1) {
+        return json({ success: false, message: "Preview demo admin password was not updated" }, 500);
+      }
+
+      return json({ success: true, message: "Preview demo admin password updated" });
+    } catch (error) {
+      console.error("Preview demo admin password reset error:", String(error.message || error));
+      return json({ success: false, message: "Preview demo admin password reset failed" }, 500);
+    }
+  }
+
+
   // Marketplace order APIs (separate from ad-posting-fee payments).
   if (path.startsWith("/api/orders") || path.startsWith("/api/seller/orders")) {
     const authorization = request.headers.get("Authorization") || "";
