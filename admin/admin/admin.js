@@ -745,6 +745,10 @@ function openPage(pageId) {
   if (pageId === "settingsPage") {
     loadSettings();
   }
+
+  if (pageId === "homepageContentPage") {
+    loadHomepageContent();
+  }
 }
 
 function initializeAdmin() {
