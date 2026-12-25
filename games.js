@@ -1,0 +1,25 @@
+(()=>{'use strict';
+const $=id=>document.getElementById(id);
+// Tic Tac Toe
+let cells=Array(9).fill(''),turn='X',tttDone=false;
+const wins=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+function drawTtt(){const board=$('tttBoard');board.replaceChildren();cells.forEach((v,i)=>{const b=document.createElement('button');b.className='ttt-cell';b.textContent=v;b.setAttribute('aria-label','Cell '+(i+1)+' '+(v||'empty'));b.disabled=!!v||tttDone;b.addEventListener('click',()=>{if(tttDone||cells[i])return;cells[i]=turn;const win=wins.find(line=>line.every(n=>cells[n]===turn));if(win){tttDone=true;$('tttStatus').textContent=turn+' জিতেছে! 🎉'}else if(cells.every(Boolean)){tttDone=true;$('tttStatus').textContent='ড্র হয়েছে!'}else{turn=turn==='X'?'O':'X';$('tttStatus').textContent=turn+'-এর পালা'}drawTtt()});board.appendChild(b)})}
+$('tttReset').addEventListener('click',()=>{cells=Array(9).fill('');turn='X';tttDone=false;$('tttStatus').textContent='X-এর পালা';drawTtt()});drawTtt();
+// Rock Paper Scissors
+let us=0,cpu=0;const names={rock:'Rock ✊',paper:'Paper ✋',scissors:'Scissors ✌️'};
+document.querySelectorAll('[data-rps]').forEach(b=>b.addEventListener('click',()=>{const a=b.dataset.rps,opts=Object.keys(names),c=opts[Math.floor(Math.random()*3)];let msg='ড্র!';if(a!==c){const win=(a==='rock'&&c==='scissors')||(a==='paper'&&c==='rock')||(a==='scissors'&&c==='paper');if(win)us++;else cpu++;msg=win?'আপনি জিতেছেন! 🎉':'কম্পিউটার জিতেছে!'}$('rpsStatus').textContent='আপনি: '+names[a]+' | কম্পিউটার: '+names[c]+' — '+msg;$('rpsUser').textContent=us;$('rpsCpu').textContent=cpu}));
+$('rpsReset').addEventListener('click',()=>{us=cpu=0;$('rpsUser').textContent='0';$('rpsCpu').textContent='0';$('rpsStatus').textContent='আপনার চাল বেছে নিন'});
+// Memory Match
+const symbols=['🍎','🚀','🎈','🐱','⚽','🌟','🍉','🎵'];let deck=[],first=null,lock=false,moves=0,matched=0;
+function setupMemory(){deck=[...symbols,...symbols].sort(()=>Math.random()-.5);first=null;lock=false;moves=0;matched=0;$('memoryStatus').textContent='জোড়া খুঁজুন · Moves: 0';const board=$('memoryBoard');board.replaceChildren();deck.forEach((s,i)=>{const b=document.createElement('button');b.className='memory-card';b.textContent='?';b.setAttribute('aria-label','Hidden card');b.addEventListener('click',()=>{if(lock||b.classList.contains('open')||b.classList.contains('matched'))return;b.textContent=s;b.classList.add('open');if(first===null){first=i;return}moves++;const other=board.children[first];if(deck[first]===s){b.classList.add('matched');other.classList.add('matched');matched+=2;first=null;if(matched===16)$('memoryStatus').textContent='অভিনন্দন! সব জোড়া মিলেছে 🎉 · Moves: '+moves;else $('memoryStatus').textContent='মিলে গেছে! · Moves: '+moves}else{lock=true;$('memoryStatus').textContent='আবার চেষ্টা করুন · Moves: '+moves;setTimeout(()=>{b.textContent='?';other.textContent='?';b.classList.remove('open');other.classList.remove('open');first=null;lock=false},750)}});board.appendChild(b)})}
+$('memoryReset').addEventListener('click',setupMemory);setupMemory();
+// Snake
+const canvas=$('snakeCanvas'),ctx=canvas.getContext('2d'),size=15,unit=20;let snake,food,dir,nextDir,score,timer=null,alive=false;
+function placeFood(){food={x:Math.floor(Math.random()*unit),y:Math.floor(Math.random()*unit)};if(snake.some(p=>p.x===food.x&&p.y===food.y))placeFood()}
+function paintSnake(){ctx.fillStyle='#0a1222';ctx.fillRect(0,0,300,300);ctx.fillStyle='#8c7cff';snake.forEach(p=>ctx.fillRect(p.x*unit+1,p.y*unit+1,unit-2,unit-2));ctx.fillStyle='#ffca67';ctx.fillRect(food.x*unit+2,food.y*unit+2,unit-4,unit-4);ctx.fillStyle='#eaf0ff';ctx.font='12px Arial';ctx.fillText('Score: '+score,8,14)}
+function stopSnake(msg){alive=false;clearInterval(timer);timer=null;$('snakeStatus').textContent=msg+' · Score: '+score}
+function stepSnake(){dir=nextDir;const head={x:snake[0].x+dir.x,y:snake[0].y+dir.y};if(head.x<0||head.y<0||head.x>=unit||head.y>=unit||snake.some((p,i)=>i>0&&p.x===head.x&&p.y===head.y)){stopSnake('Game Over! আবার খেলুন');return}snake.unshift(head);if(head.x===food.x&&head.y===food.y){score+=10;placeFood()}else snake.pop();paintSnake()}
+function startSnake(){clearInterval(timer);snake=[{x:7,y:7},{x:6,y:7},{x:5,y:7}];dir=nextDir={x:1,y:0};score=0;alive=true;placeFood();$('snakeStatus').textContent='খেলা চলছে!';paintSnake();timer=setInterval(stepSnake,145)}
+function changeDir(d){if(!alive)return;const map={up:{x:0,y:-1},down:{x:0,y:1},left:{x:-1,y:0},right:{x:1,y:0}},v=map[d];if(v&&!(v.x===-dir.x&&v.y===-dir.y))nextDir=v}
+$('snakeStart').addEventListener('click',startSnake);document.querySelectorAll('[data-dir]').forEach(b=>b.addEventListener('click',()=>changeDir(b.dataset.dir)));document.addEventListener('keydown',e=>{const m={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right'};if(m[e.key]&&alive){e.preventDefault();changeDir(m[e.key])}});snake=[{x:7,y:7},{x:6,y:7},{x:5,y:7}];food={x:12,y:10};score=0;paintSnake();
+})();
