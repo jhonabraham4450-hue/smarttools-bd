@@ -77,11 +77,12 @@
       wrap.addEventListener("mouseenter",()=>clearInterval(timer));wrap.addEventListener("mouseleave",restart);
       restart();
     }
+    let tickerElement=null;
     if(tickers.length){
       const ticker=document.createElement("div");ticker.className="home-cms-ticker";ticker.setAttribute("aria-label","Latest updates");
       const tickerItems=tickers.map(x=>'<span class="home-cms-ticker-item"><i></i>'+esc(x.body||x.title)+'</span>').join("");
       ticker.innerHTML='<span class="home-cms-ticker-live"><b></b> LIVE</span><span class="home-cms-ticker-label">NEWS UPDATE</span><div class="home-cms-ticker-window"><div class="home-cms-ticker-track">'+tickerItems+'<span class="home-cms-ticker-duplicate" aria-hidden="true">'+tickerItems+'</span></div></div><span class="home-cms-ticker-brand">SMARTTOOLS BD</span>';
-      const header=document.querySelector(".site-header");if(header)header.insertAdjacentElement("afterend",ticker);
+      tickerElement=ticker;
     }
     if(offers.length){
       const section=document.createElement("section");section.className="home-cms-offers";
@@ -90,6 +91,11 @@
       const updateOfferTimers=()=>{section.querySelectorAll("[data-offer-ends]").forEach(card=>{const out=card.querySelector(".home-cms-offer-countdown");if(!out)return;const end=new Date(card.getAttribute("data-offer-ends")).getTime();if(!Number.isFinite(end)){out.remove();return;}const left=end-Date.now();if(left<=0){out.textContent="Offer ended";card.classList.add("offer-expired");return;}const days=Math.floor(left/86400000),hours=Math.floor(left%86400000/3600000),mins=Math.floor(left%3600000/60000),secs=Math.floor(left%60000/1000);out.textContent="⏳ Ends in "+(days?days+"d ":"")+hours+"h "+mins+"m "+secs+"s";});};
       updateOfferTimers();setInterval(updateOfferTimers,1000);
       const target=document.getElementById("homeCmsSlider")||oldHero;if(target)target.insertAdjacentElement("afterend",section);
+      if(tickerElement)tickerElement.insertAdjacentElement("beforebegin",section);
+    }else if(tickerElement){
+      const target=document.getElementById("homeCmsSlider")||oldHero;
+      if(target)target.insertAdjacentElement("afterend",tickerElement);
+      else{const header=document.querySelector(".site-header");if(header)header.insertAdjacentElement("afterend",tickerElement);}
     }
   }
   fetch(API+"/api/homepage-content",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{if(data&&data.success&&Array.isArray(data.items))render(data.items);}).catch(()=>{});
