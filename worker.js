@@ -2391,7 +2391,7 @@ if(d.success)document.getElementById('f').reset();
         const unit = Number(ad.price); const line = unit * quantity; subtotal += line;
         orderItems.push({ad_id:adId,seller_id:Number(ad.user_id),title:ad.title,category:ad.category,unit,quantity,line});
       }
-      const settings = await env.DB.prepare("SELECT setting_key,setting_value FROM site_settings WHERE setting_key IN ('marketplace_delivery_charge','marketplace_commission_rate','social_1_name','social_1_url','social_2_name','social_2_url','social_3_name','social_3_url','social_4_name','social_4_url','social_5_name','social_5_url','social_6_name','social_6_url')").all();
+      const settings = await env.DB.prepare("SELECT setting_key,setting_value FROM site_settings WHERE setting_key IN ('marketplace_delivery_charge','marketplace_commission_rate','social_1_name','social_1_url','social_1_enabled','social_2_name','social_2_url','social_2_enabled','social_3_name','social_3_url','social_3_enabled','social_4_name','social_4_url','social_4_enabled','social_5_name','social_5_url','social_5_enabled','social_6_name','social_6_url','social_6_enabled')").all();
       const sv = Object.fromEntries((settings.results||[]).map(x=>[x.setting_key,x.setting_value]));
       const delivery = Math.max(0,Number(sv.marketplace_delivery_charge ?? 0)||0);
       const commissionRate = Math.min(30,Math.max(0,Number(sv.marketplace_commission_rate ?? 7)||0));
@@ -2602,16 +2602,22 @@ if(d.success)document.getElementById('f').reset();
 
     social1Name: "social_1_name",
     social1Url: "social_1_url",
+    social1Enabled: "social_1_enabled",
     social2Name: "social_2_name",
     social2Url: "social_2_url",
+    social2Enabled: "social_2_enabled",
     social3Name: "social_3_name",
     social3Url: "social_3_url",
+    social3Enabled: "social_3_enabled",
     social4Name: "social_4_name",
     social4Url: "social_4_url",
+    social4Enabled: "social_4_enabled",
     social5Name: "social_5_name",
     social5Url: "social_5_url",
+    social5Enabled: "social_5_enabled",
     social6Name: "social_6_name",
     social6Url: "social_6_url",
+    social6Enabled: "social_6_enabled",
 
     contactEmail: "contact_email",
 
@@ -2759,7 +2765,7 @@ if(d.success)document.getElementById('f').reset();
           socialLinks: [1,2,3,4,5,6].map(n => ({
             name: String(values["social_" + n + "_name"] || "").trim(),
             url: String(values["social_" + n + "_url"] || "").trim()
-          })).filter(item => item.name && /^https:\/\//i.test(item.url))
+          })).filter((item,n) => item.name && /^https:\/\//i.test(item.url) && values["social_" + (n + 1) + "_enabled"] !== "false")
         }
       });
     } catch (error) {
