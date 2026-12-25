@@ -717,3 +717,8 @@
   .home-cms-ticker-clock small{font-size:7px;letter-spacing:.4px}
   .home-cms-ticker-clock b{font-size:10px}
 }
+
+
+/* Date displayed beneath the live Bangladesh time */
+.home-cms-ticker-clock [data-home-cms-date]{font-size:8px;font-weight:700;line-height:1.1;color:#c2cde2;letter-spacing:.2px}
+@media(max-width:600px){.home-cms-ticker-clock [data-home-cms-date]{font-size:7px}}
