@@ -443,3 +443,65 @@
   .home-cms-offer{grid-template-columns:minmax(0,72%) minmax(0,28%)!important;min-height:170px!important}
   .home-cms-offer-media,.home-cms-offer-media .home-cms-media{min-height:170px!important}
 }
+
+
+/* Definitive Special Offers layout: 75% product image, 25% details.
+   Keep this final block after all legacy compact-card rules. */
+.home-cms-offer-grid{
+  grid-template-columns:minmax(0,1fr)!important;
+  width:100%!important;
+  max-width:1280px!important;
+}
+.home-cms-offer{
+  display:grid!important;
+  grid-template-columns:minmax(0,3fr) minmax(0,1fr)!important;
+  width:100%!important;
+  min-height:230px!important;
+  padding:0!important;
+  gap:0!important;
+  align-items:stretch!important;
+  overflow:hidden!important;
+}
+.home-cms-offer-media{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:230px!important;
+  overflow:hidden!important;
+}
+.home-cms-offer-media .home-cms-media{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:230px!important;
+  max-height:none!important;
+  object-fit:cover!important;
+  object-position:center!important;
+}
+.home-cms-offer .home-cms-copy{
+  display:flex!important;
+  flex-direction:column!important;
+  align-items:flex-start!important;
+  justify-content:center!important;
+  width:auto!important;
+  min-width:0!important;
+  padding:14px!important;
+  overflow-wrap:anywhere!important;
+  text-align:left!important;
+}
+.home-cms-offer:not(:has(.home-cms-offer-media)){
+  grid-template-columns:minmax(0,1fr)!important;
+}
+@media(max-width:700px){
+  .home-cms-offer-grid{grid-template-columns:minmax(0,1fr)!important}
+  .home-cms-offer{grid-template-columns:minmax(0,3fr) minmax(0,1fr)!important;min-height:190px!important}
+  .home-cms-offer-media,.home-cms-offer-media .home-cms-media{min-height:190px!important}
+  .home-cms-offer .home-cms-copy{padding:10px!important}
+}
+@media(max-width:420px){
+  .home-cms-offer{grid-template-columns:minmax(0,3fr) minmax(0,1fr)!important;min-height:170px!important}
+  .home-cms-offer-media,.home-cms-offer-media .home-cms-media{min-height:170px!important}
+  .home-cms-offer .home-cms-copy{padding:8px!important}
+}
