@@ -104,13 +104,14 @@
   }
   function normalizeSocialUrl(value){
     let url=String(value||"").trim();
-    // Accept a Markdown link pasted into the Admin URL field.
-    const marker="](https://";
-    const start=url.lastIndexOf(marker);
-    if(url.startsWith("[") && start>0 && url.endsWith(")")){
-      url=url.slice(start+2,-1).trim();
-    }
-    return url.toLowerCase().startsWith("https://")?url:"";
+    // Accept either a plain URL or Markdown such as [label](https://example.com).
+    const markdown=url.match(/^\s*\[[^\]]*\]\(\s*(https:\/\/[^\s)]+)\s*\)\s*$/i);
+    if(markdown)url=markdown[1];
+    url=url.replace(/^<|>$/g,"").trim();
+    try{
+      const parsed=new URL(url);
+      return parsed.protocol==="https:"?parsed.href:"";
+    }catch(_){return "";}
   }
   function renderSocialLinks(links){
     const grid=document.querySelector(".mini-grid");
