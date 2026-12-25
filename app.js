@@ -308,7 +308,9 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && !backdrop.hidden) closeModal();
 });
 
-$$('.tool-action').forEach((link) => link.addEventListener('click', (event) => {
+$('.tool-action').forEach((link) => link.addEventListener('click', (event) => {
+  // Poster Maker is a public tool; let its real page link open without the login modal.
+  if (link.getAttribute('href') === 'poster-maker.html') return;
   event.preventDefault();
   openModal();
 
