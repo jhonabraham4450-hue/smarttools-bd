@@ -266,6 +266,9 @@
               <label>Ad Type / Placement<select name="ad_type" required>
                 <option value="top_banner">Top Banner</option><option value="slider">Slider Ad</option><option value="popup">Popup Ad</option><option value="floating">Floating Ad</option><option value="in_content">In-Content Ad</option><option value="sidebar">Sidebar Ad</option><option value="video">Video Ad</option><option value="sponsored_tool">Sponsored Tool</option><option value="marketplace">Marketplace Sponsored</option><option value="special_offer">Special Offers Ad</option>
               </select></label>
+              <label>Show On Page<select name="target_page"><option value="all">All Pages</option><option value="home">Homepage Only</option><option value="marketplace">Marketplace Only</option><option value="tools">Tools Pages Only</option></select></label>
+              <label>Device Target<select name="device_target"><option value="all">All Devices</option><option value="mobile">Mobile Only</option><option value="desktop">Desktop Only</option></select></label>
+              <label>Visitor Frequency Limit<input name="frequency_cap" type="number" min="0" max="100" value="0"><small>০ = সীমাহীন; অন্যথায় একজন ভিজিটরকে সর্বোচ্চ কতবার দেখাবে।</small></label>
               <label>Media Type<select name="media_type"><option value="image">Image</option><option value="video">Video</option></select></label>
               <label>Upload Image / Video<input id="displayAdMediaFile" type="file" accept="image/*,video/mp4,video/webm"></label>
               <input type="hidden" name="media_url"><p id="displayAdUploadMessage" class="message"></p>
