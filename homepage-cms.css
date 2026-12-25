@@ -330,3 +330,7 @@
 .home-cms-offer.is-featured:before{content:"FEATURED";position:absolute;z-index:2;top:8px;left:8px;padding:5px 8px;border-radius:5px;background:#f2c45f;color:#251b08;font-size:9px;font-weight:900;letter-spacing:.6px}
 .home-cms-offer.offer-expired{filter:saturate(.65);opacity:.75}
 @media(max-width:760px){.home-cms-offer:hover{transform:none}.home-cms-offer-price b{font-size:15px}.home-cms-offer-discount{font-size:10px;padding:4px 7px}.home-cms-offer-countdown{font-size:9px!important;padding:4px 6px}}
+
+.home-cms-offer-old-price{margin:0 0 2px!important;color:#9eabc1!important;font-size:11px!important}
+.home-cms-offer-old-price s{text-decoration-thickness:2px}
+.home-cms-offer-featured{display:inline-block;margin:0 0 6px;padding:4px 8px;border-radius:5px;background:#f2c45f;color:#251b08;font-size:9px;font-weight:900;letter-spacing:.6px}
