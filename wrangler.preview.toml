@@ -14,3 +14,6 @@ database_id = "bbb0fded-5a41-4304-ad6f-046a95d5dbad"
 
 [vars]
 CLOUDINARY_API_KEY = "579831793686232"
+
+[ai]
+binding = "AI"
