@@ -679,6 +679,10 @@ async function loadHomepageContent() {
 }
 function fillHomepageContent(item){
   const form=$("homepageContentForm");if(!form||!item)return;
+  let offerMeta={};try{const parsed=JSON.parse(item.body||"");if(parsed&&parsed.__smarttoolsOffer===1)offerMeta=parsed;}catch(_){}
+  ["offer_kind","offer_price","offer_discount","offer_coupon"].forEach(k=>{const f=form.elements.namedItem(k);if(f)f.value=offerMeta[k.replace("offer_","")]|| (k==="offer_kind"?"discount":"");});
+  const bodyField=form.elements.namedItem("body");if(bodyField&&offerMeta.__smarttoolsOffer===1)bodyField.value=offerMeta.description||"";
+  const offerFields=$("offerExtraFields");if(offerFields)offerFields.hidden=item.content_type!=="offer";
   ["id","content_type","title","body","template_key","media_url","media_type","button_label","button_url","starts_at","ends_at","sort_order","is_active"].forEach(k=>{
     const field=form.elements.namedItem(k);if(!field)return;
     let value=item[k]??"";
@@ -704,6 +708,10 @@ async function uploadHomepageMedia(file){
 }
 function initializeHomepageCMS(){
   const form=$("homepageContentForm");if(!form)return;
+  const offerFields=$("offerExtraFields");
+  const syncOfferFields=()=>{if(offerFields)offerFields.hidden=form.elements.namedItem("content_type").value!=="offer";};
+  form.elements.namedItem("content_type")?.addEventListener("change",syncOfferFields);
+  syncOfferFields();
   form.addEventListener("submit",async event=>{
     event.preventDefault();
     const field=name=>form.elements.namedItem(name);
@@ -712,7 +720,7 @@ function initializeHomepageCMS(){
       id:value("id"),
       content_type:value("content_type"),
       title:value("title"),
-      body:value("body"),
+      body:(value("content_type")==="offer"?JSON.stringify({__smarttoolsOffer:1,description:value("body"),kind:value("offer_kind")||"discount",price:value("offer_price"),discount:value("offer_discount"),coupon:value("offer_coupon")}):value("body")),
       template_key:value("template_key")||"gradient-purple",
       media_url:value("media_url"),
       media_type:value("media_type")||"none",
