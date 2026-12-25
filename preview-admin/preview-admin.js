@@ -706,10 +706,41 @@ function initializeHomepageCMS(){
   const form=$("homepageContentForm");if(!form)return;
   form.addEventListener("submit",async event=>{
     event.preventDefault();
-    const payload=Object.fromEntries(new FormData(form).entries());
-    payload.is_active=payload.is_active==="true";
-    try{await api("/api/admin/homepage-content",{method:"POST",body:JSON.stringify(payload)});message("homepageContentMessage","Homepage content saved successfully.",true);form.reset();form.elements.namedItem("media_type").value="none";await loadHomepageContent();}
-    catch(error){message("homepageContentMessage",error.message);}
+    const field=name=>form.elements.namedItem(name);
+    const value=name=>String(field(name)?.value??"").trim();
+    const payload={
+      id:value("id"),
+      content_type:value("content_type"),
+      title:value("title"),
+      body:value("body"),
+      template_key:value("template_key")||"gradient-purple",
+      media_url:value("media_url"),
+      media_type:value("media_type")||"none",
+      button_label:value("button_label"),
+      button_url:value("button_url"),
+      starts_at:value("starts_at"),
+      ends_at:value("ends_at"),
+      sort_order:value("sort_order")||"0",
+      is_active:value("is_active")==="true"
+    };
+    if(payload.content_type==="banner"&&!payload.title){
+      message("homepageContentMessage","Banner-এর Title লিখুন। কিছুই Save করা হয়নি।");
+      field("title")?.focus();
+      return;
+    }
+    if(payload.media_url&&!["image","video"].includes(payload.media_type)){
+      message("homepageContentMessage","ছবির URL পাওয়া গেছে, কিন্তু Media Type ঠিক নেই। আবার Upload করুন।");
+      return;
+    }
+    if(payload.media_type!=="none"&&!payload.media_url){
+      message("homepageContentMessage","Upload করা মিডিয়ার URL পাওয়া যায়নি। কিছুই Save করা হয়নি।");
+      return;
+    }
+    try{
+      await api("/api/admin/homepage-content",{method:"POST",body:JSON.stringify(payload)});
+      message("homepageContentMessage","Homepage content saved successfully. ফর্মের তথ্য মুছে ফেলা হয়নি—তালিকায় যাচাই করুন।",true);
+      await loadHomepageContent();
+    }catch(error){message("homepageContentMessage",error.message);}
   });
   $("homepageMediaFile")?.addEventListener("change",async event=>{try{await uploadHomepageMedia(event.target.files?.[0]);}catch(e){message("homepageUploadMessage",e.message);}});
   $("refreshHomepageContent")?.addEventListener("click",loadHomepageContent);
