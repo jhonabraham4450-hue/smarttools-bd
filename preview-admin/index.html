@@ -343,6 +343,14 @@
               </label>
               <label>Title<input name="title" maxlength="160" placeholder="SmartTools BD-তে স্বাগতম"></label>
               <label>Details / Ticker Text<textarea name="body" rows="3" maxlength="2000" placeholder="আপনার অফার বা চলমান সংবাদ লিখুন"></textarea></label>
+              <div id="offerExtraFields" class="settings-group" hidden>
+                <h4>Special Offer Details</h4>
+                <label>Offer Type<select name="offer_kind"><option value="discount">Discount Deal</option><option value="flash">Flash Sale</option><option value="coupon">Coupon Offer</option><option value="delivery">Free Delivery</option></select></label>
+                <label>Original Price<input name="offer_price" type="text" maxlength="40" placeholder="৳ 2,000"></label>
+                <label>Discount / Offer<input name="offer_discount" type="text" maxlength="60" placeholder="50% OFF / ৳200 OFF / Free Delivery"></label>
+                <label>Coupon Code<input name="offer_coupon" type="text" maxlength="40" placeholder="SMARTBD"></label>
+                <p class="settings-note">এই তথ্য শুধু Special Offer কার্ডে দেখাবে।</p>
+              </div>
               <label>Ready-made Design
                 <select name="template_key">
                   <option value="gradient-purple">Purple AI Glow</option>
