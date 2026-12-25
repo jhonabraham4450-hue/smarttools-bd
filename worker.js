@@ -742,6 +742,15 @@ async function handle(request, env) {
       console.error("Poster AI usage check:", String(error.message || error));
       return json({ success:false, message:"AI usage limit system is not ready. Please try again later." },503);
     }
+    const releasePosterUsage = async () => {
+      try {
+        await env.DB.prepare(
+          "UPDATE poster_ai_usage SET generation_count = CASE WHEN generation_count > 0 THEN generation_count - 1 ELSE 0 END WHERE user_id = ? AND usage_date = date('now','+6 hours')"
+        ).bind(posterUserId).run();
+      } catch (releaseError) {
+        console.error("Poster AI quota refund error:", String(releaseError.message || releaseError));
+      }
+    };
     const prompt = "Create a high-quality, visually striking professional poster BACKGROUND image based on this user brief: " +
       userPrompt +
       ". Make it polished, balanced, modern, commercially usable, with clear visual hierarchy and attractive composition. " +
@@ -750,6 +759,7 @@ async function handle(request, env) {
     try {
       const result = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt: prompt.slice(0,2048), steps: 4 });
       if (!result || typeof result.image !== "string" || !result.image) {
+        await releasePosterUsage();
         return json({ success:false, message:"AI did not return an image. Please try a different description." },502);
       }
       const binary = atob(result.image);
@@ -761,6 +771,7 @@ async function handle(request, env) {
         "X-Poster-AI-Remaining":String(Math.max(0,(posterUserId < 0 ? 2 : 5)-Number(usage.generation_count||1)))
       }});
     } catch (error) {
+      await releasePosterUsage();
       console.error("Poster AI generation error:", String(error && error.stack || error));
       return json({ success:false, message:"ছবি তৈরি করা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।" },502);
     }
