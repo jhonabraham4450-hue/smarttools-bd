@@ -102,5 +102,40 @@
       else{const header=document.querySelector(".site-header");if(header)header.insertAdjacentElement("afterend",tickerElement);}
     }
   }
-  fetch(API+"/api/homepage-content",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{if(data&&data.success&&Array.isArray(data.items))render(data.items);}).catch(()=>{});
+  function renderSocialLinks(links){
+    const grid=document.querySelector(".mini-grid");
+    if(!grid)return;
+    const existing=[...grid.querySelectorAll("[data-social-network]")];
+    existing.forEach((card,index)=>{
+      const item=links[index];
+      if(!item){card.hidden=true;return;}
+      card.hidden=false;
+      card.href=item.url;
+      card.target="_blank";
+      card.rel="noopener noreferrer";
+      const label=card.querySelector("span");
+      const icon=card.querySelector("b");
+      const note=card.querySelector("small");
+      if(label)label.textContent=item.name;
+      if(icon)icon.textContent=item.name.trim().slice(0,2).toUpperCase();
+      if(note)note.textContent="Visit official page";
+      card.setAttribute("aria-label",item.name+" official page");
+    });
+    links.slice(3).forEach((item,index)=>{
+      const card=document.createElement("a");
+      card.className=["mini-tool blue","mini-tool pink","mini-tool green"][index%3];
+      card.href=item.url;
+      card.target="_blank";
+      card.rel="noopener noreferrer";
+      card.innerHTML="<b>"+esc(item.name.trim().slice(0,2).toUpperCase())+"</b><span>"+esc(item.name)+"</span><small>Visit official page</small>";
+      card.setAttribute("aria-label",item.name+" official page");
+      grid.appendChild(card);
+    });
+  }
+  fetch(API+"/api/public-settings",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{
+    if(data&&data.success&&data.settings&&Array.isArray(data.settings.socialLinks)){
+      renderSocialLinks(data.settings.socialLinks);
+    }
+  }).catch(()=>{});
+    fetch(API+"/api/homepage-content",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{if(data&&data.success&&Array.isArray(data.items))render(data.items);}).catch(()=>{});
 })();
