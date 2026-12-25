@@ -199,3 +199,94 @@
 .home-cms-offer-coupon{font-size:12px!important;color:#5b35a5;margin:3px 0!important}
 #offerExtraFields{border:1px solid #dbe5f2;border-radius:12px;padding:12px;margin:10px 0;background:#f8fbff}
 #offerExtraFields[hidden]{display:none!important}
+
+
+/* Premium promotional banner typography — Preview branch only */
+.home-cms-slide{
+  background:
+    radial-gradient(ellipse at 50% 0%,rgba(34,139,230,.22),transparent 58%),
+    linear-gradient(180deg,#07152d 0%,#0b1730 58%,#080f20 100%);
+}
+.home-cms-copy{
+  width:min(100% - 32px,1040px);
+  margin:0 auto;
+  padding:clamp(22px,4vw,42px) 18px 18px;
+  text-align:center;
+}
+.home-cms-copy .eyebrow{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  gap:8px;
+  margin:0 auto 12px;
+  padding:7px 13px;
+  border:1px solid rgba(92,190,255,.38);
+  border-radius:999px;
+  background:rgba(29,111,190,.16);
+  color:#8bd7ff;
+  font-size:11px;
+  font-weight:900;
+  letter-spacing:1.5px;
+}
+.home-cms-copy h2{
+  max-width:980px;
+  margin:0 auto 12px;
+  color:#fff;
+  font-size:clamp(27px,4.6vw,54px);
+  font-weight:900;
+  line-height:1.08;
+  letter-spacing:-1.2px;
+  text-wrap:balance;
+  text-shadow:0 5px 26px rgba(31,145,255,.22);
+  animation:homeCmsTitleIn .7s ease both;
+}
+.home-cms-copy p{
+  max-width:760px;
+  margin:0 auto 20px;
+  color:#c8d8ee;
+  font-size:clamp(14px,1.55vw,18px);
+  font-weight:450;
+  line-height:1.75;
+  text-wrap:pretty;
+  animation:homeCmsDescriptionIn .85s ease both;
+}
+.home-cms-copy .home-cms-cta{
+  min-height:46px;
+  align-items:center;
+  justify-content:center;
+  padding:12px 24px;
+  border:1px solid rgba(125,207,255,.72);
+  border-radius:12px;
+  background:linear-gradient(110deg,#0879d8,#3859d8 58%,#6946d8);
+  color:#fff;
+  font-size:14px;
+  font-weight:850;
+  letter-spacing:.2px;
+  box-shadow:0 9px 26px rgba(20,112,225,.28),inset 0 1px rgba(255,255,255,.22);
+  transition:transform .2s ease,box-shadow .2s ease,filter .2s ease;
+  animation:homeCmsDescriptionIn 1s ease both;
+}
+.home-cms-copy .home-cms-cta:hover{
+  transform:translateY(-2px);
+  filter:brightness(1.1);
+  box-shadow:0 13px 32px rgba(20,112,225,.4);
+}
+@keyframes homeCmsTitleIn{
+  from{opacity:0;transform:translateY(13px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@keyframes homeCmsDescriptionIn{
+  from{opacity:0;transform:translateY(9px)}
+  to{opacity:1;transform:translateY(0)}
+}
+@media(max-width:600px){
+  .home-cms-copy{width:100%;padding:20px 17px 14px}
+  .home-cms-copy .eyebrow{margin-bottom:10px;padding:6px 10px;font-size:9px;letter-spacing:1.1px}
+  .home-cms-copy h2{font-size:clamp(25px,7.2vw,34px);line-height:1.12;letter-spacing:-.6px;margin-bottom:9px}
+  .home-cms-copy p{font-size:13px;line-height:1.6;margin-bottom:15px}
+  .home-cms-copy .home-cms-cta{min-height:42px;padding:10px 19px;font-size:13px}
+}
+@media(prefers-reduced-motion:reduce){
+  .home-cms-copy h2,.home-cms-copy p,.home-cms-copy .home-cms-cta{animation:none}
+  .home-cms-copy .home-cms-cta{transition:none}
+}
