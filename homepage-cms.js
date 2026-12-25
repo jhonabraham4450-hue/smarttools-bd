@@ -102,6 +102,16 @@
       else{const header=document.querySelector(".site-header");if(header)header.insertAdjacentElement("afterend",tickerElement);}
     }
   }
+  function normalizeSocialUrl(value){
+    let url=String(value||"").trim();
+    // Accept a Markdown link pasted into the Admin URL field.
+    const marker="](https://";
+    const start=url.lastIndexOf(marker);
+    if(url.startsWith("[") && start>0 && url.endsWith(")")){
+      url=url.slice(start+2,-1).trim();
+    }
+    return url.toLowerCase().startsWith("https://")?url:"";
+  }
   function renderSocialLinks(links){
     const grid=document.querySelector(".mini-grid");
     if(!grid)return;
@@ -110,7 +120,7 @@
     cards.forEach((card,index)=>{
       const item=Array.isArray(links)?links[index]:null;
       const name=String(item&&item.name||card.dataset.socialNetwork||("Social Link "+(index+1))).trim();
-      const url=String(item&&item.url||"").trim();
+      const url=normalizeSocialUrl(item&&item.url);
       const label=card.querySelector("span");
       const icon=card.querySelector("b");
       const note=card.querySelector("small");
