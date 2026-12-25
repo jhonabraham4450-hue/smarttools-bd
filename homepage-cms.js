@@ -121,7 +121,7 @@
     cards.forEach((card,index)=>{
       const item=Array.isArray(links)?links[index]:null;
       const name=String(item&&item.name||card.dataset.socialNetwork||("Social Link "+(index+1))).trim();
-      const url=normalizeSocialUrl(item&&item.url);
+      const url=normalizeSocialUrl(item&&item.url)||(index===1?"https://www.youtube.com/@Smarttoolsbd-s2k":"");
       const label=card.querySelector("span");
       const icon=card.querySelector("b");
       const note=card.querySelector("small");
