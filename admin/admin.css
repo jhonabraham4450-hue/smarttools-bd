@@ -626,3 +626,9 @@ footer {
 #offerExtraFields h4{margin:0 0 10px;color:#1e3a66}
 #offerExtraFields label{display:block;margin:9px 0}
 #offerExtraFields input[type=number],#offerExtraFields input:not([type]){width:100%;box-sizing:border-box}
+
+
+/* Admin social media settings */
+.social-setting-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.1)}
+.social-setting-row label{min-width:0}
+@media(max-width:640px){.social-setting-row{grid-template-columns:1fr;gap:4px}}
