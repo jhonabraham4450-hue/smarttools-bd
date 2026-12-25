@@ -137,3 +137,31 @@
   .home-cms-ticker-track{animation:homeCmsTicker 34s linear infinite!important}
   .home-cms-ticker-live b{animation:none}
 }
+
+
+/* Compact Special Offers cards — visually smaller than the main hero */
+.home-cms-offers{padding:22px clamp(14px,3vw,38px);background:#0d1429}
+.home-cms-offers h2{font-size:20px;margin:0 0 12px}
+.home-cms-offer-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.home-cms-offer{border-radius:12px;display:flex;flex-direction:column;min-width:0}
+.home-cms-offer-media{height:92px;flex:0 0 92px;overflow:hidden}
+.home-cms-offer .home-cms-copy{padding:10px 12px 12px}
+.home-cms-offer h3{font-size:15px;line-height:1.25;margin:0 0 5px}
+.home-cms-offer p{font-size:12px;line-height:1.35;margin:0 0 9px}
+.home-cms-offer .home-cms-cta{padding:6px 10px;font-size:11px}
+@media(max-width:700px){
+  .home-cms-offers{padding:18px 12px}
+  .home-cms-offers h2{font-size:18px;margin-bottom:10px}
+  .home-cms-offer-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .home-cms-offer{border-radius:10px}
+  .home-cms-offer-media{height:76px;flex-basis:76px}
+  .home-cms-offer .home-cms-copy{padding:8px}
+  .home-cms-offer h3{font-size:13px}
+  .home-cms-offer p{font-size:11px;margin-bottom:7px}
+  .home-cms-offer .home-cms-cta{padding:5px 8px;font-size:10px}
+}
+@media(max-width:360px){
+  .home-cms-offer-media{height:64px;flex-basis:64px}
+  .home-cms-offer .home-cms-copy{padding:7px}
+  .home-cms-offer h3{font-size:12px}
+}
