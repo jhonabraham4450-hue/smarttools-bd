@@ -124,6 +124,7 @@
           <button class="nav-btn" data-page="usersPage">Users</button>
           <button class="nav-btn" data-page="historyPage">Login History</button>
           <button class="nav-btn" data-page="adsPage">Advertisements</button>
+          <button class="nav-btn" data-page="displayAdsPage">Display Ads</button>
           <button class="nav-btn" data-page="ordersPage">Orders</button>
           <button class="nav-btn" data-page="paymentsPage">Payments</button>
           <button class="nav-btn" data-page="revenuePage">Revenue</button>
@@ -253,6 +254,34 @@
               </tbody>
             </table>
           </div>
+        </section>
+
+        <section id="displayAdsPage" class="admin-page" hidden>
+          <h3>Website Display Ads Management</h3>
+          <p>Marketplace Advertisements থেকে আলাদা। এখানে ওয়েবসাইটের Banner, Popup, Floating, Video ও Sponsored Ads পরিচালনা করুন।</p>
+          <form id="displayAdForm">
+            <input type="hidden" name="id">
+            <div class="settings-group">
+              <label>Ad Title<input name="title" maxlength="160" required placeholder="যেমন: ঈদ স্পেশাল অফার"></label>
+              <label>Ad Type / Placement<select name="ad_type" required>
+                <option value="top_banner">Top Banner</option><option value="slider">Slider Ad</option><option value="popup">Popup Ad</option><option value="floating">Floating Ad</option><option value="in_content">In-Content Ad</option><option value="sidebar">Sidebar Ad</option><option value="video">Video Ad</option><option value="sponsored_tool">Sponsored Tool</option><option value="marketplace">Marketplace Sponsored</option><option value="special_offer">Special Offers Ad</option>
+              </select></label>
+              <label>Media Type<select name="media_type"><option value="image">Image</option><option value="video">Video</option></select></label>
+              <label>Upload Image / Video<input id="displayAdMediaFile" type="file" accept="image/*,video/mp4,video/webm" required></label>
+              <input type="hidden" name="media_url"><p id="displayAdUploadMessage" class="message"></p>
+              <label>Click Destination URL<input name="target_url" maxlength="500" placeholder="/marketplace অথবা https://example.com"></label>
+              <label>Advertiser Name<input name="advertiser_name" maxlength="160" placeholder="ঐচ্ছিক"></label>
+              <label>Ad Fee (৳)<input name="fee_amount" type="number" min="0" step="0.01" value="0"></label>
+              <label>Payment Status<select name="payment_status"><option value="pending">Pending</option><option value="paid">Paid</option><option value="not_required">Not Required</option><option value="rejected">Rejected</option></select></label>
+              <label>Start Date / Time<input name="starts_at" type="datetime-local"></label>
+              <label>End Date / Time<input name="ends_at" type="datetime-local"></label>
+              <label>Publish Status<select name="is_active"><option value="true">Published</option><option value="false">Unpublished</option></select></label>
+            </div>
+            <div class="settings-actions"><button type="submit">Save Display Ad</button><button type="button" class="refresh-btn" id="resetDisplayAd">New Ad / Clear</button><button type="button" class="refresh-btn" id="refreshDisplayAds">Refresh Ads</button></div>
+            <p id="displayAdsMessage" class="message" role="status"></p>
+          </form>
+          <h4 class="revenue-subtitle">Saved Display Ads &amp; Performance</h4>
+          <div class="table-container"><table><thead><tr><th>Ad</th><th>Placement</th><th>Views</th><th>Clicks</th><th>Fee / Payment</th><th>Status</th><th>Action</th></tr></thead><tbody id="displayAdsTableBody"><tr><td colspan="7">No display ads loaded.</td></tr></tbody></table></div>
         </section>
 
         <section id="ordersPage" class="admin-page" hidden>
