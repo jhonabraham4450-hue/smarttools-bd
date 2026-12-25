@@ -23,6 +23,16 @@
   function render(items){
     const banners=items.filter(x=>x.content_type==="banner" && String(x.title||"").trim()).slice(0,10);
     const offers=items.filter(x=>x.content_type==="offer");
+  function offerData(body){
+    const raw=String(body||"").trim();
+    if(!raw)return {description:""};
+    try{const p=JSON.parse(raw);if(p&&p.__smarttoolsOffer===1)return p;}catch(_){}
+    const start=raw.indexOf("{");
+    const end=raw.lastIndexOf("}");
+    if(start>=0&&end>start){try{const p=JSON.parse(raw.slice(start,end+1));if(p&&p.__smarttoolsOffer===1)return p;}catch(_){}}
+    if(raw.startsWith("__smarttoolsOffer")){try{const p=JSON.parse("{"+raw);if(p&&p.__smarttoolsOffer===1)return p;}catch(_){}}
+    return {description:raw};
+  }
     const tickers=items.filter(x=>x.content_type==="ticker");
     const oldHero=document.querySelector("main > .hero");
     if(banners.length&&oldHero){
@@ -45,7 +55,7 @@
     }
     if(offers.length){
       const section=document.createElement("section");section.className="home-cms-offers";
-      section.innerHTML='<h2>🎁 Special Offers</h2><div class="home-cms-offer-grid">'+offers.map(x=>{let d={description:x.body||""};try{const p=JSON.parse(x.body||"");if(p&&p.__smarttoolsOffer===1)d=p;}catch(_){}return '<article class="home-cms-offer">'+(x.media_url?'<div class="home-cms-offer-media">'+mediaMarkup(x)+'</div>':'')+'<div class="home-cms-copy"><h3>'+esc(x.title)+'</h3>'+(d.discount?'<strong class="home-cms-offer-discount">'+esc(d.discount)+'</strong>':'')+(d.price?'<p class="home-cms-offer-price">Price: '+esc(d.price)+'</p>':'')+'<p>'+esc(d.description||"")+'</p>'+(d.coupon?'<p class="home-cms-offer-coupon">Code: <b>'+esc(d.coupon)+'</b></p>':'')+(x.button_label?'<a class="home-cms-cta" href="'+esc(x.button_url||"#")+'">'+esc(x.button_label)+'</a>':'')+'</div></article>';}).join("")+'</div>';
+      section.innerHTML='<h2>🎁 Special Offers</h2><div class="home-cms-offer-grid">'+offers.map(x=>{const d=offerData(x.body);return '<article class="home-cms-offer">'+(x.media_url?'<div class="home-cms-offer-media">'+mediaMarkup(x)+'</div>':'')+'<div class="home-cms-copy"><h3>'+esc(x.title)+'</h3>'+(d.discount?'<strong class="home-cms-offer-discount">'+esc(d.discount)+'</strong>':'')+(d.price?'<p class="home-cms-offer-price">Price: '+esc(d.price)+'</p>':'')+'<p>'+esc(d.description||"")+'</p>'+(d.coupon?'<p class="home-cms-offer-coupon">Code: <b>'+esc(d.coupon)+'</b></p>':'')+(x.button_label?'<a class="home-cms-cta" href="'+esc(x.button_url||"#")+'">'+esc(x.button_label)+'</a>':'')+'</div></article>';}).join("")+'</div>';
       const target=document.getElementById("homeCmsSlider")||oldHero;if(target)target.insertAdjacentElement("afterend",section);
     }
   }
