@@ -29,10 +29,11 @@ $('aiGenerate').addEventListener('click',async()=>{
  const prompt=$('aiPrompt').value.trim(),button=$('aiGenerate'),notice=$('aiNotice');
  if(prompt.length<8){notice.textContent='দয়া করে অন্তত ৮ অক্ষরে আপনার পোস্টারের বর্ণনা লিখুন।';return}
  const token=localStorage.getItem('smarttools_token');
- if(!token){notice.textContent='AI দিয়ে পোস্টার বানাতে আগে SmartTools BD অ্যাকাউন্টে Login করুন।';return}
- button.disabled=true;button.textContent='AI ডিজাইন তৈরি করছে...';notice.textContent='আপনার বর্ণনা অনুযায়ী AI ছবি তৈরি করছে। কয়েক মুহূর্ত অপেক্ষা করুন...';
+ button.disabled=true;button.textContent='AI ডিজাইন তৈরি করছে...';notice.textContent='আপনার বর্ণনা অনুযায়ী AI ছবি তৈরি হচ্ছে। Guest-রা প্রতিদিন ২টি এবং Login করা ব্যবহারকারীরা ৫টি AI generation পাবেন।';
  try{
-  const response=await fetch(API_BASE+'/api/poster/generate',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+token},body:JSON.stringify({prompt})});
+  const headers={'Content-Type':'application/json'};
+  if(token)headers.Authorization='Bearer '+token;
+  const response=await fetch(API_BASE+'/api/poster/generate',{method:'POST',headers,body:JSON.stringify({prompt})});
   if(!response.ok){let data={};try{data=await response.json()}catch(_){}throw new Error(data.message||'AI ছবি তৈরি করা যায়নি।')}
   const blob=await response.blob();if(!blob.type.startsWith('image/'))throw new Error('AI থেকে সঠিক ছবি পাওয়া যায়নি।');
   if(generatedUrl)URL.revokeObjectURL(generatedUrl);generatedUrl=URL.createObjectURL(blob);
