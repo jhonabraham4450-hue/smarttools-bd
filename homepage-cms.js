@@ -5,15 +5,15 @@
   function trustedMediaUrl(value, mediaType){
     try{
       const u=new URL(String(value||""));
-      const typePath=mediaType==="image" ? "/atr8qtjo/image/upload/" : mediaType==="video" ? "/atr8qtjo/video/upload/" : "";
-      return u.protocol==="https:" && u.hostname==="res.cloudinary.com" && !u.username && !u.password && !u.port && !!typePath && u.pathname.startsWith(typePath) ? u.href : "";
+      const typePath=mediaType==="image" ? "/image/upload/" : mediaType==="video" ? "/video/upload/" : "";
+      return u.protocol==="https:" && u.hostname==="res.cloudinary.com" && !u.username && !u.password && !u.port && !!typePath && u.pathname.includes(typePath) ? u.href : "";
     }catch(_){return "";}
   }
   function mediaMarkup(item){
     const url=trustedMediaUrl(item.media_url,item.media_type);
     if(!url)return '<div class="home-cms-media-placeholder"><span>SMARTTOOLS BD</span><small>Promotional media coming soon</small></div>';
     if(item.media_type==="video"){
-      return '<video class="home-cms-media" autoplay muted loop playsinline controls preload="metadata"><source src="'+esc(url)+'" type="video/mp4"></video>';
+      return '<video class="home-cms-media" src="'+esc(url)+'" autoplay muted loop playsinline controls preload="metadata"></video>';
     }
     if(item.media_type==="image"){
       return '<img class="home-cms-media" src="'+esc(url)+'" alt="'+esc(item.title||"SmartTools BD promotion")+'" loading="lazy" referrerpolicy="no-referrer">';
