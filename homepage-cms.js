@@ -20,6 +20,16 @@
     }
     return '<div class="home-cms-media-placeholder"><span>SMARTTOOLS BD</span></div>';
   }
+  function offerButtonUrl(item){
+    const raw=String(item.button_url||"").trim();
+    if(!raw||raw==="/marketplace"||raw==="marketplace")return "#marketplace";
+    if(raw.startsWith("#"))return raw;
+    if(raw.startsWith("/"))return raw;
+    try{
+      const url=new URL(raw);
+      return url.protocol==="https:"?url.href:"#marketplace";
+    }catch(_){return "#marketplace";}
+  }
   function render(items){
     const banners=items.filter(x=>x.content_type==="banner" && String(x.title||"").trim()).slice(0,10);
     const offers=items.filter(x=>x.content_type==="offer");
@@ -75,7 +85,7 @@
     }
     if(offers.length){
       const section=document.createElement("section");section.className="home-cms-offers";
-      section.innerHTML='<h2>🎁 Special Offers</h2><div class="home-cms-offer-grid">'+offers.map(x=>{const d=offerData(x.body);return '<article class="home-cms-offer">'+(x.media_url?'<div class="home-cms-offer-media">'+mediaMarkup(x)+'</div>':'')+'<div class="home-cms-copy"><h3>'+esc(x.title)+'</h3>'+(d.discount?'<strong class="home-cms-offer-discount">'+esc(d.discount)+'</strong>':'')+(d.price?'<p class="home-cms-offer-price">Price: '+esc(d.price)+'</p>':'')+'<p>'+esc(d.description||"")+'</p>'+(d.coupon?'<p class="home-cms-offer-coupon">Code: <b>'+esc(d.coupon)+'</b></p>':'')+(x.button_label?'<a class="home-cms-cta" href="'+esc(x.button_url||"#")+'">'+esc(x.button_label)+'</a>':'')+'</div></article>';}).join("")+'</div>';
+      section.innerHTML='<h2>🎁 Special Offers</h2><div class="home-cms-offer-grid">'+offers.map(x=>{const d=offerData(x.body);return '<article class="home-cms-offer">'+(x.media_url?'<div class="home-cms-offer-media">'+mediaMarkup(x)+'</div>':'')+'<div class="home-cms-copy"><h3>'+esc(x.title)+'</h3>'+(d.discount?'<strong class="home-cms-offer-discount">'+esc(d.discount)+'</strong>':'')+(d.price?'<p class="home-cms-offer-price">Price: '+esc(d.price)+'</p>':'')+'<p>'+esc(d.description||"")+'</p>'+(d.coupon?'<p class="home-cms-offer-coupon">Code: <b>'+esc(d.coupon)+'</b></p>':'')+(x.button_label?'<a class="home-cms-cta" href="'+esc(offerButtonUrl(x))+'">'+esc(x.button_label)+'</a>':'')+'</div></article>';}).join("")+'</div>';
       const target=document.getElementById("homeCmsSlider")||oldHero;if(target)target.insertAdjacentElement("afterend",section);
     }
   }
