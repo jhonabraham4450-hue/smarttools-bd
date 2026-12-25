@@ -2523,7 +2523,7 @@ if(d.success)document.getElementById('f').reset();
   if (method === "GET" && path === "/api/display-ads") {
     try {
       const result = await env.DB.prepare(
-        "SELECT d.id,d.title,d.ad_type,d.media_type,d.media_url,d.target_url,d.starts_at,d.ends_at,COALESCE(t.target_page,'all') AS target_page,COALESCE(t.device_target,'all') AS device_target,COALESCE(t.frequency_cap,0) AS frequency_cap FROM display_ads d LEFT JOIN display_ad_targeting t ON t.ad_id=d.id WHERE d.is_active=1 AND d.payment_status IN ('not_required','paid') AND (d.starts_at IS NULL OR d.starts_at='' OR d.starts_at<=datetime('now','+6 hours')) AND (d.ends_at IS NULL OR d.ends_at='' OR d.ends_at>=datetime('now','+6 hours')) ORDER BY d.id DESC LIMIT 100"
+        "SELECT d.id,d.title,d.ad_type,d.media_type,d.media_url,d.target_url,d.starts_at,d.ends_at,COALESCE(t.target_page,'all') AS target_page,COALESCE(t.device_target,'all') AS device_target,COALESCE(t.frequency_cap,0) AS frequency_cap,COALESCE(x.duration_days,0) AS duration_days FROM display_ads d LEFT JOIN display_ad_targeting t ON t.ad_id=d.id LEFT JOIN display_ad_durations x ON x.ad_id=d.id WHERE d.is_active=1 AND d.payment_status IN ('not_required','paid') AND (d.starts_at IS NULL OR d.starts_at='' OR d.starts_at<=datetime('now','+6 hours')) AND (d.ends_at IS NULL OR d.ends_at='' OR d.ends_at>=datetime('now','+6 hours')) ORDER BY d.id DESC LIMIT 100"
       ).all();
       return json({success:true,ads:result.results||[]},200);
     } catch (error) {
@@ -2577,7 +2577,7 @@ if(d.success)document.getElementById('f').reset();
   // Display Ads Management (separate from Marketplace advertisements).
   if (method === "GET" && path === "/api/admin/display-ads") {
     try {
-      const result=await env.DB.prepare("SELECT d.*,COALESCE(t.target_page,'all') AS target_page,COALESCE(t.device_target,'all') AS device_target,COALESCE(t.frequency_cap,0) AS frequency_cap FROM display_ads d LEFT JOIN display_ad_targeting t ON t.ad_id=d.id ORDER BY d.id DESC LIMIT 500").all();
+      const result=await env.DB.prepare("SELECT d.*,COALESCE(t.target_page,'all') AS target_page,COALESCE(t.device_target,'all') AS device_target,COALESCE(t.frequency_cap,0) AS frequency_cap,COALESCE(x.duration_days,0) AS duration_days FROM display_ads d LEFT JOIN display_ad_targeting t ON t.ad_id=d.id LEFT JOIN display_ad_durations x ON x.ad_id=d.id ORDER BY d.id DESC LIMIT 500").all();
       return json({success:true,ads:result.results||[]});
     } catch(error) { return json({success:false,message:"Display Ads table is not ready. Apply the Preview migration."},503); }
   }
@@ -2595,13 +2595,14 @@ if(d.success)document.getElementById('f').reset();
     const targetPage=String(body?.target_page||"all");
     const deviceTarget=String(body?.device_target||"all");
     const frequencyCap=Math.max(0,Math.min(100,Math.floor(Number(body?.frequency_cap)||0)));
+    const durationDays=Number(body?.duration_days)||0;
     const fee=Math.max(0,Number(body?.fee_amount)||0);
     const payment=["not_required","pending","paid","rejected"].includes(String(body?.payment_status))?String(body.payment_status):"pending";
     const active=body?.is_active===false||String(body?.is_active)==="false"||String(body?.is_active)==="0"?0:1;
     const types=["top_banner","slider","popup","floating","in_content","sidebar","video","sponsored_tool","marketplace","special_offer"];
     let mediaValid=false;
     try { const u=new URL(mediaUrl); mediaValid=u.protocol==="https:"&&u.hostname==="res.cloudinary.com"&&((mediaType==="image"&&u.pathname.startsWith("/atr8qtjo/image/upload/"))||(mediaType==="video"&&u.pathname.startsWith("/atr8qtjo/video/upload/"))); } catch(_) {}
-    if(!title||title.length>160||!types.includes(type)||!["image","video"].includes(mediaType)||!mediaValid||targetUrl.length>500||advertiser.length>160||!["all","home","marketplace","tools"].includes(targetPage)||!["all","mobile","desktop"].includes(deviceTarget)||!Number.isFinite(fee)||fee>100000000|| (targetUrl&&!/^(https:\/\/|\/|#)/i.test(targetUrl))) return json({success:false,message:"সব তথ্য ঠিকভাবে দিন। ছবি/ভিডিও Cloudinary upload হতে হবে এবং Link HTTPS বা internal path হতে হবে।"},400);
+    if(!title||title.length>160||!types.includes(type)||!["image","video"].includes(mediaType)||!mediaValid||targetUrl.length>500||advertiser.length>160||!["all","home","marketplace","tools"].includes(targetPage)||!["all","mobile","desktop"].includes(deviceTarget)||![0,7,15,30].includes(durationDays)||!Number.isFinite(fee)||fee>100000000|| (targetUrl&&!/^(https:\/\/|\/|#)/i.test(targetUrl))) return json({success:false,message:"সব তথ্য ঠিকভাবে দিন। ছবি/ভিডিও Cloudinary upload হতে হবে এবং Link HTTPS বা internal path হতে হবে।"},400);
     try {
       let savedId=id;
       if(id) {
@@ -2611,6 +2612,7 @@ if(d.success)document.getElementById('f').reset();
         savedId=Number(inserted.meta.last_row_id);
       }
       await env.DB.prepare("INSERT INTO display_ad_targeting (ad_id,target_page,device_target,frequency_cap) VALUES (?,?,?,?) ON CONFLICT(ad_id) DO UPDATE SET target_page=excluded.target_page,device_target=excluded.device_target,frequency_cap=excluded.frequency_cap,updated_at=CURRENT_TIMESTAMP").bind(savedId,targetPage,deviceTarget,frequencyCap).run();
+      await env.DB.prepare("INSERT INTO display_ad_durations (ad_id,duration_days) VALUES (?,?) ON CONFLICT(ad_id) DO UPDATE SET duration_days=excluded.duration_days,updated_at=CURRENT_TIMESTAMP").bind(savedId,durationDays).run();
       return json({success:true,message:id?"Display Ad updated.":"Display Ad created."});
     } catch(error) { console.error("Display ad save:",String(error.message||error)); return json({success:false,message:"Display Ad save হয়নি। Preview migration হয়েছে কি না দেখুন।"},503); }
   }
