@@ -311,3 +311,22 @@
  .home-cms-offer-media,.home-cms-offer-media .home-cms-media{min-height:112px}
  .home-cms-offer .home-cms-copy{padding:8px}
 }
+
+
+/* Premium Special Offers styling for every current and future offer */
+.home-cms-offer{position:relative;border:1px solid rgba(128,166,230,.32);border-radius:15px;background:linear-gradient(145deg,#1a2a4c,#101a31);box-shadow:0 9px 24px #0004;transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease}
+.home-cms-offer:hover{transform:translateY(-3px);border-color:#65b8ff;box-shadow:0 14px 30px #0006}
+.home-cms-offer-media{background:#080e1d}
+.home-cms-offer-media .home-cms-media{transition:transform .35s ease}
+.home-cms-offer:hover .home-cms-offer-media .home-cms-media{transform:scale(1.045)}
+.home-cms-offer-discount{display:inline-flex;align-items:center;width:max-content;margin:2px 0 7px;padding:5px 10px;border-radius:7px;background:linear-gradient(110deg,#ff3158,#ff7a35);color:#fff;font-size:12px;font-weight:900;letter-spacing:.4px;box-shadow:0 4px 12px #ff315833}
+.home-cms-offer-price{color:#aebed8!important;font-size:12px!important}
+.home-cms-offer-price b{color:#fff;font-size:18px}
+.home-cms-offer-coupon{display:flex;align-items:center;flex-wrap:wrap;gap:7px;color:#f7d58a!important}
+.home-cms-coupon-copy{border:1px solid #e7bd62;border-radius:6px;padding:4px 9px;background:#392d19;color:#ffe3a3;font-size:10px;font-weight:800;cursor:pointer}
+.home-cms-offer-countdown{display:inline-block!important;width:max-content;margin:0 0 9px!important;padding:5px 8px;border:1px solid #e6a34b66;border-radius:6px;background:#392819;color:#ffd18a!important;font-size:10px!important;font-weight:800}
+.home-cms-offer .home-cms-cta{min-height:34px;align-items:center;justify-content:center;border:1px solid #78baff;background:linear-gradient(110deg,#0879d8,#4059d8);box-shadow:0 5px 14px #126bd044}
+.home-cms-offer.is-featured{border-color:#f1c76c;box-shadow:0 0 0 1px #f1c76c55,0 10px 28px #0005}
+.home-cms-offer.is-featured:before{content:"FEATURED";position:absolute;z-index:2;top:8px;left:8px;padding:5px 8px;border-radius:5px;background:#f2c45f;color:#251b08;font-size:9px;font-weight:900;letter-spacing:.6px}
+.home-cms-offer.offer-expired{filter:saturate(.65);opacity:.75}
+@media(max-width:760px){.home-cms-offer:hover{transform:none}.home-cms-offer-price b{font-size:15px}.home-cms-offer-discount{font-size:10px;padding:4px 7px}.home-cms-offer-countdown{font-size:9px!important;padding:4px 6px}}
