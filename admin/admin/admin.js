@@ -753,9 +753,79 @@ function renderDisplayAds(){
  body.querySelectorAll('[data-display-delete]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm('এই Display Ad মুছে ফেলবেন?'))return;try{await api('/api/admin/display-ads?id='+b.dataset.displayDelete,{method:'DELETE'});await loadDisplayAds();message('displayAdsMessage','Display Ad deleted.',true);}catch(e){message('displayAdsMessage',e.message);}}));
 }
 async function loadDisplayAds(){message('displayAdsMessage','Loading display ads...');try{const r=await api('/api/admin/display-ads');displayAdsData=r.ads||[];renderDisplayAds();message('displayAdsMessage','Display Ads loaded.',true);}catch(e){message('displayAdsMessage',e.message);}}
+
+let displayPackageData=[];
+let advertiserRequestsData=[];
+async function loadDisplayPackagePricing(){
+ try{
+  const r=await api('/api/admin/display-ad-packages');displayPackageData=r.packages||[];
+  const byDays=days=>displayPackageData.find(x=>Number(x.duration_days)===days);
+  [7,15,30].forEach(days=>{const p=byDays(days),el=$('displayPackage'+days+'Price');if(el&&p)el.value=Number(p.price||0);});
+  message('displayPackageMessage','Package pricing loaded.',true);
+ }catch(e){message('displayPackageMessage',e.message);}
+}
+async function saveDisplayPackagePricing(){
+ try{
+  if(!displayPackageData.length)await loadDisplayPackagePricing();
+  const packages=[7,15,30].map(days=>{const p=displayPackageData.find(x=>Number(x.duration_days)===days);return {id:p?.id,price:Number($('displayPackage'+days+'Price').value)};});
+  if(packages.some(x=>!x.id||!Number.isFinite(x.price)||x.price<0))throw new Error('প্রতিটি প্যাকেজের সঠিক মূল্য দিন।');
+  const r=await api('/api/admin/display-ad-packages',{method:'POST',body:JSON.stringify({packages})});
+  message('displayPackageMessage',r.message||'Package prices saved.',true);
+  await loadDisplayPackagePricing();
+ }catch(e){message('displayPackageMessage',e.message);}
+}
+function renderAdvertiserRequests(){
+ const body=$('displayAdvertiserRequestsBody');if(!body)return;
+ if(!advertiserRequestsData.length){body.innerHTML='<tr><td colspan="7">এখনো কোনো Advertiser Request নেই।</td></tr>';return;}
+ body.innerHTML=advertiserRequestsData.map(r=>{
+  const views=Number(r.views||0),clicks=Number(r.clicks||0),ctr=views?(clicks/views*100).toFixed(2)+'%':'0.00%';
+  const paid=Number(r.fee_amount||0)===0||r.payment_status==='paid';
+  let actions='';
+  if(r.request_status==='pending'){
+   if(Number(r.fee_amount)>0&&r.payment_status==='pending')actions+='<button type="button" class="action-btn" data-advertiser-action="verify_paid" data-id="'+r.id+'">Verify Paid</button> ';
+   if(paid)actions+='<button type="button" class="action-btn" data-advertiser-action="approve" data-id="'+r.id+'">Approve</button> ';
+   actions+='<button type="button" class="action-btn danger" data-advertiser-action="reject" data-id="'+r.id+'">Reject</button>';
+  }else if(r.request_status==='approved')actions+='Published #'+safe(r.display_ad_id||'');
+  else actions+='Rejected';
+  return '<tr><td>'+safe(r.title)+'<br><small>'+safe(r.ad_type)+'</small></td><td>'+safe(r.full_name||r.username||'User')+'<br><small>'+safe(r.phone||'')+'</small></td><td>'+safe(r.package_name||r.duration_days+' Days')+'<br>৳'+Number(r.fee_amount||0).toLocaleString('en-BD')+'</td><td>'+safe(r.payment_method||'—')+'<br>'+safe(r.payer_number||'')+'<br><small>Txn: '+safe(r.transaction_id||'—')+'</small><br>'+safe(r.payment_status)+'</td><td>Views '+views+' · Clicks '+clicks+'<br>CTR '+ctr+'</td><td>'+safe(r.request_status)+'</td><td>'+actions+'</td></tr>';
+ }).join('');
+ body.querySelectorAll('[data-advertiser-action]').forEach(button=>button.addEventListener('click',async()=>{
+  const action=button.dataset.advertiserAction,id=Number(button.dataset.id);
+  const label=action==='verify_paid'?'Payment received and verified?':action==='approve'?'Approve and publish this campaign?':'Reject this advertiser request?';
+  if(!confirm(label))return;
+  button.disabled=true;
+  try{
+   const result=await api('/api/admin/display-advertiser-requests',{method:'POST',body:JSON.stringify({id,action})});
+   message('displayPackageMessage',result.message||'Campaign updated.',true);
+   await loadAdvertiserRequests();await loadDisplayAds();
+  }catch(e){message('displayPackageMessage',e.message);button.disabled=false;}
+ }));
+}
+async function loadAdvertiserRequests(){
+ try{
+  const r=await api('/api/admin/display-advertiser-requests');advertiserRequestsData=r.requests||[];
+  const stats=r.stats||{};
+  $('displayRequestCount').textContent=Number(stats.total||0).toLocaleString('en-BD');
+  $('displayPaidRevenue').textContent='৳'+Number(stats.paid_revenue||0).toLocaleString('en-BD');
+  $('displayPendingRevenue').textContent='৳'+Number(stats.pending_amount||0).toLocaleString('en-BD');
+  $('displayPendingCount').textContent=Number(stats.pending_requests||0).toLocaleString('en-BD');
+  renderAdvertiserRequests();
+ }catch(e){message('displayPackageMessage',e.message);}
+}
 function fillDisplayAd(ad){const form=$("displayAdForm");if(!form||!ad)return;['id','title','ad_type','target_page','device_target','frequency_cap','duration_days','media_type','media_url','target_url','advertiser_name','fee_amount','payment_status','starts_at','ends_at','is_active'].forEach(k=>{const el=form.elements.namedItem(k);if(!el)return;let v=ad[k]??'';if(k==='starts_at'||k==='ends_at')v=v?String(v).replace(' ','T').slice(0,16):'';if(k==='is_active')v=String(Boolean(Number(v)));el.value=v;});message('displayAdsMessage','Editing Display Ad #'+ad.id);}
 async function uploadDisplayAdMedia(file){if(!file)throw new Error('একটি ছবি বা ভিডিও নির্বাচন করুন।');if(file.size>25*1024*1024)throw new Error('ফাইল ২৫ MB-এর মধ্যে রাখুন।');const form=$("displayAdForm");const type=form.elements.namedItem('media_type').value;if(type==='video'&&!['video/mp4','video/webm'].includes(file.type))throw new Error('শুধু MP4 বা WebM ভিডিও দিন।');if(type==='image'&&!file.type.startsWith('image/'))throw new Error('Image type নির্বাচন করে ছবি দিন।');const sign=await api('/api/admin/display-ad-upload-signature',{method:'POST',body:JSON.stringify({resource_type:type})});const data=new FormData();data.append('file',file);data.append('api_key',sign.api_key);data.append('timestamp',String(sign.timestamp));data.append('folder',sign.folder);data.append('signature',sign.signature);const response=await fetch('https://api.cloudinary.com/v1_1/'+sign.cloud_name+'/'+type+'/upload',{method:'POST',body:data});const uploaded=await response.json();if(!response.ok||!uploaded.secure_url)throw new Error(uploaded.error?.message||'Media upload failed.');form.elements.namedItem('media_url').value=uploaded.secure_url;message('displayAdUploadMessage','Upload successful: '+file.name,true);}
-function initializeDisplayAds(){const form=$("displayAdForm");if(!form)return;const setPackageEnd=()=>{const days=Number(form.elements.namedItem('duration_days').value)||0;if(!days)return;const startValue=form.elements.namedItem('starts_at').value;const date=startValue?new Date(startValue):new Date();if(Number.isNaN(date.getTime()))return;date.setDate(date.getDate()+days);const local=new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);form.elements.namedItem('ends_at').value=local;};form.elements.namedItem('duration_days').addEventListener('change',setPackageEnd);form.elements.namedItem('starts_at').addEventListener('change',setPackageEnd);const file=$("displayAdMediaFile");file.addEventListener('change',async()=>{try{await uploadDisplayAdMedia(file.files[0]);}catch(e){message('displayAdUploadMessage',e.message);}});form.addEventListener('submit',async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(form).entries());if(!data.media_url){message('displayAdsMessage','আগে Image/Video Upload করুন।');return;}try{const r=await api('/api/admin/display-ads',{method:'POST',body:JSON.stringify(data)});message('displayAdsMessage',r.message,true);form.reset();form.elements.namedItem('id').value='';form.elements.namedItem('media_url').value='';await loadDisplayAds();}catch(error){message('displayAdsMessage',error.message);}});$("resetDisplayAd").addEventListener('click',()=>{form.reset();form.elements.namedItem('id').value='';form.elements.namedItem('media_url').value='';message('displayAdsMessage','New Display Ad form ready.');});$("refreshDisplayAds").addEventListener('click',loadDisplayAds);}
+function initializeDisplayAds(){
+ const form=$("displayAdForm");if(!form)return;
+ const setPackageEnd=()=>{const days=Number(form.elements.namedItem('duration_days').value)||0;if(!days)return;const startValue=form.elements.namedItem('starts_at').value;const date=startValue?new Date(startValue):new Date();if(Number.isNaN(date.getTime()))return;date.setDate(date.getDate()+days);const local=new Date(date.getTime()-date.getTimezoneOffset()*60000).toISOString().slice(0,16);form.elements.namedItem('ends_at').value=local;};
+ form.elements.namedItem('duration_days').addEventListener('change',setPackageEnd);
+ form.elements.namedItem('starts_at').addEventListener('change',setPackageEnd);
+ const file=$("displayAdMediaFile");file.addEventListener('change',async()=>{try{await uploadDisplayAdMedia(file.files[0]);}catch(e){message('displayAdUploadMessage',e.message);}});
+ form.addEventListener('submit',async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(form).entries());if(!data.media_url){message('displayAdsMessage','আগে Image/Video Upload করুন।');return;}try{const r=await api('/api/admin/display-ads',{method:'POST',body:JSON.stringify(data)});message('displayAdsMessage',r.message,true);form.reset();form.elements.namedItem('id').value='';form.elements.namedItem('media_url').value='';await loadDisplayAds();}catch(error){message('displayAdsMessage',error.message);}});
+ $("resetDisplayAd").addEventListener('click',()=>{form.reset();form.elements.namedItem('id').value='';form.elements.namedItem('media_url').value='';message('displayAdsMessage','New Display Ad form ready.');});
+ $("refreshDisplayAds").addEventListener('click',loadDisplayAds);
+ $("saveDisplayPackagePrices").addEventListener('click',saveDisplayPackagePricing);
+ $("refreshAdvertiserRequests").addEventListener('click',async()=>{await loadDisplayPackagePricing();await loadAdvertiserRequests();});
+}
 
 
 function openPage(pageId) {
@@ -789,6 +859,8 @@ function openPage(pageId) {
 
   if (pageId === "displayAdsPage") {
     loadDisplayAds();
+    loadDisplayPackagePricing();
+    loadAdvertiserRequests();
   }
 
   if (pageId === "homepageContentPage") {
