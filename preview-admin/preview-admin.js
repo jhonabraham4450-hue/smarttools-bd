@@ -681,6 +681,11 @@ function fillHomepageContent(item){
   const form=$("homepageContentForm");if(!form||!item)return;
   let offerMeta={};try{const parsed=JSON.parse(item.body||"");if(parsed&&parsed.__smarttoolsOffer===1)offerMeta=parsed;}catch(_){}
   ["offer_kind","offer_price","offer_discount","offer_coupon"].forEach(k=>{const f=form.elements.namedItem(k);if(f)f.value=offerMeta[k.replace("offer_","")]|| (k==="offer_kind"?"discount":"");});
+  const destination=form.elements.namedItem("offer_destination");
+  const productUrl=form.elements.namedItem("offer_product_url");
+  if(destination)destination.value=String(item.button_url||"")==="/marketplace"?"marketplace":"product";
+  if(productUrl)productUrl.value=String(item.button_url||"")==="/marketplace"?"":String(item.button_url||"");
+
   const bodyField=form.elements.namedItem("body");if(bodyField&&offerMeta.__smarttoolsOffer===1)bodyField.value=offerMeta.description||"";
   const offerFields=$("offerExtraFields");if(offerFields)offerFields.hidden=item.content_type!=="offer";
   ["id","content_type","title","body","template_key","media_url","media_type","button_label","button_url","starts_at","ends_at","sort_order","is_active"].forEach(k=>{
@@ -709,8 +714,23 @@ async function uploadHomepageMedia(file){
 function initializeHomepageCMS(){
   const form=$("homepageContentForm");if(!form)return;
   const offerFields=$("offerExtraFields");
-  const syncOfferFields=()=>{if(offerFields)offerFields.hidden=form.elements.namedItem("content_type").value!=="offer";};
+  const destinationGroup=$("offerDestinationGroup");
+  const productUrlGroup=$("offerProductUrlGroup");
+  const buttonLinkGroup=$("homepageButtonLinkGroup");
+  const syncDestinationFields=()=>{
+    const isOffer=form.elements.namedItem("content_type").value==="offer";
+    const destination=form.elements.namedItem("offer_destination")?.value||"marketplace";
+    if(destinationGroup)destinationGroup.hidden=!isOffer;
+    if(productUrlGroup)productUrlGroup.hidden=!isOffer||destination!=="product";
+    if(buttonLinkGroup)buttonLinkGroup.hidden=isOffer;
+  };
+  const syncOfferFields=()=>{
+    const isOffer=form.elements.namedItem("content_type").value==="offer";
+    if(offerFields)offerFields.hidden=!isOffer;
+    syncDestinationFields();
+  };
   form.elements.namedItem("content_type")?.addEventListener("change",syncOfferFields);
+  form.elements.namedItem("offer_destination")?.addEventListener("change",syncDestinationFields);
   syncOfferFields();
   form.addEventListener("submit",async event=>{
     event.preventDefault();
@@ -725,12 +745,22 @@ function initializeHomepageCMS(){
       media_url:value("media_url"),
       media_type:value("media_type")||"none",
       button_label:value("button_label"),
-      button_url:value("button_url"),
+      button_url:value("content_type")==="offer"
+        ? (value("offer_destination")==="product"?value("offer_product_url"):"/marketplace")
+        : value("button_url"),
       starts_at:value("starts_at"),
       ends_at:value("ends_at"),
       sort_order:value("sort_order")||"0",
       is_active:value("is_active")==="true"
     };
+    if(payload.content_type==="offer"&&value("offer_destination")==="product"){
+      const productUrl=value("offer_product_url");
+      if(!productUrl||(!productUrl.startsWith("/")&&!/^https:\/\//i.test(productUrl))){
+        message("homepageContentMessage","Specific Product-এর valid page path (/product/...) অথবা HTTPS URL দিন।");
+        field("offer_product_url")?.focus();
+        return;
+      }
+    }
     if(payload.content_type==="banner"&&!payload.title){
       message("homepageContentMessage","Banner-এর Title লিখুন। কিছুই Save করা হয়নি।");
       field("title")?.focus();
