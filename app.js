@@ -15,6 +15,14 @@ $('#categoryTabs').addEventListener('click', (e) => {
   filterTools(button.dataset.cat, $('#siteSearch').value);
 });
 
+/* Hero workspace cards: jump to the matching working section and select its category. */
+document.querySelector(".hero-art")?.addEventListener("click", (event) => {
+  const card = event.target.closest("a[data-hero-cat]");
+  if (!card) return;
+  const categoryButton = document.querySelector('#categoryTabs button[data-cat="' + card.dataset.heroCat + '"]');
+  if (categoryButton) categoryButton.click();
+});
+
 function filterTools(category, query) {
   let count = 0;
   $$('.tool-card').forEach((card) => {
