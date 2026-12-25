@@ -17,7 +17,8 @@
     if(banners.length&&oldHero){
       const wrap=document.createElement("section");wrap.className="home-cms-slider";wrap.id="homeCmsSlider";
       wrap.innerHTML=banners.map((x,i)=>'<article class="home-cms-slide template-'+esc(x.template_key||"gradient-purple")+'" '+(i?'hidden':'')+'>'+mediaMarkup(x,"home-cms-media")+'<div class="home-cms-copy"><div class="eyebrow">SMARTTOOLS BD • FEATURED</div><h1>'+esc(x.title||"SmartTools BD")+'</h1><p>'+esc(x.body||"Smart tools for everyday life.")+'</p>'+(x.button_label?'<a class="home-cms-cta" href="'+esc(safeLink(x.button_url))+'">'+esc(x.button_label)+'</a>':'')+'</div></article>').join("")+'<div class="home-cms-dots">'+banners.map((x,i)=>'<button type="button" aria-label="Slide '+(i+1)+'" data-slide="'+i+'" class="'+(!i?'active':'')+'"></button>').join("")+'</div><div class="home-cms-controls"><button type="button" data-prev aria-label="Previous">‹</button><button type="button" data-next aria-label="Next">›</button></div>';
-      oldHero.replaceWith(wrap);
+      // Keep the original homepage hero intact; CMS banners appear above it.
+      oldHero.insertAdjacentElement("beforebegin",wrap);
       let current=0,timer;
       const slides=[...wrap.querySelectorAll(".home-cms-slide")],dots=[...wrap.querySelectorAll("[data-slide]")];
       const show=n=>{current=(n+slides.length)%slides.length;slides.forEach((el,i)=>el.hidden=i!==current);dots.forEach((el,i)=>el.classList.toggle("active",i===current));};
