@@ -604,8 +604,13 @@ async function attachAdImages(env, ads) {
 
 
 function validHomepageMediaUrl(value, mediaType) {
+  // Text-only ticker content intentionally has no media URL.
+  // Handle this before URL parsing because new URL("") throws.
+  const cleanValue = String(value || "").trim();
+  if (mediaType === "none") return cleanValue === "";
+  if (!cleanValue) return false;
   try {
-    const parsed = new URL(String(value || ""));
+    const parsed = new URL(cleanValue);
     if (parsed.protocol !== "https:" || parsed.hostname !== "res.cloudinary.com" ||
         parsed.username || parsed.password || parsed.port) return false;
     if (mediaType === "image") {
@@ -614,7 +619,7 @@ function validHomepageMediaUrl(value, mediaType) {
     if (mediaType === "video") {
       return parsed.pathname.startsWith("/atr8qtjo/video/upload/");
     }
-    return mediaType === "none" && !value;
+    return false;
   } catch {
     return false;
   }
