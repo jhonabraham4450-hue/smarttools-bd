@@ -2557,6 +2557,96 @@ if(d.success)document.getElementById('f').reset();
     }
   }
 
+
+  // Public package list for advertiser campaign checkout.
+  if (method === "GET" && path === "/api/display-ad-packages") {
+    try {
+      const result=await env.DB.prepare("SELECT id,package_key,package_name,duration_days,price,description FROM display_ad_packages WHERE is_active=1 ORDER BY duration_days ASC").all();
+      return json({success:true,packages:result.results||[]});
+    } catch(error) {
+      console.error("Display ad packages:",String(error.message||error));
+      return json({success:false,message:"Display Ad packages are not ready yet."},503);
+    }
+  }
+
+  // Authenticated advertiser upload signature; isolated to the Preview Worker.
+  if (method === "POST" && path === "/api/display-advertiser/upload-signature") {
+    const auth=await getAuth(request,env);
+    if(auth.error)return auth.error;
+    if(!env.CLOUDINARY_API_KEY||!env.CLOUDINARY_API_SECRET)return json({success:false,message:"Cloudinary upload is not configured."},503);
+    try {
+      const body=await readJson(request);
+      const resourceType=body?.resource_type==="video"?"video":"image";
+      const timestamp=Math.floor(Date.now()/1000);
+      const params={folder:"smarttools-display-ads",timestamp:String(timestamp)};
+      const signature=await cloudinarySignature(params,env.CLOUDINARY_API_SECRET);
+      return json({success:true,cloud_name:"atr8qtjo",api_key:env.CLOUDINARY_API_KEY,timestamp,folder:"smarttools-display-ads",signature,resource_type:resourceType});
+    } catch(error) {
+      return json({success:false,message:"Could not prepare advertiser media upload."},500);
+    }
+  }
+
+  if (method === "GET" && path === "/api/my-display-ad-campaigns") {
+    const auth=await getAuth(request,env);
+    if(auth.error)return auth.error;
+    try {
+      const result=await env.DB.prepare("SELECT r.*,p.package_name,d.views,d.clicks,d.is_active AS campaign_active,d.starts_at,d.ends_at FROM display_advertiser_requests r LEFT JOIN display_ad_packages p ON p.id=r.package_id LEFT JOIN display_ads d ON d.id=r.display_ad_id WHERE r.user_id=? ORDER BY r.id DESC LIMIT 200").bind(auth.user.id).all();
+      return json({success:true,campaigns:result.results||[]});
+    } catch(error) {
+      console.error("My display campaigns:",String(error.message||error));
+      return json({success:false,message:"আপনার Display Ads লোড করা যায়নি।"},503);
+    }
+  }
+
+  if (method === "POST" && path === "/api/my-display-ad-campaigns") {
+    const auth=await getAuth(request,env);
+    if(auth.error)return auth.error;
+    const body=await readJson(request);
+    const packageId=Number(body?.package_id);
+    const title=String(body?.title||"").trim();
+    const type=String(body?.ad_type||"");
+    const mediaType=String(body?.media_type||"");
+    const mediaUrl=String(body?.media_url||"").trim();
+    const targetUrl=String(body?.target_url||"").trim();
+    const targetPage=String(body?.target_page||"all");
+    const deviceTarget=String(body?.device_target||"all");
+    const frequencyCap=Math.max(0,Math.min(100,Math.floor(Number(body?.frequency_cap)||0)));
+    const paymentMethod=String(body?.payment_method||"").toLowerCase();
+    const payerNumber=String(body?.payer_number||"").trim();
+    const transactionId=String(body?.transaction_id||"").trim();
+    const types=["top_banner","slider","popup","floating","in_content","sidebar","video","sponsored_tool","marketplace","special_offer"];
+    let mediaValid=false;
+    try {
+      const u=new URL(mediaUrl);
+      mediaValid=u.protocol==="https:"&&u.hostname==="res.cloudinary.com"&&
+        ((mediaType==="image"&&u.pathname.startsWith("/atr8qtjo/image/upload/"))||
+         (mediaType==="video"&&u.pathname.startsWith("/atr8qtjo/video/upload/")))&&
+        u.pathname.includes("smarttools-display-ads");
+    } catch(_) {}
+    if(!Number.isInteger(packageId)||packageId<1||!title||title.length>160||
+       !types.includes(type)||!["image","video"].includes(mediaType)||!mediaValid||
+       targetUrl.length>500||(targetUrl&&!/^(https:\/\/|\/|#)/i.test(targetUrl))||
+       !["all","home","marketplace","tools"].includes(targetPage)||
+       !["all","mobile","desktop"].includes(deviceTarget)) {
+      return json({success:false,message:"সব তথ্য ঠিকভাবে দিন এবং SmartTools BD-তে Upload করা ছবি/ভিডিও নির্বাচন করুন।"},400);
+    }
+    try {
+      const pack=await env.DB.prepare("SELECT * FROM display_ad_packages WHERE id=? AND is_active=1").bind(packageId).first();
+      if(!pack)return json({success:false,message:"এই Ad Package এখন পাওয়া যাচ্ছে না।"},404);
+      const fee=Math.max(0,Number(pack.price)||0);
+      if(fee>0&&(!["bkash","nagad","rocket"].includes(paymentMethod)||!payerNumber||payerNumber.length>30||!transactionId||transactionId.length>150)) {
+        return json({success:false,message:"পেমেন্টের জন্য bKash/Nagad/Rocket, প্রেরকের নম্বর ও Transaction ID দিন।"},400);
+      }
+      const result=await env.DB.prepare("INSERT INTO display_advertiser_requests (user_id,package_id,title,ad_type,media_type,media_url,target_url,target_page,device_target,frequency_cap,duration_days,fee_amount,payment_method,payer_number,transaction_id,payment_status,request_status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?, 'pending')").bind(auth.user.id,packageId,title,type,mediaType,mediaUrl,targetUrl,targetPage,deviceTarget,frequencyCap,Number(pack.duration_days),fee,paymentMethod,payerNumber,transactionId,fee>0?"pending":"not_required").run();
+      return json({success:true,message:fee>0?"Campaign request জমা হয়েছে। Admin payment যাচাই করে approve করবেন।":"Campaign request জমা হয়েছে। Admin approve করলে বিজ্ঞাপন চালু হবে।",request_id:Number(result.meta.last_row_id),fee_amount:fee,payment_status:fee>0?"pending":"not_required"},201);
+    } catch(error) {
+      const msg=String(error.message||error);
+      if(/unique|constraint/i.test(msg))return json({success:false,message:"এই Transaction ID আগে ব্যবহার হয়েছে।"},409);
+      console.error("Advertiser campaign submit:",msg);
+      return json({success:false,message:"Campaign request জমা হয়নি।"},503);
+    }
+  }
+
   let adminAuth = null;
 
 
@@ -2573,6 +2663,73 @@ if(d.success)document.getElementById('f').reset();
 
 
 
+
+
+  // Advertiser package pricing and payment/campaign approvals.
+  if (method === "GET" && path === "/api/admin/display-ad-packages") {
+    const result=await env.DB.prepare("SELECT * FROM display_ad_packages ORDER BY duration_days").all();
+    return json({success:true,packages:result.results||[]});
+  }
+  if (method === "POST" && path === "/api/admin/display-ad-packages") {
+    const body=await readJson(request);
+    const prices=Array.isArray(body?.packages)?body.packages:[];
+    if(prices.length!==3)return json({success:false,message:"৭, ১৫ ও ৩০ দিনের তিনটি প্যাকেজের মূল্য দিন।"},400);
+    try {
+      for(const item of prices) {
+        const id=Number(item.id), price=Number(item.price);
+        if(!Number.isInteger(id)||!Number.isFinite(price)||price<0||price>100000000)return json({success:false,message:"প্যাকেজের মূল্য সঠিক নয়।"},400);
+        await env.DB.prepare("UPDATE display_ad_packages SET price=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(price,id).run();
+      }
+      return json({success:true,message:"Display Ad package prices saved."});
+    } catch(error) {
+      return json({success:false,message:"Package prices save হয়নি।"},503);
+    }
+  }
+  if (method === "GET" && path === "/api/admin/display-advertiser-requests") {
+    try {
+      const result=await env.DB.prepare("SELECT r.*,u.full_name,u.username,u.phone,p.package_name,d.views,d.clicks,d.is_active AS campaign_active FROM display_advertiser_requests r LEFT JOIN users u ON u.id=r.user_id LEFT JOIN display_ad_packages p ON p.id=r.package_id LEFT JOIN display_ads d ON d.id=r.display_ad_id ORDER BY r.id DESC LIMIT 500").all();
+      const stats=await env.DB.prepare("SELECT COUNT(*) AS total,COALESCE(SUM(CASE WHEN payment_status='paid' THEN fee_amount ELSE 0 END),0) AS paid_revenue,COALESCE(SUM(CASE WHEN payment_status='pending' THEN fee_amount ELSE 0 END),0) AS pending_amount,COUNT(CASE WHEN request_status='pending' THEN 1 END) AS pending_requests FROM display_advertiser_requests").first();
+      return json({success:true,requests:result.results||[],stats:stats||{}});
+    } catch(error) {
+      console.error("Advertiser request list:",String(error.message||error));
+      return json({success:false,message:"Advertiser requests are not ready yet."},503);
+    }
+  }
+  if (method === "POST" && path === "/api/admin/display-advertiser-requests") {
+    const body=await readJson(request);
+    const id=Number(body?.id);
+    const action=String(body?.action||"");
+    const note=String(body?.admin_note||"").trim().slice(0,500);
+    if(!Number.isInteger(id)||id<1||!["verify_paid","reject_payment","approve","reject"].includes(action))return json({success:false,message:"Invalid advertiser action."},400);
+    try {
+      const requestRow=await env.DB.prepare("SELECT r.*,u.full_name,u.username FROM display_advertiser_requests r LEFT JOIN users u ON u.id=r.user_id WHERE r.id=?").bind(id).first();
+      if(!requestRow)return json({success:false,message:"Campaign request পাওয়া যায়নি।"},404);
+      if(action==="verify_paid") {
+        if(requestRow.request_status!=="pending")return json({success:false,message:"এই request আর pending নেই।"},409);
+        await env.DB.prepare("UPDATE display_advertiser_requests SET payment_status='paid',admin_note=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(note,id).run();
+        return json({success:true,message:"Payment verified as paid."});
+      }
+      if(action==="reject_payment"||action==="reject") {
+        await env.DB.prepare("UPDATE display_advertiser_requests SET payment_status=CASE WHEN fee_amount>0 THEN 'rejected' ELSE payment_status END,request_status='rejected',admin_note=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(note||"Rejected by Admin",id).run();
+        return json({success:true,message:"Campaign request rejected."});
+      }
+      if(action==="approve") {
+        if(requestRow.request_status!=="pending")return json({success:false,message:"এই request আগে থেকেই process করা হয়েছে।"},409);
+        if(requestRow.fee_amount>0&&requestRow.payment_status!=="paid")return json({success:false,message:"আগে payment verify করুন, তারপর Approve করুন।"},409);
+        const paymentStatus=requestRow.fee_amount>0?"paid":"not_required";
+        const starts=await env.DB.prepare("SELECT datetime('now','+6 hours') AS starts,datetime('now','+6 hours','+'||?||' days') AS ends").bind(Number(requestRow.duration_days)).first();
+        const inserted=await env.DB.prepare("INSERT INTO display_ads (title,ad_type,media_type,media_url,target_url,starts_at,ends_at,is_active,advertiser_name,fee_amount,payment_status) VALUES (?,?,?,?,?,?,?,1,?,?,?)").bind(requestRow.title,requestRow.ad_type,requestRow.media_type,requestRow.media_url,requestRow.target_url,starts?.starts,starts?.ends,requestRow.full_name||requestRow.username||"Advertiser",requestRow.fee_amount,paymentStatus).run();
+        const adId=Number(inserted.meta.last_row_id);
+        await env.DB.prepare("INSERT INTO display_ad_targeting (ad_id,target_page,device_target,frequency_cap) VALUES (?,?,?,?) ON CONFLICT(ad_id) DO UPDATE SET target_page=excluded.target_page,device_target=excluded.device_target,frequency_cap=excluded.frequency_cap,updated_at=CURRENT_TIMESTAMP").bind(adId,requestRow.target_page,requestRow.device_target,requestRow.frequency_cap).run();
+        await env.DB.prepare("INSERT INTO display_ad_durations (ad_id,duration_days) VALUES (?,?) ON CONFLICT(ad_id) DO UPDATE SET duration_days=excluded.duration_days,updated_at=CURRENT_TIMESTAMP").bind(adId,requestRow.duration_days).run();
+        await env.DB.prepare("UPDATE display_advertiser_requests SET request_status='approved',display_ad_id=?,admin_note=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(adId,note,id).run();
+        return json({success:true,message:"Campaign approved and published.",display_ad_id:adId});
+      }
+    } catch(error) {
+      console.error("Advertiser request action:",String(error.message||error));
+      return json({success:false,message:"Campaign action সম্পন্ন হয়নি।"},503);
+    }
+  }
 
   // Display Ads Management (separate from Marketplace advertisements).
   if (method === "GET" && path === "/api/admin/display-ads") {
