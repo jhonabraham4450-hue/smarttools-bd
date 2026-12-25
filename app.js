@@ -322,7 +322,7 @@ const PREVIEW_DEMO_ADS = [{
   location: "Preview Demo",
   seller_name: "SmartTools BD Demo",
   created_at: "2099-01-01T00:00:00.000Z",
-  images: []
+  images: [{ image_url: "https://images.pexels.com/photos/30608591/pexels-photo-30608591/free-photo-of-modern-wireless-earbuds-on-white-background.jpeg?auto=compress&dpr=1&h=750&w=1260" }]
 }];
 const isPreviewDeployment = location.hostname !== "smarttools-bd-1nk.pages.dev" &&
   location.hostname.endsWith(".smarttools-bd-1nk.pages.dev");
@@ -374,7 +374,7 @@ function showMarketProduct(ad) {
   const content = document.getElementById("marketModalContent");
   const imageUrl = Array.isArray(ad.images) && ad.images.length
     ? (ad.images[0].image_url || ad.images[0].secure_url || "") : "";
-  if (imageUrl && /^https:\/\/res\.cloudinary\.com\//i.test(imageUrl)) {
+  if (imageUrl && (/^https:\/\/res\.cloudinary\.com\//i.test(imageUrl) || /^https:\/\/images\.pexels\.com\//i.test(imageUrl))) {
     const image = marketElement("img", "market-detail-photo");
     image.src = imageUrl; image.alt = ad.title || "পণ্যের ছবি";
     content.appendChild(image);
@@ -633,35 +633,37 @@ async function loadMarketplaceAds() {
   if (!grid) return;
   grid.replaceChildren(marketElement("p", "market-loading", "অনুমোদিত বিজ্ঞাপন লোড হচ্ছে..."));
 
+  if (isPreviewDeployment) {
+    // Read public ads from both sources in Preview. All writes remain on Preview API.
+    const sources = ["https://smarttools-bd.jhonabraham4450.workers.dev", API_BASE];
+    const results = await Promise.all(sources.map(async base => {
+      try {
+        const response = await fetch(base + "/api/ads", { method: "GET", headers: { "Accept": "application/json" }, cache: "no-store" });
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.message || "Ads unavailable");
+        return Array.isArray(data.ads) ? data.ads : [];
+      } catch (error) {
+        console.warn("Marketplace source unavailable:", base, error);
+        return [];
+      }
+    }));
+    const merged = [...results[0], ...results[1]];
+    const uniqueAds = [...new Map(merged.map(ad => [marketAdKey(ad), ad])).values()];
+    currentMarketAds = [...uniqueAds, ...PREVIEW_DEMO_ADS];
+    renderMarketplaceAds(currentMarketAds);
+    updateMarketCounts();
+    return;
+  }
+
   try {
-    // Preview reads existing public ads from Production (GET only); all writes stay on Preview API.
-    const adsApi = isPreviewDeployment
-      ? "https://smarttools-bd.jhonabraham4450.workers.dev"
-      : API_BASE;
-    const response = await fetch(adsApi + "/api/ads", {
-      method: "GET",
-      headers: { "Accept": "application/json" },
-      cache: "no-store"
-    });
+    const response = await fetch(API_BASE + "/api/ads", { method: "GET", headers: { "Accept": "application/json" }, cache: "no-store" });
     const data = await response.json();
-    if (!response.ok || !data.success) {
-      throw new Error(data.message || "বিজ্ঞাপন লোড করা যায়নি।");
-    }
-    const publishedAds = Array.isArray(data.ads) ? data.ads : [];
-    currentMarketAds = isPreviewDeployment
-      ? [...publishedAds, ...PREVIEW_DEMO_ADS]
-      : publishedAds;
+    if (!response.ok || !data.success) throw new Error(data.message || "বিজ্ঞাপন লোড করা যায়নি।");
+    currentMarketAds = Array.isArray(data.ads) ? data.ads : [];
     renderMarketplaceAds(currentMarketAds);
     updateMarketCounts();
   } catch (error) {
-    if (isPreviewDeployment) {
-      currentMarketAds = PREVIEW_DEMO_ADS;
-      renderMarketplaceAds(currentMarketAds);
-      updateMarketCounts();
-    } else {
-      grid.replaceChildren(marketElement("p", "market-error",
-        "Marketplace লোড করা যায়নি: " + (error.message || "Network error")));
-    }
+    grid.replaceChildren(marketElement("p", "market-error", "Marketplace লোড করা যায়নি: " + (error.message || "Network error")));
   }
 }
 
