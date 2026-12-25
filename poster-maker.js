@@ -35,9 +35,11 @@ $('aiGenerate').addEventListener('click',async()=>{
   if(token)headers.Authorization='Bearer '+token;
   const response=await fetch(API_BASE+'/api/poster/generate',{method:'POST',headers,body:JSON.stringify({prompt})});
   if(!response.ok){let data={};try{data=await response.json()}catch(_){}throw new Error(data.message||'AI ছবি তৈরি করা যায়নি।')}
+  const remaining=response.headers.get('X-Poster-AI-Remaining');
+  const quotaText=remaining!==null?' আজ আরও '+remaining+'টি AI generation বাকি।':'';
   const blob=await response.blob();if(!blob.type.startsWith('image/'))throw new Error('AI থেকে সঠিক ছবি পাওয়া যায়নি।');
   if(generatedUrl)URL.revokeObjectURL(generatedUrl);generatedUrl=URL.createObjectURL(blob);
-  const img=new Image();img.onload=()=>{generatedImage=img;uploaded=null;$('uploadImage').value='';draw();notice.textContent='AI পোস্টার ব্যাকগ্রাউন্ড তৈরি হয়েছে! এখন নিচের শিরোনাম ও লেখা নিজের মতো সম্পাদনা করুন।'};img.onerror=()=>{notice.textContent='তৈরি করা ছবিটি খোলা যায়নি। আবার চেষ্টা করুন।'};img.src=generatedUrl;
+  const img=new Image();img.onload=()=>{generatedImage=img;uploaded=null;$('uploadImage').value='';draw();notice.textContent='AI পোস্টার ব্যাকগ্রাউন্ড তৈরি হয়েছে! এখন নিচের শিরোনাম ও লেখা নিজের মতো সম্পাদনা করুন।'+quotaText};img.onerror=()=>{notice.textContent='তৈরি করা ছবিটি খোলা যায়নি। আবার চেষ্টা করুন।'};img.src=generatedUrl;
  }catch(error){notice.textContent=error.message||'সমস্যা হয়েছে। আবার চেষ্টা করুন।'}
  finally{button.disabled=false;button.textContent='✦ AI দিয়ে ডিজাইন তৈরি'}
 });
