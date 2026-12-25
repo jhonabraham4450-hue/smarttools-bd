@@ -702,3 +702,18 @@
   .home-cms-offer-grid{grid-template-columns:minmax(0,1fr)!important}
   .home-cms-offer .home-cms-copy{grid-template-columns:minmax(70px,26%) minmax(0,1fr)!important}
 }
+
+
+/* Live Bangladesh clock on the right side of the news ticker */
+.home-cms-ticker-clock{
+  flex:0 0 auto;align-self:stretch;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;padding:0 13px;
+  background:#111b31;border-left:1px solid #344767;color:#fff;white-space:nowrap;
+}
+.home-cms-ticker-clock small{font-size:8px;font-weight:900;letter-spacing:1px;color:#91a8d4}
+.home-cms-ticker-clock b{font-size:13px;font-weight:900;font-variant-numeric:tabular-nums}
+@media(max-width:600px){
+  .home-cms-ticker-clock{display:flex;padding:0 7px;gap:1px}
+  .home-cms-ticker-clock small{font-size:7px;letter-spacing:.4px}
+  .home-cms-ticker-clock b{font-size:10px}
+}
