@@ -2,14 +2,15 @@
   "use strict";
   const API="https://smarttools-bd-cms-preview.jhonabraham4450.workers.dev";
   const esc=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-  function trustedMediaUrl(value){
+  function trustedMediaUrl(value, mediaType){
     try{
       const u=new URL(String(value||""));
-      const typePath=item.media_type==="image" ? "/atr8qtjo/image/upload/" : item.media_type==="video" ? "/atr8qtjo/video/upload/" : "";\n      return u.protocol==="https:" && u.hostname==="res.cloudinary.com" && !u.username && !u.password && !u.port && typePath && u.pathname.startsWith(typePath) ? u.href : "";
+      const typePath=mediaType==="image" ? "/atr8qtjo/image/upload/" : mediaType==="video" ? "/atr8qtjo/video/upload/" : "";
+      return u.protocol==="https:" && u.hostname==="res.cloudinary.com" && !u.username && !u.password && !u.port && !!typePath && u.pathname.startsWith(typePath) ? u.href : "";
     }catch(_){return "";}
   }
   function mediaMarkup(item){
-    const url=trustedMediaUrl(item.media_url);
+    const url=trustedMediaUrl(item.media_url,item.media_type);
     if(!url)return '<div class="home-cms-media-placeholder"><span>SMARTTOOLS BD</span><small>Promotional media coming soon</small></div>';
     if(item.media_type==="video"){
       return '<video class="home-cms-media" autoplay muted loop playsinline controls preload="metadata"><source src="'+esc(url)+'" type="video/mp4"></video>';
