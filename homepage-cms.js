@@ -95,11 +95,12 @@
       const updateOfferTimers=()=>{section.querySelectorAll("[data-offer-ends]").forEach(card=>{const out=card.querySelector(".home-cms-offer-countdown");if(!out)return;const end=new Date(card.getAttribute("data-offer-ends")).getTime();if(!Number.isFinite(end)){out.remove();return;}const left=end-Date.now();if(left<=0){out.textContent="Offer ended";card.classList.add("offer-expired");return;}const days=Math.floor(left/86400000),hours=Math.floor(left%86400000/3600000),mins=Math.floor(left%3600000/60000),secs=Math.floor(left%60000/1000);out.textContent="⏳ Ends in "+(days?days+"d ":"")+hours+"h "+mins+"m "+secs+"s";});};
       updateOfferTimers();setInterval(updateOfferTimers,1000);
       const target=document.getElementById("homeCmsSlider")||oldHero;if(target)target.insertAdjacentElement("afterend",section);
-      if(tickerElement)section.insertAdjacentElement("beforebegin",tickerElement);
-    }else if(tickerElement){
-      const target=document.getElementById("homeCmsSlider")||oldHero;
-      if(target)target.insertAdjacentElement("afterend",tickerElement);
-      else{const header=document.querySelector(".site-header");if(header)header.insertAdjacentElement("afterend",tickerElement);}
+    }
+    // Keep the TV ticker directly below the site header and above the CMS banner/slider.
+    if(tickerElement){
+      const header=document.querySelector(".site-header");
+      if(header)header.insertAdjacentElement("afterend",tickerElement);
+      else if(oldHero)oldHero.insertAdjacentElement("beforebegin",tickerElement);
     }
   }
   function normalizeSocialUrl(value){
