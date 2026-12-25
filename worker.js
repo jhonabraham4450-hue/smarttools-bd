@@ -2443,7 +2443,7 @@ if(d.success)document.getElementById('f').reset();
   if (method === "GET" && path === "/api/homepage-content") {
     try {
       const result = await env.DB.prepare(
-        "SELECT id,content_type,title,body,media_url,media_type,template_key,button_label,button_url,starts_at,ends_at,sort_order FROM homepage_content WHERE is_active=1 AND (trim(title)<>'' OR trim(body)<>'' OR trim(media_url)<>'') AND (starts_at IS NULL OR starts_at='' OR starts_at<=datetime('now')) AND (ends_at IS NULL OR ends_at='' OR ends_at>=datetime('now')) ORDER BY sort_order ASC,id DESC"
+        "SELECT id,content_type,title,body,media_url,media_type,template_key,button_label,button_url,starts_at,ends_at,sort_order FROM homepage_content WHERE is_active=1 AND (trim(title)<>'' OR trim(body)<>'' OR trim(media_url)<>'') AND (starts_at IS NULL OR starts_at='' OR starts_at<=datetime('now','+6 hours')) AND (ends_at IS NULL OR ends_at='' OR ends_at>=datetime('now','+6 hours')) ORDER BY sort_order ASC,id DESC"
       ).all();
       return json({success:true,items:result.results||[]});
     } catch (error) {
