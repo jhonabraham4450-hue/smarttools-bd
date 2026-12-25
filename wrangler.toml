@@ -1,12 +1,12 @@
-name = "smarttools-bd"
+name = "smarttools-bd-cms-preview"
 main = "worker.js"
 compatibility_date = "2026-12-23"
 workers_dev = true
 
 [[d1_databases]]
 binding = "DB"
-database_name = "smarttools-bd-db"
-database_id = "6ec61891-d8c8-4d96-a201-b6fff0ec3a0f"
+database_name = "smarttools-bd-cms-preview"
+database_id = "bbb0fded-5a41-4304-ad6f-046a95d5dbad"
 
 [vars]
 CLOUDINARY_API_KEY = "579831793686232"
