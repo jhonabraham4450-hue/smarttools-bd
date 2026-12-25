@@ -259,6 +259,23 @@
         <section id="displayAdsPage" class="admin-page" hidden>
           <h3>Website Display Ads Management</h3>
           <p>Marketplace Advertisements থেকে আলাদা। এখানে ওয়েবসাইটের Banner, Popup, Floating, Video ও Sponsored Ads পরিচালনা করুন।</p>
+          <h4 class="revenue-subtitle">Advertiser Package Pricing (৳)</h4>
+          <p>Advertiser Dashboard-এ দেখানো ৭, ১৫ ও ৩০ দিনের প্যাকেজের মূল্য এখানে নির্ধারণ করুন।</p>
+          <div class="settings-group">
+            <label>7 Days Price (৳)<input id="displayPackage7Price" type="number" min="0" step="1" value="0"></label>
+            <label>15 Days Price (৳)<input id="displayPackage15Price" type="number" min="0" step="1" value="0"></label>
+            <label>30 Days Price (৳)<input id="displayPackage30Price" type="number" min="0" step="1" value="0"></label>
+          </div>
+          <div class="settings-actions"><button type="button" id="saveDisplayPackagePrices">Save Package Prices</button><button type="button" class="refresh-btn" id="refreshAdvertiserRequests">Refresh Advertiser Requests</button></div>
+          <p id="displayPackageMessage" class="message" role="status"></p>
+          <div class="stats-grid revenue-stats">
+            <div class="stat-card"><span>Advertiser Requests</span><strong id="displayRequestCount">0</strong></div>
+            <div class="stat-card"><span>Verified Ad Revenue</span><strong id="displayPaidRevenue">৳0</strong></div>
+            <div class="stat-card"><span>Pending Ad Payments</span><strong id="displayPendingRevenue">৳0</strong></div>
+            <div class="stat-card"><span>Pending Approvals</span><strong id="displayPendingCount">0</strong></div>
+          </div>
+          <h4 class="revenue-subtitle">Advertiser Campaign Requests &amp; Payment Verification</h4>
+          <div class="table-container"><table><thead><tr><th>Campaign</th><th>Advertiser</th><th>Package / Fee</th><th>Payment Details</th><th>Performance</th><th>Status</th><th>Action</th></tr></thead><tbody id="displayAdvertiserRequestsBody"><tr><td colspan="7">No advertiser requests loaded.</td></tr></tbody></table></div>
           <form id="displayAdForm">
             <input type="hidden" name="id">
             <div class="settings-group">
