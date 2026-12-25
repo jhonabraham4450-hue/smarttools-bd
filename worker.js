@@ -2479,8 +2479,13 @@ if(d.success)document.getElementById('f').reset();
     const type = String(body?.content_type||"");
     const title = String(body?.title||"").trim();
     const text = String(body?.body||"").trim();
-    const mediaUrl = String(body?.media_url||"").trim();
-    const mediaType = String(body?.media_type||"none");
+    let mediaUrl = String(body?.media_url||"").trim();
+    let mediaType = String(body?.media_type||"none");
+    // Text-only ticker items never require or retain banner media.
+    if (type === "ticker") {
+      mediaUrl = "";
+      mediaType = "none";
+    }
     const template = String(body?.template_key||"gradient-purple");
     const buttonLabel = String(body?.button_label||"").trim();
     const buttonUrl = String(body?.button_url||"").trim();
