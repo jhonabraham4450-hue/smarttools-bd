@@ -2421,7 +2421,7 @@ if(d.success)document.getElementById('f').reset();
   if (method === "GET" && path === "/api/homepage-content") {
     try {
       const result = await env.DB.prepare(
-        "SELECT id,content_type,title,body,media_url,media_type,template_key,button_label,button_url,starts_at,ends_at,sort_order FROM homepage_content WHERE is_active=1 AND (starts_at IS NULL OR starts_at='' OR starts_at<=datetime('now')) AND (ends_at IS NULL OR ends_at='' OR ends_at>=datetime('now')) ORDER BY sort_order ASC,id DESC"
+        "SELECT id,content_type,title,body,media_url,media_type,template_key,button_label,button_url,starts_at,ends_at,sort_order FROM homepage_content WHERE is_active=1 AND (trim(title)<>'' OR trim(body)<>'' OR trim(media_url)<>'') AND (starts_at IS NULL OR starts_at='' OR starts_at<=datetime('now')) AND (ends_at IS NULL OR ends_at='' OR ends_at>=datetime('now')) ORDER BY sort_order ASC,id DESC"
       ).all();
       return json({success:true,items:result.results||[]});
     } catch (error) {
@@ -2475,6 +2475,12 @@ if(d.success)document.getElementById('f').reset();
         !["none","image","video"].includes(mediaType) || !["gradient-purple","blue-tech","marketplace","festive"].includes(template) ||
         mediaUrl.length>1000 || buttonLabel.length>80 || buttonUrl.length>500) {
       return json({success:false,message:"Invalid homepage content fields."},400);
+    }
+    if (type==="banner" && !title) {
+      return json({success:false,message:"Banner-এর Title আবশ্যক। খালি Banner Save করা যাবে না।"},400);
+    }
+    if ((mediaType==="none" && mediaUrl) || (mediaType!=="none" && !mediaUrl)) {
+      return json({success:false,message:"Media URL ও Media Type মিলছে না। Upload সম্পন্ন করে আবার চেষ্টা করুন।"},400);
     }
     if (mediaUrl && !/^https:\/\//i.test(mediaUrl)) return json({success:false,message:"Media URL must use HTTPS."},400);
     if (buttonUrl && !/^(https:\/\/|\/|#)/i.test(buttonUrl)) return json({success:false,message:"Button link must be HTTPS or an internal path."},400);
