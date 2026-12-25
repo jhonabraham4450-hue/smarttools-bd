@@ -1,7 +1,7 @@
 
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => document.querySelectorAll(selector);
-const API_BASE = 'https://smarttools-bd.jhonabraham4450.workers.dev';
+const API_BASE = 'https://smarttools-bd-cms-preview.jhonabraham4450.workers.dev';
 
 const menu = $('#menuToggle');
 const nav = $('#mainNav');
@@ -312,6 +312,20 @@ $$('.tool-action').forEach((link) => link.addEventListener('click', (event) => {
 /* Public marketplace: only ads approved by the admin are returned by the API. */
 let activeMarketCategory = "";
 let currentMarketAds = [];
+const PREVIEW_DEMO_ADS = [{
+  id: "preview-demo-earbuds",
+  is_demo: true,
+  title: "DEMO PRODUCT — Wireless Earbuds",
+  category: "মোবাইল ও ইলেকট্রনিক্স",
+  description: "এটি SmartTools BD Marketplace-এর পরীক্ষামূলক পণ্য। Product Card, Details, Wishlist ও Cart পরীক্ষা করার জন্য দেখানো হচ্ছে। এটি আসল বিক্রির বিজ্ঞাপন নয়।",
+  price: 1500,
+  location: "Preview Demo",
+  seller_name: "SmartTools BD Demo",
+  created_at: "2099-01-01T00:00:00.000Z",
+  images: []
+}];
+const isPreviewDeployment = location.hostname !== "smarttools-bd-1nk.pages.dev" &&
+  location.hostname.endsWith(".smarttools-bd-1nk.pages.dev");
 const MARKET_WISHLIST_KEY = "smarttools_market_wishlist";
 const MARKET_CART_KEY = "smarttools_market_cart";
 
@@ -510,7 +524,7 @@ async function submitMarketOrder(ad) {
 
 function handleMarketAction(action, key) {
   const ad = currentMarketAds.find(item => marketAdKey(item) === key);
-  if (action === "buy") { submitMarketOrder(ad); return; }
+  if (action === "buy") { if (ad && ad.is_demo) { openMarketModal("Demo Product"); document.getElementById("marketModalContent").appendChild(marketElement("p", "market-detail-description", "এটি শুধু Preview পরীক্ষার Demo Product। এখানে কোনো অর্ডার বা পেমেন্ট নেওয়া হবে না।")); return; } submitMarketOrder(ad); return; }
   if (action === "details") { showMarketProduct(ad); return; }
   if (action === "contact") {
     if (ad && ad.contact) alert("বিক্রেতার যোগাযোগ: " + ad.contact);
@@ -630,11 +644,18 @@ async function loadMarketplaceAds() {
       throw new Error(data.message || "বিজ্ঞাপন লোড করা যায়নি।");
     }
     currentMarketAds = Array.isArray(data.ads) ? data.ads : [];
+    if (isPreviewDeployment && currentMarketAds.length === 0) currentMarketAds = PREVIEW_DEMO_ADS;
     renderMarketplaceAds(currentMarketAds);
     updateMarketCounts();
   } catch (error) {
-    grid.replaceChildren(marketElement("p", "market-error",
-      "Marketplace লোড করা যায়নি: " + (error.message || "Network error")));
+    if (isPreviewDeployment) {
+      currentMarketAds = PREVIEW_DEMO_ADS;
+      renderMarketplaceAds(currentMarketAds);
+      updateMarketCounts();
+    } else {
+      grid.replaceChildren(marketElement("p", "market-error",
+        "Marketplace লোড করা যায়নি: " + (error.message || "Network error")));
+    }
   }
 }
 
