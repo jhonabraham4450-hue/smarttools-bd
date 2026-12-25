@@ -746,8 +746,13 @@ function initializeHomepageCMS(){
     }
     try{
       await api("/api/admin/homepage-content",{method:"POST",body:JSON.stringify(payload)});
-      message("homepageContentMessage","Homepage content saved successfully. ফর্মের তথ্য মুছে ফেলা হয়নি—তালিকায় যাচাই করুন।",true);
       await loadHomepageContent();
+      // Clear the edit ID after every successful save so the next Save creates a new item.
+      form.reset();
+      form.elements.namedItem("id").value="";
+      form.elements.namedItem("media_type").value="none";
+      syncOfferFields();
+      message("homepageContentMessage","Content saved successfully. ফর্মটি নতুন Content যোগ করার জন্য প্রস্তুত।",true);
     }catch(error){message("homepageContentMessage",error.message);}
   });
   $("homepageMediaFile")?.addEventListener("change",async event=>{try{await uploadHomepageMedia(event.target.files?.[0]);}catch(e){message("homepageUploadMessage",e.message);}});
