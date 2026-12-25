@@ -193,3 +193,9 @@
  .home-cms-offer-media{width:48px;height:48px}
  .home-cms-offer h3{font-size:11px}
 }
+/* Special offer detail labels */
+.home-cms-offer-discount{display:inline-block;color:#d92755;font-size:14px;font-weight:800;margin:2px 0}
+.home-cms-offer-price{font-size:12px!important;color:#64748b;margin:2px 0!important}
+.home-cms-offer-coupon{font-size:12px!important;color:#5b35a5;margin:3px 0!important}
+#offerExtraFields{border:1px solid #dbe5f2;border-radius:12px;padding:12px;margin:10px 0;background:#f8fbff}
+#offerExtraFields[hidden]{display:none!important}
