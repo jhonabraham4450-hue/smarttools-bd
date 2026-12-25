@@ -117,8 +117,11 @@
     const grid=document.querySelector(".mini-grid");
     if(!grid)return;
     // Keep the original four homepage cards visible: Games + three editable social cards.
-    const cards=[...grid.querySelectorAll("[data-social-network]")].slice(0,3);
-    cards.forEach((card,index)=>{
+    // YouTube is a fixed official homepage link in index.html. Do not let Admin social settings overwrite it.
+    const cards=[...grid.querySelectorAll("[data-social-network]")].filter(card=>card.dataset.socialNetwork!=="youtube");
+    cards.forEach(card=>{
+      const index=card.dataset.socialNetwork==="facebook"?0:card.dataset.socialNetwork==="linkedin"?2:-1;
+      if(index<0)return;
       const item=Array.isArray(links)?links[index]:null;
       const name=String(item&&item.name||card.dataset.socialNetwork||("Social Link "+(index+1))).trim();
       const url=normalizeSocialUrl(item&&item.url)||(index===1?"https://www.youtube.com/@Smarttoolsbd-s2k":"");
