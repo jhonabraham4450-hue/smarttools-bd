@@ -343,6 +343,15 @@
               </label>
               <label>Title<input name="title" maxlength="160" placeholder="SmartTools BD-তে স্বাগতম"></label>
               <label>Details / Ticker Text<textarea name="body" rows="3" maxlength="2000" placeholder="আপনার অফার বা চলমান সংবাদ লিখুন"></textarea></label>
+              <div id="offerExtraFields" hidden>
+                <h4>Special Offer Details</h4>
+                <label>Current / Offer Price (৳)<input name="offer_price" type="number" min="0" step="0.01" placeholder="1999"></label>
+                <label>Original Price (৳)<input name="offer_old_price" type="number" min="0" step="0.01" placeholder="2500"></label>
+                <label>Discount (যেমন ২০%)<input name="offer_discount" maxlength="30" placeholder="20%"></label>
+                <label>Coupon Code (ঐচ্ছিক)<input name="offer_coupon" maxlength="40" placeholder="NEW30"></label>
+                <label><input type="checkbox" name="offer_featured" value="true"> Feature this offer / বিশেষ অফার হিসেবে Highlight করুন</label>
+                <p class="settings-note">এই তথ্যগুলো শুধু Special Offer-এর জন্য। Details ঘরে অফারের বিবরণ লিখুন। End Date দিলে Homepage-এ Countdown দেখাবে।</p>
+              </div>
               <label>Ready-made Design
                 <select name="template_key">
                   <option value="gradient-purple">Purple AI Glow</option>
