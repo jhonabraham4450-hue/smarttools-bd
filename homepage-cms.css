@@ -1,6 +1,7 @@
 
 /* Homepage CMS */
 .home-cms-slider{position:relative;overflow:hidden;background:#121a35;border-bottom:1px solid #293657}
+.home-cms-slide[hidden]{display:none!important}
 .home-cms-slide{position:relative;min-height:360px;display:flex;align-items:center;padding:54px clamp(22px,7vw,100px);isolation:isolate;color:#fff}
 .home-cms-slide.template-gradient-purple{background:radial-gradient(circle at 82% 25%,#a855f755,transparent 32%),linear-gradient(120deg,#171333,#282052 55%,#101a38)}
 .home-cms-slide.template-blue-tech{background:radial-gradient(circle at 78% 35%,#0ea5e955,transparent 34%),linear-gradient(120deg,#071d39,#123e67 60%,#10152d)}
