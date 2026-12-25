@@ -133,5 +133,7 @@
   .home-cms-ticker-window{padding:0 4px}
 }
 @media(prefers-reduced-motion:reduce){
-  .home-cms-ticker-track,.home-cms-ticker-live b{animation:none}
+  /* Keep the TV ticker moving even when the device requests reduced motion. */
+  .home-cms-ticker-track{animation:homeCmsTicker 34s linear infinite!important}
+  .home-cms-ticker-live b{animation:none}
 }
