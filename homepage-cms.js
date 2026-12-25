@@ -105,39 +105,23 @@
   function renderSocialLinks(links){
     const grid=document.querySelector(".mini-grid");
     if(!grid)return;
-
-    // If no valid links are configured, preserve the homepage's built-in cards.
-    const validLinks=(Array.isArray(links)?links:[]).filter(item=>{
-      const name=String(item&&item.name||"").trim();
+    // Keep the original four homepage cards visible: Games + three editable social cards.
+    const cards=[...grid.querySelectorAll("[data-social-network]")].slice(0,3);
+    cards.forEach((card,index)=>{
+      const item=Array.isArray(links)?links[index]:null;
+      const name=String(item&&item.name||card.dataset.socialNetwork||("Social Link "+(index+1))).trim();
       const url=String(item&&item.url||"").trim();
-      return !!name && /^https:\/\//i.test(url);
-    });
-    if(!validLinks.length)return;
-
-    // Keep the Free Games shortcut and replace only the social shortcuts.
-    const gameCard=grid.querySelector('a[href="games.html"]') ||
-      grid.querySelector('a[aria-label*="Play Free Games"]');
-    grid.replaceChildren();
-    if(gameCard)grid.appendChild(gameCard);
-
-    validLinks.forEach((item,index)=>{
-      const name=String(item.name).trim();
-      const url=String(item.url).trim();
-      const card=document.createElement("a");
-      card.className=["mini-tool blue","mini-tool pink","mini-tool green"][index%3];
-      card.href=url;
-      card.target="_blank";
-      card.rel="noopener noreferrer";
-      card.dataset.socialNetwork="custom";
-      const icon=document.createElement("b");
-      icon.textContent=name.slice(0,2).toUpperCase();
-      const label=document.createElement("span");
-      label.textContent=name;
-      const note=document.createElement("small");
-      note.textContent="Visit official page";
-      card.append(icon,label,note);
-      card.setAttribute("aria-label",name+" official page");
-      grid.appendChild(card);
+      const label=card.querySelector("span");
+      const icon=card.querySelector("b");
+      const note=card.querySelector("small");
+      if(label)label.textContent=name;
+      if(icon)icon.textContent=name.slice(0,2).toUpperCase();
+      if(note)note.textContent=url?"Visit official page":"Add your link in Admin Settings";
+      card.setAttribute("aria-label",name);
+      card.href=/^https:\/\//i.test(url)?url:"#";
+      card.target=url?"_blank":"";
+      card.rel=url?"noopener noreferrer":"";
+      card.onclick=event=>{if(!/^https:\/\//i.test(url))event.preventDefault();};
     });
   }
   fetch(API+"/api/public-settings",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{
