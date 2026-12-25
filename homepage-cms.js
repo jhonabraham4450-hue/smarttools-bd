@@ -46,7 +46,7 @@
     if(offers.length){
       const section=document.createElement("section");section.className="home-cms-offers";
       section.innerHTML='<h2>🎁 Special Offers</h2><div class="home-cms-offer-grid">'+offers.map(x=>'<article class="home-cms-offer">'+(x.media_url?'<div class="home-cms-offer-media">'+mediaMarkup(x)+'</div>':'')+'<div class="home-cms-copy"><h3>'+esc(x.title)+'</h3><p>'+esc(x.body)+'</p>'+(x.button_label?'<a class="home-cms-cta" href="'+esc(x.button_url||"#")+'">'+esc(x.button_label)+'</a>':'')+'</div></article>').join("")+'</div>';
-      const ticker=document.querySelector(".home-cms-ticker"),target=ticker||document.getElementById("homeCmsSlider")||oldHero;if(target)target.insertAdjacentElement("afterend",section);
+      const target=document.getElementById("homeCmsSlider")||oldHero;if(target)target.insertAdjacentElement("afterend",section);
     }
   }
   fetch(API+"/api/homepage-content",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{if(data&&data.success&&Array.isArray(data.items))render(data.items);}).catch(()=>{});
