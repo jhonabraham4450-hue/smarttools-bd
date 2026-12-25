@@ -704,6 +704,56 @@ async function handle(request, env) {
 
 
 
+  // Authenticated AI poster image generation (Preview Worker only).
+  if (method === "POST" && path === "/api/poster/generate") {
+    const auth = await getAuth(request, env);
+    if (auth.error) return auth.error;
+    if (!env.AI || typeof env.AI.run !== "function") {
+      return json({ success:false, message:"AI image service is not enabled on this Preview Worker yet." },503);
+    }
+    let body;
+    try { body = await readJson(request); } catch (_) {
+      return json({ success:false, message:"Invalid request body." },400);
+    }
+    const userPrompt = String(body?.prompt || "").trim();
+    if (userPrompt.length < 8 || userPrompt.length > 1200) {
+      return json({ success:false, message:"Please describe your poster in at least 8 and at most 1200 characters." },400);
+    }
+    try {
+      const usage = await env.DB.prepare(
+        "INSERT INTO poster_ai_usage (user_id, usage_date, generation_count) VALUES (?, date('now'), 1) ON CONFLICT(user_id, usage_date) DO UPDATE SET generation_count = generation_count + 1 WHERE generation_count < 5 RETURNING generation_count"
+      ).bind(Number(auth.user.id)).first();
+      if (!usage) {
+        return json({ success:false, message:"আজকের ৫টি ফ্রি AI Poster generation শেষ হয়েছে। আগামীকাল আবার চেষ্টা করুন।" },429);
+      }
+    } catch (error) {
+      console.error("Poster AI usage check:", String(error.message || error));
+      return json({ success:false, message:"AI usage limit system is not ready. Please try again later." },503);
+    }
+    const prompt = "Create a high-quality, visually striking professional poster BACKGROUND image based on this user brief: " +
+      userPrompt +
+      ". Make it polished, balanced, modern, commercially usable, with clear visual hierarchy and attractive composition. " +
+      "IMPORTANT: do not include any text, letters, words, numbers, logos, watermarks, signatures, or typography anywhere. " +
+      "Leave visually calm negative space for editable title and details to be added later. Portrait 4:5 composition.";
+    try {
+      const result = await env.AI.run("@cf/black-forest-labs/flux-1-schnell", { prompt: prompt.slice(0,2048), steps: 4 });
+      if (!result || typeof result.image !== "string" || !result.image) {
+        return json({ success:false, message:"AI did not return an image. Please try a different description." },502);
+      }
+      const binary = atob(result.image);
+      const bytes = Uint8Array.from(binary, ch => ch.charCodeAt(0));
+      return new Response(bytes, { status:200, headers:{
+        ...corsHeaders,
+        "Content-Type":"image/jpeg",
+        "Cache-Control":"no-store",
+        "X-Poster-AI-Remaining":String(Math.max(0,5-Number(usage.generation_count||1)))
+      }});
+    } catch (error) {
+      console.error("Poster AI generation error:", String(error && error.stack || error));
+      return json({ success:false, message:"ছবি তৈরি করা যায়নি। কিছুক্ষণ পর আবার চেষ্টা করুন।" },502);
+    }
+  }
+
   // Privacy-conscious visitor analytics: no IP address or personal information is stored.
   if (method === "POST" && (path === "/api/analytics/track" || path === "/api/analytics")) {
     const body = await readJson(request);
