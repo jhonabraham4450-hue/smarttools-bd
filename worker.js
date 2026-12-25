@@ -2762,10 +2762,12 @@ if(d.success)document.getElementById('f').reset();
           codEnabled: values.payment_cod_enabled !== "false",
           marketplaceDeliveryCharge: Math.max(0, Number(values.marketplace_delivery_charge ?? 0) || 0),
           marketplaceCommissionRate: Math.min(30, Math.max(0, Number(values.marketplace_commission_rate ?? 7) || 0)),
+          // Preserve slot positions: do not compact/filter links, or YouTube can inherit LinkedIn's card.
           socialLinks: [1,2,3,4,5,6].map(n => ({
             name: String(values["social_" + n + "_name"] || "").trim(),
-            url: String(values["social_" + n + "_url"] || "").trim()
-          })).filter((item,n) => item.name && /^https:\/\//i.test(item.url) && values["social_" + (n + 1) + "_enabled"] !== "false")
+            url: String(values["social_" + n + "_url"] || "").trim(),
+            enabled: values["social_" + n + "_enabled"] !== "false"
+          }))
         }
       });
     } catch (error) {
