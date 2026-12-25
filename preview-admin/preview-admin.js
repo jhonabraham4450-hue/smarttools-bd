@@ -683,8 +683,8 @@ function fillHomepageContent(item){
   ["offer_kind","offer_price","offer_discount","offer_coupon"].forEach(k=>{const f=form.elements.namedItem(k);if(f)f.value=offerMeta[k.replace("offer_","")]|| (k==="offer_kind"?"discount":"");});
   const destination=form.elements.namedItem("offer_destination");
   const productUrl=form.elements.namedItem("offer_product_url");
-  if(destination)destination.value=String(item.button_url||"")==="/marketplace"?"marketplace":"product";
-  if(productUrl)productUrl.value=String(item.button_url||"")==="/marketplace"?"":String(item.button_url||"");
+  if(destination)destination.value=["/marketplace","marketplace","#marketplace"].includes(String(item.button_url||""))?"marketplace":"product";
+  if(productUrl)productUrl.value=["/marketplace","marketplace","#marketplace"].includes(String(item.button_url||""))?"":String(item.button_url||"");
 
   const bodyField=form.elements.namedItem("body");if(bodyField&&offerMeta.__smarttoolsOffer===1)bodyField.value=offerMeta.description||"";
   const offerFields=$("offerExtraFields");if(offerFields)offerFields.hidden=item.content_type!=="offer";
@@ -746,7 +746,7 @@ function initializeHomepageCMS(){
       media_type:value("media_type")||"none",
       button_label:value("button_label"),
       button_url:value("content_type")==="offer"
-        ? (value("offer_destination")==="product"?value("offer_product_url"):"/marketplace")
+        ? (value("offer_destination")==="product"?value("offer_product_url"):"#marketplace")
         : value("button_url"),
       starts_at:value("starts_at"),
       ends_at:value("ends_at"),
