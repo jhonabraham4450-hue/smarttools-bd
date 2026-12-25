@@ -403,3 +403,43 @@
   .home-cms-offer-media .home-cms-media{min-height:150px}
   .home-cms-offer .home-cms-copy{padding:8px}
 }
+
+
+/* Final image-dominant override: force photo to occupy most of every offer card */
+.home-cms-offer{
+  display:grid!important;
+  grid-template-columns:minmax(0,78%) minmax(0,22%)!important;
+  min-height:240px!important;
+  padding:0!important;
+}
+.home-cms-offer-media{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-width:0!important;
+  min-height:240px!important;
+  overflow:hidden!important;
+}
+.home-cms-offer-media .home-cms-media{
+  display:block!important;
+  width:100%!important;
+  height:100%!important;
+  min-height:240px!important;
+  max-height:none!important;
+  object-fit:cover!important;
+}
+.home-cms-offer .home-cms-copy{
+  width:auto!important;
+  min-width:0!important;
+  padding:12px!important;
+  overflow-wrap:anywhere!important;
+}
+@media(max-width:700px){
+  .home-cms-offer{grid-template-columns:minmax(0,75%) minmax(0,25%)!important;min-height:190px!important}
+  .home-cms-offer-media,.home-cms-offer-media .home-cms-media{min-height:190px!important}
+  .home-cms-offer .home-cms-copy{padding:9px!important}
+}
+@media(max-width:420px){
+  .home-cms-offer{grid-template-columns:minmax(0,72%) minmax(0,28%)!important;min-height:170px!important}
+  .home-cms-offer-media,.home-cms-offer-media .home-cms-media{min-height:170px!important}
+}
