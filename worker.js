@@ -1889,7 +1889,10 @@ if(d.success)document.getElementById('f').reset();
       "SELECT setting_value FROM site_settings WHERE setting_key = 'ad_posting_fee'"
     ).first();
     const feeValue = Number(feeRow?.setting_value ?? 0);
-    const postingFee = Number.isFinite(feeValue) && feeValue >= 0 ? feeValue : 0;
+    // Restore the existing Admin exemption: Admin ads are free and auto-published.
+    const isAdminPoster = auth.user.role === "admin";
+    const postingFee = isAdminPoster ? 0 : (Number.isFinite(feeValue) && feeValue >= 0 ? feeValue : 0);
+    const initialAdStatus = isAdminPoster ? "approved" : "pending";
     const payerName = String(body.payer_name || "").trim();
     const paymentMethod = String(body.payment_method || "").trim().toLowerCase();
     const transactionId = String(body.transaction_id || "").trim();
@@ -1901,8 +1904,8 @@ if(d.success)document.getElementById('f').reset();
     let adId = null;
     try {
       const adResult = await env.DB.prepare(
-        "INSERT INTO ads (user_id, category, title, description, price, location, contact, status) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')"
-      ).bind(auth.user.id, category, title, description, price, location, contact).run();
+        "INSERT INTO ads (user_id, category, title, description, price, location, contact, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+      ).bind(auth.user.id, category, title, description, price, location, contact, initialAdStatus).run();
       adId = Number(adResult.meta.last_row_id);
 
       let paymentId = null;
@@ -3226,9 +3229,14 @@ if(d.success)document.getElementById('f').reset();
 
     if (status === "approved") {
       const ad = await env.DB.prepare(
-        "SELECT id, posting_payment_id FROM ads WHERE id = ?"
+        "SELECT id, user_id, posting_payment_id FROM ads WHERE id = ?"
       ).bind(adId).first();
       if (!ad) return json({ success: false, message: "Ad not found" }, 404);
+
+      const owner = await env.DB.prepare(
+        "SELECT role FROM users WHERE id = ?"
+      ).bind(ad.user_id).first();
+      const isAdminOwner = owner?.role === "admin";
 
       const feeRow = await env.DB.prepare(
         "SELECT setting_value FROM site_settings WHERE setting_key = 'ad_posting_fee'"
@@ -3236,7 +3244,7 @@ if(d.success)document.getElementById('f').reset();
       const feeValue = Number(feeRow?.setting_value ?? 0);
       const postingFee = Number.isFinite(feeValue) && feeValue >= 0 ? feeValue : 0;
 
-      if (postingFee > 0) {
+      if (postingFee > 0 && !isAdminOwner) {
         const payment = ad.posting_payment_id ? await env.DB.prepare(
           "SELECT id FROM payments WHERE id = ? AND ad_id = ? AND user_id = (SELECT user_id FROM ads WHERE id = ?) AND payment_status = 'approved'"
         ).bind(ad.posting_payment_id, adId, adId).first() : null;
