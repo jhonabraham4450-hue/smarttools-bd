@@ -743,6 +743,21 @@ function initializeHomepageCMS(){
   loadHomepageContent();
 }
 
+let displayAdsData=[];
+function renderDisplayAds(){
+ const body=$("displayAdsTableBody");if(!body)return;
+ if(!displayAdsData.length){body.innerHTML='<tr><td colspan="7">এখনো কোনো Display Ad যোগ করা হয়নি।</td></tr>';return;}
+ body.innerHTML=displayAdsData.map(ad=>'<tr><td>'+safe(ad.title)+'<br><small>'+safe(ad.advertiser_name||'')+'</small></td><td>'+safe(ad.ad_type)+'</td><td>'+Number(ad.views||0)+'</td><td>'+Number(ad.clicks||0)+'</td><td>৳'+Number(ad.fee_amount||0).toLocaleString('en-BD')+'<br>'+safe(ad.payment_status)+'</td><td>'+(Number(ad.is_active)?'Published':'Unpublished')+'</td><td><button type="button" class="action-btn" data-display-edit="'+ad.id+'">Edit</button> <button type="button" class="action-btn" data-display-toggle="'+ad.id+'">'+(Number(ad.is_active)?'Unpublish':'Publish')+'</button> <button type="button" class="action-btn danger" data-display-delete="'+ad.id+'">Delete</button></td></tr>').join('');
+ body.querySelectorAll('[data-display-edit]').forEach(b=>b.addEventListener('click',()=>fillDisplayAd(displayAdsData.find(x=>Number(x.id)===Number(b.dataset.displayEdit)))));
+ body.querySelectorAll('[data-display-toggle]').forEach(b=>b.addEventListener('click',async()=>{const ad=displayAdsData.find(x=>Number(x.id)===Number(b.dataset.displayToggle));if(!ad)return;try{await api('/api/admin/display-ads',{method:'POST',body:JSON.stringify({...ad,is_active:!Number(ad.is_active)})});await loadDisplayAds();}catch(e){message('displayAdsMessage',e.message);}}));
+ body.querySelectorAll('[data-display-delete]').forEach(b=>b.addEventListener('click',async()=>{if(!confirm('এই Display Ad মুছে ফেলবেন?'))return;try{await api('/api/admin/display-ads?id='+b.dataset.displayDelete,{method:'DELETE'});await loadDisplayAds();message('displayAdsMessage','Display Ad deleted.',true);}catch(e){message('displayAdsMessage',e.message);}}));
+}
+async function loadDisplayAds(){message('displayAdsMessage','Loading display ads...');try{const r=await api('/api/admin/display-ads');displayAdsData=r.ads||[];renderDisplayAds();message('displayAdsMessage','Display Ads loaded.',true);}catch(e){message('displayAdsMessage',e.message);}}
+function fillDisplayAd(ad){const form=$("displayAdForm");if(!form||!ad)return;['id','title','ad_type','media_type','media_url','target_url','advertiser_name','fee_amount','payment_status','starts_at','ends_at','is_active'].forEach(k=>{const el=form.elements.namedItem(k);if(!el)return;let v=ad[k]??'';if(k==='starts_at'||k==='ends_at')v=v?String(v).replace(' ','T').slice(0,16):'';if(k==='is_active')v=String(Boolean(Number(v)));el.value=v;});message('displayAdsMessage','Editing Display Ad #'+ad.id);}
+async function uploadDisplayAdMedia(file){if(!file)throw new Error('একটি ছবি বা ভিডিও নির্বাচন করুন।');if(file.size>25*1024*1024)throw new Error('ফাইল ২৫ MB-এর মধ্যে রাখুন।');const form=$("displayAdForm");const type=form.elements.namedItem('media_type').value;if(type==='video'&&!['video/mp4','video/webm'].includes(file.type))throw new Error('শুধু MP4 বা WebM ভিডিও দিন।');if(type==='image'&&!file.type.startsWith('image/'))throw new Error('Image type নির্বাচন করে ছবি দিন।');const sign=await api('/api/admin/display-ad-upload-signature',{method:'POST',body:JSON.stringify({resource_type:type})});const data=new FormData();data.append('file',file);data.append('api_key',sign.api_key);data.append('timestamp',String(sign.timestamp));data.append('folder',sign.folder);data.append('signature',sign.signature);const response=await fetch('https://api.cloudinary.com/v1_1/'+sign.cloud_name+'/'+type+'/upload',{method:'POST',body:data});const uploaded=await response.json();if(!response.ok||!uploaded.secure_url)throw new Error(uploaded.error?.message||'Media upload failed.');form.elements.namedItem('media_url').value=uploaded.secure_url;message('displayAdUploadMessage','Upload successful: '+file.name,true);}
+function initializeDisplayAds(){const form=$("displayAdForm");if(!form)return;const file=$("displayAdMediaFile");file.addEventListener('change',async()=>{try{await uploadDisplayAdMedia(file.files[0]);}catch(e){message('displayAdUploadMessage',e.message);}});form.addEventListener('submit',async e=>{e.preventDefault();const data=Object.fromEntries(new FormData(form).entries());if(!data.media_url){message('displayAdsMessage','আগে Image/Video Upload করুন।');return;}try{const r=await api('/api/admin/display-ads',{method:'POST',body:JSON.stringify(data)});message('displayAdsMessage',r.message,true);form.reset();form.elements.namedItem('id').value='';form.elements.namedItem('media_url').value='';await loadDisplayAds();}catch(error){message('displayAdsMessage',error.message);}});$("resetDisplayAd").addEventListener('click',()=>{form.reset();form.elements.namedItem('id').value='';form.elements.namedItem('media_url').value='';message('displayAdsMessage','New Display Ad form ready.');});$("refreshDisplayAds").addEventListener('click',loadDisplayAds);}
+
+
 function openPage(pageId) {
   document.querySelectorAll(".admin-page").forEach(page => {
     page.hidden = page.id !== pageId;
@@ -770,6 +785,10 @@ function openPage(pageId) {
 
   if (pageId === "settingsPage") {
     loadSettings();
+  }
+
+  if (pageId === "displayAdsPage") {
+    loadDisplayAds();
   }
 
   if (pageId === "homepageContentPage") {
@@ -851,6 +870,7 @@ function initializeAdmin() {
     );
   });
 
+  initializeDisplayAds();
   initializeHomepageCMS();
   checkSession();
 }
