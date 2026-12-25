@@ -2765,7 +2765,7 @@ if(d.success)document.getElementById('f').reset();
           // Preserve slot positions: do not compact/filter links, or YouTube can inherit LinkedIn's card.
           socialLinks: [1,2,3,4,5,6].map(n => ({
             name: String(values["social_" + n + "_name"] || "").trim(),
-            url: String(values["social_" + n + "_url"] || "").trim(),
+            url: (() => { const raw = String(values["social_" + n + "_url"] || "").trim(); const markdown = raw.match(/^\[[^\]]*\]\((https:\/\/[^)]+)\)$/i); return markdown ? markdown[1].trim() : raw; })(),
             enabled: values["social_" + n + "_enabled"] !== "false"
           }))
         }
