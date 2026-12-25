@@ -426,7 +426,17 @@ async function loadPayments(){
   box.textContent="পেমেন্ট হিস্টোরি লোড হচ্ছে...";
   try{
     const data=await api("/api/my-payments");
-    const payments=data.payments || [];
+    let payments=data.payments || [];
+    // Also include Display Ad advertiser payments from the isolated Preview Worker.
+    try{
+      const campaignData=await displayAdApi("/api/my-display-ad-campaigns");
+      const campaignPayments=(campaignData.campaigns||[]).filter(c=>Number(c.fee_amount)>0).map(c=>({
+        id:"display-"+c.id,ad_title:"Display Ad Campaign: "+c.title,
+        amount:c.fee_amount,method:c.payment_method,transaction_id:c.transaction_id,
+        status:c.payment_status,created_at:c.created_at,admin_note:c.admin_note
+      }));
+      payments=payments.concat(campaignPayments).sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||"")));
+    }catch(_){}
     if(!payments.length){
       box.textContent="এখনও কোনো পেমেন্ট রেকর্ড পাওয়া যায়নি।";
       return;
