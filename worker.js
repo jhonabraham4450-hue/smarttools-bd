@@ -603,6 +603,23 @@ async function attachAdImages(env, ads) {
 
 
 
+function validHomepageMediaUrl(value, mediaType) {
+  try {
+    const parsed = new URL(String(value || ""));
+    if (parsed.protocol !== "https:" || parsed.hostname !== "res.cloudinary.com" ||
+        parsed.username || parsed.password || parsed.port) return false;
+    if (mediaType === "image") {
+      return parsed.pathname.startsWith("/atr8qtjo/image/upload/");
+    }
+    if (mediaType === "video") {
+      return parsed.pathname.startsWith("/atr8qtjo/video/upload/");
+    }
+    return mediaType === "none" && !value;
+  } catch {
+    return false;
+  }
+}
+
 function validCloudinaryImage(image) {
 
   try {
@@ -2482,7 +2499,7 @@ if(d.success)document.getElementById('f').reset();
     if ((mediaType==="none" && mediaUrl) || (mediaType!=="none" && !mediaUrl)) {
       return json({success:false,message:"Media URL ও Media Type মিলছে না। Upload সম্পন্ন করে আবার চেষ্টা করুন।"},400);
     }
-    if (mediaUrl && !/^https:\/\//i.test(mediaUrl)) return json({success:false,message:"Media URL must use HTTPS."},400);
+    if (!validHomepageMediaUrl(mediaUrl, mediaType)) return json({success:false,message:"Media URL must be a valid SmartTools BD Cloudinary image/video URL."},400);
     if (buttonUrl && !/^(https:\/\/|\/|#)/i.test(buttonUrl)) return json({success:false,message:"Button link must be HTTPS or an internal path."},400);
     try {
       if (id) {
