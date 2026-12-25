@@ -704,10 +704,21 @@ async function handle(request, env) {
 
 
 
-  // Authenticated AI poster image generation (Preview Worker only).
+  // Guest-friendly AI poster generation (Preview Worker only).
   if (method === "POST" && path === "/api/poster/generate") {
-    const auth = await getAuth(request, env);
-    if (auth.error) return auth.error;
+    const authHeader = request.headers.get("Authorization") || "";
+    let posterUserId = null;
+    if (authHeader) {
+      const auth = await getAuth(request, env);
+      if (auth.error) return auth.error;
+      posterUserId = Number(auth.user.id);
+    } else {
+      const clientIp = request.headers.get("CF-Connecting-IP") || "";
+      if (!clientIp) return json({ success:false, message:"Guest usage could not be verified. Please try again later." },503);
+      const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(clientIp));
+      const hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,"0")).join("");
+      posterUserId = -Math.max(1, parseInt(hex.slice(0,10),16));
+    }
     if (!env.AI || typeof env.AI.run !== "function") {
       return json({ success:false, message:"AI image service is not enabled on this Preview Worker yet." },503);
     }
@@ -720,11 +731,12 @@ async function handle(request, env) {
       return json({ success:false, message:"Please describe your poster in at least 8 and at most 1200 characters." },400);
     }
     try {
+      const dailyLimit = posterUserId < 0 ? 2 : 5;
       const usage = await env.DB.prepare(
-        "INSERT INTO poster_ai_usage (user_id, usage_date, generation_count) VALUES (?, date('now'), 1) ON CONFLICT(user_id, usage_date) DO UPDATE SET generation_count = generation_count + 1 WHERE generation_count < 5 RETURNING generation_count"
-      ).bind(Number(auth.user.id)).first();
+        "INSERT INTO poster_ai_usage (user_id, usage_date, generation_count) VALUES (?, date('now','+6 hours'), 1) ON CONFLICT(user_id, usage_date) DO UPDATE SET generation_count = generation_count + 1 WHERE generation_count < ? RETURNING generation_count"
+      ).bind(posterUserId, dailyLimit).first();
       if (!usage) {
-        return json({ success:false, message:"আজকের ৫টি ফ্রি AI Poster generation শেষ হয়েছে। আগামীকাল আবার চেষ্টা করুন।" },429);
+        return json({ success:false, message:posterUserId < 0 ? "আজকের ২টি Guest AI generation শেষ হয়েছে। Login করলে প্রতিদিন ৫টি ব্যবহার করতে পারবেন।" : "আজকের ৫টি AI Poster generation শেষ হয়েছে। আগামীকাল আবার চেষ্টা করুন।" },429);
       }
     } catch (error) {
       console.error("Poster AI usage check:", String(error.message || error));
@@ -746,7 +758,7 @@ async function handle(request, env) {
         ...corsHeaders,
         "Content-Type":"image/jpeg",
         "Cache-Control":"no-store",
-        "X-Poster-AI-Remaining":String(Math.max(0,5-Number(usage.generation_count||1)))
+        "X-Poster-AI-Remaining":String(Math.max(0,(posterUserId < 0 ? 2 : 5)-Number(usage.generation_count||1)))
       }});
     } catch (error) {
       console.error("Poster AI generation error:", String(error && error.stack || error));
