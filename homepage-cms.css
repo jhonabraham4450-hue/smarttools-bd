@@ -334,3 +334,6 @@
 .home-cms-offer-old-price{margin:0 0 2px!important;color:#9eabc1!important;font-size:11px!important}
 .home-cms-offer-old-price s{text-decoration-thickness:2px}
 .home-cms-offer-featured{display:inline-block;margin:0 0 6px;padding:4px 8px;border-radius:5px;background:#f2c45f;color:#251b08;font-size:9px;font-weight:900;letter-spacing:.6px}
+
+/* Use the in-card featured label only; prevent a duplicate pseudo badge */
+.home-cms-offer.is-featured:before{content:none}
