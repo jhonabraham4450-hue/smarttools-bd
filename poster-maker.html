@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b1020"><title>AI Poster Maker | SmartTools BD</title>
+<link rel="stylesheet" href="poster-maker.css?v=1">
+</head>
+<body>
+<header class="pm-header"><a href="/" class="pm-brand">← SmartTools BD</a><span>POSTER STUDIO</span></header>
+<main class="pm-wrap">
+<section class="pm-intro"><p class="eyebrow">CREATE • CUSTOMIZE • SHARE</p><h1>Poster Maker</h1><p>টেমপ্লেট বেছে নিন অথবা নিজের মতো ডিজাইন তৈরি করুন।</p></section>
+<section class="pm-ai panel">
+<div><span class="ai-pill">✦ AI ASSISTANT</span><h2>আপনি কেমন পোস্টার চান?</h2><p>যেমন: “আমার দোকানের ঈদ অফারের জন্য লাল-সোনালি একটি সুন্দর পোস্টার বানাও।”</p></div>
+<textarea id="aiPrompt" rows="3" placeholder="আপনার পোস্টারের বর্ণনা লিখুন..."></textarea>
+<button id="aiGenerate" class="primary" type="button">✦ AI দিয়ে ডিজাইন তৈরি</button>
+<p id="aiNotice" class="notice" role="status">AI Image Generation সংযোগ প্রস্তুত করা হচ্ছে। আপাতত নিচের এডিটর দিয়ে পোস্টার বানাতে পারবেন।</p>
+</section>
+<div class="pm-layout">
+<aside class="panel controls">
+<h2>ডিজাইন শুরু করুন</h2>
+<label for="templateSelect">Ready-made Template</label>
+<select id="templateSelect"><option value="offer">Special Offer</option><option value="business">Business Promotion</option><option value="event">Event Invitation</option><option value="job">Job Circular</option><option value="food">Food Promotion</option><option value="blank">Blank Canvas</option></select>
+<label for="posterTitle">শিরোনাম</label><input id="posterTitle" value="MEGA SALE">
+<label for="posterSubtitle">সাব-টাইটেল</label><input id="posterSubtitle" value="বিশেষ ছাড় চলছে">
+<label for="posterDetails">বিস্তারিত</label><textarea id="posterDetails" rows="3">আজই অর্ডার করুন • সীমিত সময়ের অফার</textarea>
+<label for="bgColor">Background Color</label><input id="bgColor" type="color" value="#5b21b6">
+<label for="textColor">Text Color</label><input id="textColor" type="color" value="#ffffff">
+<label for="uploadImage">নিজের ছবি যোগ করুন</label><input id="uploadImage" type="file" accept="image/*">
+<div class="btn-row"><button id="resetDesign" type="button" class="secondary">Reset</button><button id="downloadPng" type="button" class="primary">Download PNG</button></div>
+</aside>
+<section class="panel preview"><div class="preview-head"><h2>Live Preview</h2><span>1080 × 1350</span></div><div class="canvas-wrap"><canvas id="posterCanvas" width="1080" height="1350" aria-label="Poster preview"></canvas></div><p class="hint">লেখা, রং বা টেমপ্লেট পরিবর্তন করলে Preview আপডেট হবে।</p></section>
+</div>
+<section class="panel next-features"><h2>আরও যা যুক্ত হবে</h2><p>Drag & Drop • বাংলা ফন্ট • Stickers & Shapes • Layer Control • AI Image Generation • JPG/PDF Export • My Projects</p></section>
+</main>
+<script src="poster-maker.js?v=1"></script>
+</body></html>
