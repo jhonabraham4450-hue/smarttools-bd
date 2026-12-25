@@ -634,7 +634,11 @@ async function loadMarketplaceAds() {
   grid.replaceChildren(marketElement("p", "market-loading", "অনুমোদিত বিজ্ঞাপন লোড হচ্ছে..."));
 
   try {
-    const response = await fetch(API_BASE + "/api/ads", {
+    // Preview reads existing public ads from Production (GET only); all writes stay on Preview API.
+    const adsApi = isPreviewDeployment
+      ? "https://smarttools-bd.jhonabraham4450.workers.dev"
+      : API_BASE;
+    const response = await fetch(adsApi + "/api/ads", {
       method: "GET",
       headers: { "Accept": "application/json" },
       cache: "no-store"
@@ -643,8 +647,10 @@ async function loadMarketplaceAds() {
     if (!response.ok || !data.success) {
       throw new Error(data.message || "বিজ্ঞাপন লোড করা যায়নি।");
     }
-    currentMarketAds = Array.isArray(data.ads) ? data.ads : [];
-    if (isPreviewDeployment && currentMarketAds.length === 0) currentMarketAds = PREVIEW_DEMO_ADS;
+    const publishedAds = Array.isArray(data.ads) ? data.ads : [];
+    currentMarketAds = isPreviewDeployment
+      ? [...publishedAds, ...PREVIEW_DEMO_ADS]
+      : publishedAds;
     renderMarketplaceAds(currentMarketAds);
     updateMarketCounts();
   } catch (error) {
