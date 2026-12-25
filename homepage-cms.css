@@ -371,3 +371,35 @@
   .home-cms-offer-media,
   .home-cms-offer-media .home-cms-media{min-height:155px}
 }
+
+
+/* Special Offers: image-first cards — photo gets 70%, copy gets 30% */
+.home-cms-offer{
+  grid-template-columns:minmax(0,7fr) minmax(0,3fr);
+  min-height:220px;
+}
+.home-cms-offer-media,
+.home-cms-offer-media .home-cms-media{
+  width:100%;
+  height:100%;
+  min-height:220px;
+}
+.home-cms-offer .home-cms-copy{
+  min-width:0;
+  padding:14px;
+}
+@media(max-width:700px){
+  .home-cms-offer{
+    grid-template-columns:minmax(0,7fr) minmax(0,3fr);
+    min-height:170px;
+  }
+  .home-cms-offer-media,
+  .home-cms-offer-media .home-cms-media{min-height:170px}
+  .home-cms-offer .home-cms-copy{padding:10px}
+}
+@media(max-width:420px){
+  .home-cms-offer{grid-template-columns:minmax(0,6fr) minmax(0,4fr);min-height:150px}
+  .home-cms-offer-media,
+  .home-cms-offer-media .home-cms-media{min-height:150px}
+  .home-cms-offer .home-cms-copy{padding:8px}
+}
