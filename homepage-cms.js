@@ -30,11 +30,10 @@
     const start=raw.indexOf("{"),end=raw.lastIndexOf("}");
     if(start>=0&&end>start){try{const p=JSON.parse(raw.slice(start,end+1));if(p&&p.__smarttoolsOffer===1)return p;}catch(_){}}
     if(raw.includes("__smarttoolsOffer")){
-      const match=raw.match(/"description"\s*:\s*"((?:\\\\.|[^"\\\\])*)"/);
-      let description="";
-      if(match){try{description=JSON.parse('"'+match[1]+'"');}catch(_){description=match[1].replace(/\\\\n/g," ");}}
-      const get=(key)=>{const m=raw.match(new RegExp('"'+key+'"\\\\s*:\\\\s*"([^"]*)"'));return m?m[1]:"";};
-      return {description,price:get("price"),discount:get("discount"),coupon:get("coupon")};
+      const read=(pattern)=>{const m=raw.match(pattern);return m?m[1]:"";};
+      let description=read(/"description"\s*:\s*"([^"]*)"/);
+      try{description=JSON.parse('"'+description+'"');}catch(_){}
+      return {description,price:read(/"price"\s*:\s*"([^"]*)"/),discount:read(/"discount"\s*:\s*"([^"]*)"/),coupon:read(/"coupon"\s*:\s*"([^"]*)"/)};
     }
     return {description:raw};
   }
