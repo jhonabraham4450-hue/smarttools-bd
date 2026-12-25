@@ -815,7 +815,16 @@ function initializeAdmin() {
 
   const settingsForm = $("settingsForm");
   if (settingsForm) {
+    // Run settings save from the button click as well as form submit.
+    // This avoids mobile browsers silently blocking submit on native URL/email validation.
     settingsForm.addEventListener("submit", saveSettings);
+    const saveButton = settingsForm.querySelector('button[type="submit"]');
+    if (saveButton) {
+      saveButton.addEventListener("click", event => {
+        event.preventDefault();
+        saveSettings(event);
+      });
+    }
   }
   const revenuePeriod = $("revenuePeriod");
   if (revenuePeriod) revenuePeriod.addEventListener("change", renderRevenue);
