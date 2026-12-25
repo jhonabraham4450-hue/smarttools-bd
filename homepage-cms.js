@@ -135,6 +135,8 @@
       card.onclick=event=>{if(!/^https:\/\//i.test(url))event.preventDefault();};
     });
   }
+  // Apply the official YouTube channel immediately, even if the settings API is unavailable.
+  renderSocialLinks([]);
   fetch(API+"/api/public-settings",{cache:"no-store"}).then(r=>r.ok?r.json():null).then(data=>{
     if(data&&data.success&&data.settings&&Array.isArray(data.settings.socialLinks)){
       renderSocialLinks(data.settings.socialLinks);
