@@ -105,30 +105,32 @@
   function renderSocialLinks(links){
     const grid=document.querySelector(".mini-grid");
     if(!grid)return;
-    const existing=[...grid.querySelectorAll("[data-social-network]")];
-    existing.forEach((card,index)=>{
-      const item=links[index];
-      if(!item){card.hidden=true;return;}
-      card.hidden=false;
-      card.href=item.url;
-      card.target="_blank";
-      card.rel="noopener noreferrer";
-      const label=card.querySelector("span");
-      const icon=card.querySelector("b");
-      const note=card.querySelector("small");
-      if(label)label.textContent=item.name;
-      if(icon)icon.textContent=item.name.trim().slice(0,2).toUpperCase();
-      if(note)note.textContent="Visit official page";
-      card.setAttribute("aria-label",item.name+" official page");
-    });
-    links.slice(3).forEach((item,index)=>{
+
+    // Keep the Free Games shortcut, then rebuild every configured social card.
+    const gameCard=grid.querySelector('a[href="games.html"]') ||
+      grid.querySelector('a[aria-label*="Play Free Games"]');
+    grid.replaceChildren();
+    if(gameCard)grid.appendChild(gameCard);
+
+    (Array.isArray(links)?links:[]).forEach((item,index)=>{
+      const name=String(item&&item.name||"").trim();
+      const url=String(item&&item.url||"").trim();
+      if(!name||!/^https:\/\//i.test(url))return;
+
       const card=document.createElement("a");
       card.className=["mini-tool blue","mini-tool pink","mini-tool green"][index%3];
-      card.href=item.url;
+      card.href=url;
       card.target="_blank";
       card.rel="noopener noreferrer";
-      card.innerHTML="<b>"+esc(item.name.trim().slice(0,2).toUpperCase())+"</b><span>"+esc(item.name)+"</span><small>Visit official page</small>";
-      card.setAttribute("aria-label",item.name+" official page");
+      card.dataset.socialNetwork="custom";
+      const icon=document.createElement("b");
+      icon.textContent=name.slice(0,2).toUpperCase();
+      const label=document.createElement("span");
+      label.textContent=name;
+      const note=document.createElement("small");
+      note.textContent="Visit official page";
+      card.append(icon,label,note);
+      card.setAttribute("aria-label",name+" official page");
       grid.appendChild(card);
     });
   }
