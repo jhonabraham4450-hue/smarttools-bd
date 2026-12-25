@@ -722,3 +722,16 @@
 /* Date displayed beneath the live Bangladesh time */
 .home-cms-ticker-clock [data-home-cms-date]{font-size:8px;font-weight:700;line-height:1.1;color:#c2cde2;letter-spacing:.2px}
 @media(max-width:600px){.home-cms-ticker-clock [data-home-cms-date]{font-size:7px}}
+
+
+/* Keep the TV news ticker visible directly under the sticky site header. */
+.home-cms-ticker{
+  position:sticky;
+  top:76px;
+  z-index:49;
+  width:100%;
+  box-sizing:border-box;
+}
+@media(max-width:760px){
+  .home-cms-ticker{top:65px;}
+}
