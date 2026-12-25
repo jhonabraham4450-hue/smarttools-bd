@@ -433,9 +433,11 @@ function showMarketCollection(type) {
 async function submitMarketOrder(ad) {
   if (!ad) return;
   const token = localStorage.getItem("smarttools_bd_token") || localStorage.getItem("smarttools_token") || "";
-  if (!token) {
-    alert("Buy Now ব্যবহার করতে আগে Login করুন।");
-    document.getElementById("loginBtn")?.click();
+  const buyerName = token
+    ? ""
+    : (prompt("আপনার সম্পূর্ণ নাম লিখুন:", "") || "").trim();
+  if (!token && !buyerName) {
+    alert("অর্ডার করতে আপনার নাম লিখতে হবে।");
     return;
   }
 
@@ -485,6 +487,7 @@ async function submitMarketOrder(ad) {
 
   const orderBody = {
     items: [{ ad_id: Number(ad.id), quantity: 1 }],
+    buyer_name: buyerName,
     buyer_phone: buyerPhone.trim(),
     delivery_address: deliveryAddress.trim(),
     payment_method: selected.key === "cod" ? "cod" : "online"
@@ -498,19 +501,24 @@ async function submitMarketOrder(ad) {
     alert("পেমেন্ট সম্পন্ন করে নিচের তথ্য দিন।\n" + paymentInfo);
     const payerName = prompt("যে নামে পেমেন্ট করেছেন সেই নাম লিখুন:", "");
     if (payerName === null || !payerName.trim()) return;
+    const payerPhone = prompt("যে মোবাইল নম্বর থেকে পেমেন্ট করেছেন সেই নম্বর দিন:", "");
+    if (payerPhone === null || !/^[+0-9][0-9\s-]{6,19}$/.test(payerPhone.trim())) { alert("সঠিক Payment Sender Number দিন।"); return; }
     const transactionId = prompt("Transaction ID লিখুন:", "");
     if (transactionId === null || !transactionId.trim()) return;
     orderBody.online_method = selected.key;
     orderBody.payer_name = payerName.trim();
+    orderBody.payer_phone = payerPhone.trim();
     orderBody.transaction_id = transactionId.trim();
   } else if (!confirm("COD Order Request Admin-এর কাছে পাঠাবেন? পণ্যের দাম ও Delivery Charge ডেলিভারির সময় পরিশোধ করবেন।")) {
     return;
   }
 
   try {
+    const orderHeaders = { "Content-Type": "application/json" };
+    if (token) orderHeaders.Authorization = "Bearer " + token;
     const response = await fetch(API_BASE + "/api/orders", {
       method: "POST",
-      headers: { "Content-Type": "application/json", "Authorization": "Bearer " + token },
+      headers: orderHeaders,
       body: JSON.stringify(orderBody)
     });
     const data = await response.json().catch(() => ({}));
