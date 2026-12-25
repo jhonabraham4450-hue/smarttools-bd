@@ -666,6 +666,13 @@ async function loadAnalytics() {
 }
 
 
+function readOfferDetails(body){
+  try{
+    const value=JSON.parse(String(body||""));
+    if(value&&value.__smarttoolsOffer===1)return value;
+  }catch(_){}
+  return {description:String(body||"")};
+}
 async function loadHomepageContent() {
   try {
     const result=await api("/api/admin/homepage-content");
@@ -677,22 +684,35 @@ async function loadHomepageContent() {
     body.querySelectorAll("[data-home-delete]").forEach(btn=>btn.addEventListener("click",async()=>{if(!confirm("এই Homepage content মুছে ফেলবেন?"))return;try{await api("/api/admin/homepage-content?id="+btn.dataset.homeDelete,{method:"DELETE"});await loadHomepageContent();message("homepageContentMessage","Content deleted.",true);}catch(e){message("homepageContentMessage",e.message);}}));
   }catch(e){message("homepageContentMessage",e.message);}
 }
+function updateOfferFieldsVisibility(){
+  const form=$("homepageContentForm"),box=$("offerExtraFields");
+  if(form&&box)box.hidden=form.elements.namedItem("content_type").value!=="offer";
+}
 function fillHomepageContent(item){
   const form=$("homepageContentForm");if(!form||!item)return;
-  ["id","content_type","title","body","template_key","media_url","media_type","button_label","button_url","starts_at","ends_at","sort_order","is_active"].forEach(k=>{
+  let offer={description:item.body||""};
+  if(item.content_type==="offer")offer=readOfferDetails(item.body);
+  ["id","content_type","title","template_key","media_url","media_type","button_label","button_url","starts_at","ends_at","sort_order","is_active"].forEach(k=>{
     const field=form.elements.namedItem(k);if(!field)return;
     let value=item[k]??"";
     if(k==="starts_at"||k==="ends_at")value=value?String(value).replace(" ","T").slice(0,16):"";
     if(k==="is_active")value=String(Boolean(Number(value)));
     field.value=value;
   });
+  form.elements.namedItem("body").value=offer.description||"";
+  form.elements.namedItem("offer_price").value=offer.price||"";
+  form.elements.namedItem("offer_old_price").value=offer.old_price||"";
+  form.elements.namedItem("offer_discount").value=offer.discount||"";
+  form.elements.namedItem("offer_coupon").value=offer.coupon||"";
+  form.elements.namedItem("offer_featured").checked=Boolean(offer.featured);
+  updateOfferFieldsVisibility();
   message("homepageContentMessage","Editing content #"+item.id);
 }
 async function uploadHomepageMedia(file){
   if(!file)return;
   if(file.size>25*1024*1024)throw new Error("ফাইল ২৫ MB-এর মধ্যে রাখুন।");
   const type=file.type.startsWith("video/")?"video":"image";
-  if(type==="video"&&!["video/mp4","video/webm"].includes(file.type))throw new Error("শুধু MP4 বা WebM ভিডিও দিন।");
+  if(type==="video"&& !["video/mp4","video/webm"].includes(file.type))throw new Error("শুধু MP4 বা WebM ভিডিও দিন।");
   const sign=await api("/api/admin/homepage-upload-signature",{method:"POST",body:JSON.stringify({resource_type:type})});
   const data=new FormData();data.append("file",file);data.append("api_key",sign.api_key);data.append("timestamp",String(sign.timestamp));data.append("folder",sign.folder);data.append("signature",sign.signature);
   const response=await fetch("https://api.cloudinary.com/v1_1/"+sign.cloud_name+"/"+type+"/upload",{method:"POST",body:data});
@@ -707,13 +727,19 @@ function initializeHomepageCMS(){
   form.addEventListener("submit",async event=>{
     event.preventDefault();
     const payload=Object.fromEntries(new FormData(form).entries());
+    if(payload.content_type==="offer"){
+      payload.body=JSON.stringify({__smarttoolsOffer:1,description:payload.body||"",price:payload.offer_price||"",old_price:payload.offer_old_price||"",discount:payload.offer_discount||"",coupon:payload.offer_coupon||"",featured:form.elements.namedItem("offer_featured").checked});
+    }
+    ["offer_price","offer_old_price","offer_discount","offer_coupon","offer_featured"].forEach(k=>delete payload[k]);
     payload.is_active=payload.is_active==="true";
-    try{await api("/api/admin/homepage-content",{method:"POST",body:JSON.stringify(payload)});message("homepageContentMessage","Homepage content saved successfully.",true);form.reset();form.elements.namedItem("media_type").value="none";await loadHomepageContent();}
+    try{await api("/api/admin/homepage-content",{method:"POST",body:JSON.stringify(payload)});message("homepageContentMessage","Homepage content saved successfully.",true);form.reset();form.elements.namedItem("media_type").value="none";updateOfferFieldsVisibility();await loadHomepageContent();}
     catch(error){message("homepageContentMessage",error.message);}
   });
+  form.elements.namedItem("content_type")?.addEventListener("change",updateOfferFieldsVisibility);
   $("homepageMediaFile")?.addEventListener("change",async event=>{try{await uploadHomepageMedia(event.target.files?.[0]);}catch(e){message("homepageUploadMessage",e.message);}});
   $("refreshHomepageContent")?.addEventListener("click",loadHomepageContent);
-  $("resetHomepageContent")?.addEventListener("click",()=>{form.reset();form.elements.namedItem("id").value="";form.elements.namedItem("media_type").value="none";message("homepageContentMessage","Ready for new content.");});
+  $("resetHomepageContent")?.addEventListener("click",()=>{form.reset();form.elements.namedItem("id").value="";form.elements.namedItem("media_type").value="none";updateOfferFieldsVisibility();message("homepageContentMessage","Ready for new content.");});
+  updateOfferFieldsVisibility();
   loadHomepageContent();
 }
 
