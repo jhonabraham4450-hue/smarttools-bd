@@ -2523,7 +2523,7 @@ if(d.success)document.getElementById('f').reset();
   if (method === "GET" && path === "/api/display-ads") {
     try {
       const result = await env.DB.prepare(
-        "SELECT id,title,ad_type,media_type,media_url,target_url,starts_at,ends_at FROM display_ads WHERE is_active=1 AND payment_status IN ('not_required','paid') AND (starts_at IS NULL OR starts_at='' OR starts_at<=datetime('now','+6 hours')) AND (ends_at IS NULL OR ends_at='' OR ends_at>=datetime('now','+6 hours')) ORDER BY id DESC LIMIT 100"
+        "SELECT id,title,ad_type,media_type,media_url,target_url,starts_at,ends_at,target_page,device_target,frequency_cap FROM display_ads WHERE is_active=1 AND payment_status IN ('not_required','paid') AND (starts_at IS NULL OR starts_at='' OR starts_at<=datetime('now','+6 hours')) AND (ends_at IS NULL OR ends_at='' OR ends_at>=datetime('now','+6 hours')) ORDER BY id DESC LIMIT 100"
       ).all();
       return json({success:true,ads:result.results||[]},200);
     } catch (error) {
@@ -2592,16 +2592,19 @@ if(d.success)document.getElementById('f').reset();
     const starts=String(body?.starts_at||"").trim().replace("T"," ")||null;
     const ends=String(body?.ends_at||"").trim().replace("T"," ")||null;
     const advertiser=String(body?.advertiser_name||"").trim();
+    const targetPage=String(body?.target_page||"all");
+    const deviceTarget=String(body?.device_target||"all");
+    const frequencyCap=Math.max(0,Math.min(100,Math.floor(Number(body?.frequency_cap)||0)));
     const fee=Math.max(0,Number(body?.fee_amount)||0);
     const payment=["not_required","pending","paid","rejected"].includes(String(body?.payment_status))?String(body.payment_status):"pending";
     const active=body?.is_active===false||String(body?.is_active)==="false"||String(body?.is_active)==="0"?0:1;
     const types=["top_banner","slider","popup","floating","in_content","sidebar","video","sponsored_tool","marketplace","special_offer"];
     let mediaValid=false;
     try { const u=new URL(mediaUrl); mediaValid=u.protocol==="https:"&&u.hostname==="res.cloudinary.com"&&((mediaType==="image"&&u.pathname.startsWith("/atr8qtjo/image/upload/"))||(mediaType==="video"&&u.pathname.startsWith("/atr8qtjo/video/upload/"))); } catch(_) {}
-    if(!title||title.length>160||!types.includes(type)||!["image","video"].includes(mediaType)||!mediaValid||targetUrl.length>500||advertiser.length>160||!Number.isFinite(fee)||fee>100000000|| (targetUrl&&!/^(https:\/\/|\/|#)/i.test(targetUrl))) return json({success:false,message:"সব তথ্য ঠিকভাবে দিন। ছবি/ভিডিও Cloudinary upload হতে হবে এবং Link HTTPS বা internal path হতে হবে।"},400);
+    if(!title||title.length>160||!types.includes(type)||!["image","video"].includes(mediaType)||!mediaValid||targetUrl.length>500||advertiser.length>160||!["all","home","marketplace","tools"].includes(targetPage)||!["all","mobile","desktop"].includes(deviceTarget)||!Number.isFinite(fee)||fee>100000000|| (targetUrl&&!/^(https:\/\/|\/|#)/i.test(targetUrl))) return json({success:false,message:"সব তথ্য ঠিকভাবে দিন। ছবি/ভিডিও Cloudinary upload হতে হবে এবং Link HTTPS বা internal path হতে হবে।"},400);
     try {
-      if(id) await env.DB.prepare("UPDATE display_ads SET title=?,ad_type=?,media_type=?,media_url=?,target_url=?,starts_at=?,ends_at=?,is_active=?,advertiser_name=?,fee_amount=?,payment_status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(title,type,mediaType,mediaUrl,targetUrl,starts,ends,active,advertiser,fee,payment,id).run();
-      else await env.DB.prepare("INSERT INTO display_ads (title,ad_type,media_type,media_url,target_url,starts_at,ends_at,is_active,advertiser_name,fee_amount,payment_status) VALUES (?,?,?,?,?,?,?,?,?,?,?)").bind(title,type,mediaType,mediaUrl,targetUrl,starts,ends,active,advertiser,fee,payment).run();
+      if(id) await env.DB.prepare("UPDATE display_ads SET title=?,ad_type=?,media_type=?,media_url=?,target_url=?,starts_at=?,ends_at=?,target_page=?,device_target=?,frequency_cap=?,is_active=?,advertiser_name=?,fee_amount=?,payment_status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(title,type,mediaType,mediaUrl,targetUrl,starts,ends,targetPage,deviceTarget,frequencyCap,active,advertiser,fee,payment,id).run();
+      else await env.DB.prepare("INSERT INTO display_ads (title,ad_type,media_type,media_url,target_url,starts_at,ends_at,target_page,device_target,frequency_cap,is_active,advertiser_name,fee_amount,payment_status) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(title,type,mediaType,mediaUrl,targetUrl,starts,ends,targetPage,deviceTarget,frequencyCap,active,advertiser,fee,payment).run();
       return json({success:true,message:id?"Display Ad updated.":"Display Ad created."});
     } catch(error) { console.error("Display ad save:",String(error.message||error)); return json({success:false,message:"Display Ad save হয়নি। Preview migration হয়েছে কি না দেখুন।"},503); }
   }
