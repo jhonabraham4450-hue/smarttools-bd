@@ -15,15 +15,8 @@ $('#categoryTabs').addEventListener('click', (e) => {
   filterTools(button.dataset.cat, $('#siteSearch').value);
 });
 
-/* Social cards stay inactive until the official SmartTools BD page URLs are supplied. */
-document.querySelector(".hero-art")?.addEventListener("click", (event) => {
-  const social = event.target.closest("a[data-social-network]");
-  if (!social) return;
-  event.preventDefault();
-  const network = social.dataset.socialNetwork;
-  const label = network === "facebook" ? "Facebook Page" : network === "youtube" ? "YouTube Channel" : "LinkedIn Page";
-  alert("SmartTools BD-এর অফিসিয়াল " + label + " লিংক এখনো যোগ করা হয়নি। পেজের URL দিলে এটি চালু করে দেওয়া হবে।");
-});
+/* Social card URLs are managed by homepage-cms.js from Admin Settings.
+   Do not intercept clicks here; allow the configured anchor URL to open normally. */
 
 /* Hero workspace cards: jump to the matching working section and select its category. */
 document.querySelector(".hero-art")?.addEventListener("click", (event) => {
