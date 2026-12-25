@@ -41,7 +41,7 @@
       const ticker=document.createElement("div");ticker.className="home-cms-ticker";ticker.setAttribute("aria-label","Latest updates");
       const tickerItems=tickers.map(x=>'<span class="home-cms-ticker-item"><i></i>'+esc(x.body||x.title)+'</span>').join("");
       ticker.innerHTML='<span class="home-cms-ticker-live"><b></b> LIVE</span><span class="home-cms-ticker-label">NEWS UPDATE</span><div class="home-cms-ticker-window"><div class="home-cms-ticker-track">'+tickerItems+'<span class="home-cms-ticker-duplicate" aria-hidden="true">'+tickerItems+'</span></div></div><span class="home-cms-ticker-brand">SMARTTOOLS BD</span>';
-      const slider=document.getElementById("homeCmsSlider")||oldHero;if(slider)slider.insertAdjacentElement("afterend",ticker);
+      const header=document.querySelector(".site-header");if(header)header.insertAdjacentElement("afterend",ticker);
     }
     if(offers.length){
       const section=document.createElement("section");section.className="home-cms-offers";
