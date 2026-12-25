@@ -1,47 +1,45 @@
 (()=>{'use strict';
-const $=id=>document.getElementById(id);
-const canvas=$('posterCanvas'),ctx=canvas.getContext('2d');
-const API_BASE='https://smarttools-bd-cms-preview.jhonabraham4450.workers.dev';
-let uploaded=null,generatedImage=null,generatedUrl=null;
-const presets={offer:['MEGA SALE','বিশেষ ছাড় চলছে','আজই অর্ডার করুন • সীমিত সময়ের অফার','#5b21b6'],business:['YOUR BRAND','আপনার ব্যবসার পরিচিতি','মানসম্মত পণ্য ও নির্ভরযোগ্য সেবা','#075985'],event:['YOU ARE INVITED','বিশেষ অনুষ্ঠানে আমন্ত্রণ','তারিখ • সময় • স্থান','#9f1239'],job:['WE ARE HIRING','নিয়োগ বিজ্ঞপ্তি','আজই আবেদন করুন','#14532d'],food:['TASTY & FRESH','সুস্বাদু খাবারের আয়োজন','এখনই অর্ডার করুন','#9a3412'],blank:['','আপনার সাব-টাইটেল','বিস্তারিত লিখুন','#1e293b']};
-function draw(){
- const bg=$('bgColor').value,fg=$('textColor').value;
- ctx.clearRect(0,0,1080,1350);
- if(generatedImage||uploaded){
-  const img=generatedImage||uploaded,scale=Math.max(1080/img.width,1350/img.height),w=img.width*scale,h=img.height*scale;
-  ctx.drawImage(img,(1080-w)/2,(1350-h)/2,w,h);
-  ctx.fillStyle='rgba(0,0,0,.24)';ctx.fillRect(0,0,1080,1350);
- }else{ctx.fillStyle=bg;ctx.fillRect(0,0,1080,1350);ctx.fillStyle='rgba(255,255,255,.10)';ctx.beginPath();ctx.arc(950,180,310,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(90,1240,260,0,Math.PI*2);ctx.fill();}
- ctx.textAlign='center';ctx.fillStyle=fg;ctx.shadowColor='#0009';ctx.shadowBlur=12;
- ctx.font='bold 92px Arial';wrap($('posterTitle').value.toUpperCase(),540,760,900,110);
- ctx.shadowBlur=0;ctx.font='bold 54px Arial';wrap($('posterSubtitle').value,540,950,900,72);
- ctx.font='36px Arial';wrap($('posterDetails').value,540,1120,900,58);
- ctx.font='bold 28px Arial';ctx.fillText('SMARTTOOLS BD',540,1280);
- ctx.strokeStyle=fg;ctx.lineWidth=5;ctx.strokeRect(32,32,1016,1286);
-}
-function wrap(text,x,y,maxWidth,lineHeight){let line='';for(const word of String(text||'').split(/\s+/)){const test=line?line+' '+word:word;if(ctx.measureText(test).width>maxWidth&&line){ctx.fillText(line,x,y);line=word;y+=lineHeight}else line=test}if(line)ctx.fillText(line,x,y)}
-['posterTitle','posterSubtitle','posterDetails','bgColor','textColor'].forEach(id=>$(id).addEventListener('input',draw));
-$('templateSelect').addEventListener('change',e=>{const p=presets[e.target.value];$('posterTitle').value=p[0];$('posterSubtitle').value=p[1];$('posterDetails').value=p[2];$('bgColor').value=p[3];generatedImage=null;draw()});
-$('uploadImage').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;const img=new Image();img.onload=()=>{uploaded=img;generatedImage=null;draw()};img.src=URL.createObjectURL(f)});
-$('resetDesign').addEventListener('click',()=>{$('templateSelect').value='offer';$('posterTitle').value=presets.offer[0];$('posterSubtitle').value=presets.offer[1];$('posterDetails').value=presets.offer[2];$('bgColor').value=presets.offer[3];$('textColor').value='#ffffff';uploaded=null;generatedImage=null;$('uploadImage').value='';draw()});
-$('downloadPng').addEventListener('click',()=>{const a=document.createElement('a');a.download='smarttools-bd-poster.png';a.href=canvas.toDataURL('image/png');a.click()});
-$('aiGenerate').addEventListener('click',async()=>{
- const prompt=$('aiPrompt').value.trim(),button=$('aiGenerate'),notice=$('aiNotice');
- if(prompt.length<8){notice.textContent='দয়া করে অন্তত ৮ অক্ষরে আপনার পোস্টারের বর্ণনা লিখুন।';return}
- const token=localStorage.getItem('smarttools_token');
- button.disabled=true;button.textContent='AI ডিজাইন তৈরি করছে...';notice.textContent='আপনার বর্ণনা অনুযায়ী AI ছবি তৈরি হচ্ছে। Guest-রা প্রতিদিন ২টি এবং Login করা ব্যবহারকারীরা ৫টি AI generation পাবেন।';
- try{
-  const headers={'Content-Type':'application/json'};
-  if(token)headers.Authorization='Bearer '+token;
-  const response=await fetch(API_BASE+'/api/poster/generate',{method:'POST',headers,body:JSON.stringify({prompt})});
-  if(!response.ok){let data={};try{data=await response.json()}catch(_){}throw new Error(data.message||'AI ছবি তৈরি করা যায়নি।')}
-  const remaining=response.headers.get('X-Poster-AI-Remaining');
-  const quotaText=remaining!==null?' আজ আরও '+remaining+'টি AI generation বাকি।':'';
-  const blob=await response.blob();if(!blob.type.startsWith('image/'))throw new Error('AI থেকে সঠিক ছবি পাওয়া যায়নি।');
-  if(generatedUrl)URL.revokeObjectURL(generatedUrl);generatedUrl=URL.createObjectURL(blob);
-  const img=new Image();img.onload=()=>{generatedImage=img;uploaded=null;$('uploadImage').value='';draw();notice.textContent='AI পোস্টার ব্যাকগ্রাউন্ড তৈরি হয়েছে! এখন নিচের শিরোনাম ও লেখা নিজের মতো সম্পাদনা করুন।'+quotaText};img.onerror=()=>{notice.textContent='তৈরি করা ছবিটি খোলা যায়নি। আবার চেষ্টা করুন।'};img.src=generatedUrl;
- }catch(error){notice.textContent=error.message||'সমস্যা হয়েছে। আবার চেষ্টা করুন।'}
- finally{button.disabled=false;button.textContent='✦ AI দিয়ে ডিজাইন তৈরি'}
-});
-draw();
+const $=id=>document.getElementById(id),canvas=$('posterCanvas'),ctx=canvas.getContext('2d'),API_BASE='https://smarttools-bd-cms-preview.jhonabraham4450.workers.dev';
+let bgImage=null,bgUrl=null,layers=[],selected=-1,drag=null,projectId=null;
+const sizes={portrait:[1080,1350],square:[1080,1080],story:[1080,1920],landscape:[1920,1080],thumbnail:[1280,720]};
+const presets={offer:['MEGA SALE','বিশেষ ছাড় চলছে','আজই অর্ডার করুন • সীমিত সময়ের অফার','#5b21b6'],business:['YOUR BRAND','আপনার ব্যবসার পরিচিতি','মানসম্মত পণ্য ও নির্ভরযোগ্য সেবা','#075985'],event:['YOU ARE INVITED','বিশেষ অনুষ্ঠানে আমন্ত্রণ','তারিখ • সময় • স্থান','#9f1239'],job:['WE ARE HIRING','নিয়োগ বিজ্ঞপ্তি','আজই আবেদন করুন','#14532d'],food:['TASTY & FRESH','সুস্বাদু খাবারের আয়োজন','এখনই অর্ডার করুন','#9a3412'],birthday:['HAPPY BIRTHDAY','শুভ জন্মদিন','তোমার দিনটি আনন্দে ভরে উঠুক','#7c3aed'],festival:['FESTIVAL OFFER','উৎসবের আনন্দ','সবার জন্য বিশেষ আয়োজন','#be123c'],youtube:['WATCH NOW','নতুন ভিডিও','Like • Share • Subscribe','#111827'],blank:['','আপনার সাব-টাইটেল','বিস্তারিত লিখুন','#1e293b']};
+function addLayer(type,text,x,y,extra={}){layers.push({type,text,x,y,size:extra.size||70,color:extra.color||$('textColor').value,font:extra.font||$('fontFamily').value,align:extra.align||'center',shape:extra.shape||'circle'});selected=layers.length-1;render()}
+function render(){const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);ctx.fillStyle=$('bgColor').value;ctx.fillRect(0,0,w,h);if(bgImage){const s=Math.max(w/bgImage.width,h/bgImage.height),iw=bgImage.width*s,ih=bgImage.height*s;ctx.drawImage(bgImage,(w-iw)/2,(h-ih)/2,iw,ih);ctx.fillStyle='rgba(0,0,0,.25)';ctx.fillRect(0,0,w,h)}else{ctx.fillStyle='rgba(255,255,255,.10)';ctx.beginPath();ctx.arc(w*.88,h*.13,Math.min(w,h)*.23,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.arc(w*.1,h*.9,Math.min(w,h)*.19,0,Math.PI*2);ctx.fill()}
+layers.forEach((l,i)=>{ctx.save();ctx.textAlign=l.align;ctx.textBaseline='middle';const x=l.x*w,y=l.y*h;if(l.type==='shape'){ctx.fillStyle=l.color;ctx.beginPath();if(l.shape==='rect')ctx.rect(x-100,y-55,200,110);else ctx.arc(x,y,Math.max(25,l.size),0,Math.PI*2);ctx.fill()}else{ctx.fillStyle=l.color;ctx.font='bold '+l.size+'px "'+l.font+'"';ctx.shadowColor='#0009';ctx.shadowBlur=8;ctx.fillText(l.text||'',x,y, w*.88)}if(i===selected){ctx.shadowBlur=0;ctx.strokeStyle='#facc15';ctx.lineWidth=Math.max(3,w/360);ctx.setLineDash([12,8]);ctx.strokeRect(x-w*.44,y-l.size*.8,w*.88,l.size*1.6)}ctx.restore()});$('layerList').innerHTML=layers.map((l,i)=>'<div class="layer-item '+(i===selected?'active':'')+'"><span>'+esc(l.type==='shape'?'Shape':l.text||'Layer')+'</span><button type="button" data-layer="'+i+'" class="secondary">Select</button></div>').join('');$('canvasDimensions').textContent=w+' × '+h}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function syncFields(){const l=layers[selected];$('layerText').value=l&&l.type==='text'?l.text:'';if(l){$('fontSize').value=l.size;$('fontSizeValue').value=l.size;$('fontFamily').value=l.font;$('textAlign').value=l.align;$('textColor').value=l.color}}
+function applyTemplate(key){const p=presets[key]||presets.offer;$('posterTitle').value=p[0];$('posterSubtitle').value=p[1];$('posterDetails').value=p[2];$('bgColor').value=p[3];layers=[];const [w,h]=canvasSize();layers.push({type:'text',text:p[0],x:.5,y:.54,size:Math.round(w*.085),color:$('textColor').value,font:'Arial',align:'center'},{type:'text',text:p[1],x:.5,y:.68,size:Math.round(w*.05),color:$('textColor').value,font:'Noto Sans Bengali',align:'center'},{type:'text',text:p[2],x:.5,y:.82,size:Math.round(w*.033),color:$('textColor').value,font:'Noto Sans Bengali',align:'center'});selected=0;render();syncFields()}
+function canvasSize(){return sizes[$('canvasSize').value]||sizes.portrait}
+function setSize(){const [w,h]=canvasSize();canvas.width=w;canvas.height=h;render()}
+function syncMain(){const values=[$('posterTitle').value,$('posterSubtitle').value,$('posterDetails').value];const ids=layers.filter(l=>l.type==='text');ids.slice(0,3).forEach((l,i)=>l.text=values[i]);render()}
+['posterTitle','posterSubtitle','posterDetails','bgColor'].forEach(id=>$(id).addEventListener('input',()=>{syncMain()}));
+$('templateSelect').addEventListener('change',e=>{bgImage=null;applyTemplate(e.target.value)});
+$('canvasSize').addEventListener('change',setSize);
+$('newText').addEventListener('click',()=>{addLayer('text','নতুন লেখা',.5,.35,{size:64})});
+$('addShape').addEventListener('click',()=>addLayer('shape','',.5,.5,{size:90,color:'#f59e0b',shape:'rect'}));
+$('addSticker').addEventListener('click',()=>{const choices=['⭐','❤️','🔥','🎉','✨','🎁','🌸','💥'];addLayer('text',choices[layers.length%choices.length],.5,.42,{size:110,font:'Arial'})});
+$('layerList').addEventListener('click',e=>{const b=e.target.closest('[data-layer]');if(!b)return;selected=Number(b.dataset.layer);render();syncFields()});
+$('layerText').addEventListener('input',e=>{if(selected>=0&&layers[selected]){layers[selected].text=e.target.value;render()}});
+$('fontSize').addEventListener('input',e=>{if(selected>=0&&layers[selected]){layers[selected].size=Number(e.target.value);$('fontSizeValue').value=e.target.value;render()}});
+$('fontFamily').addEventListener('change',e=>{if(selected>=0&&layers[selected]){layers[selected].font=e.target.value;render()}});
+$('textAlign').addEventListener('change',e=>{if(selected>=0&&layers[selected]){layers[selected].align=e.target.value;render()}});
+$('textColor').addEventListener('input',e=>{if(selected>=0&&layers[selected]){layers[selected].color=e.target.value;render()}});
+$('layerUp').onclick=()=>{if(selected>=0&&selected<layers.length-1){[layers[selected],layers[selected+1]]=[layers[selected+1],layers[selected]];selected++;render()}};
+$('layerDown').onclick=()=>{if(selected>0){[layers[selected],layers[selected-1]]=[layers[selected-1],layers[selected]];selected--;render()}};
+$('deleteLayer').onclick=()=>{if(selected>=0){layers.splice(selected,1);selected=Math.min(selected,layers.length-1);render();syncFields()}};
+$('uploadImage').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(bgUrl)URL.revokeObjectURL(bgUrl);bgUrl=URL.createObjectURL(f);const im=new Image();im.onload=()=>{bgImage=im;render()};im.src=bgUrl});
+canvas.addEventListener('pointerdown',e=>{const r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)/r.width,y=(e.clientY-r.top)/r.height;let best=-1,dist=.12;layers.forEach((l,i)=>{const d=Math.hypot(l.x-x,l.y-y);if(d<dist){best=i;dist=d}});if(best>=0){selected=best;drag={id:e.pointerId};canvas.setPointerCapture(e.pointerId);render();syncFields()}});
+canvas.addEventListener('pointermove',e=>{if(!drag||selected<0)return;const r=canvas.getBoundingClientRect(),l=layers[selected];l.x=Math.max(.04,Math.min(.96,(e.clientX-r.left)/r.width));l.y=Math.max(.04,Math.min(.96,(e.clientY-r.top)/r.height));render()});
+canvas.addEventListener('pointerup',()=>drag=null);canvas.addEventListener('pointercancel',()=>drag=null);
+function exportImage(type){const a=document.createElement('a');a.download='smarttools-poster.'+(type==='image/jpeg'?'jpg':'png');a.href=canvas.toDataURL(type,type==='image/jpeg'?.92:undefined);a.click()}
+$('downloadPng').onclick=()=>exportImage('image/png');$('downloadJpg').onclick=()=>exportImage('image/jpeg');$('downloadPdf').onclick=()=>{const data=canvas.toDataURL('image/png'),w=window.open('','_blank');if(!w){alert('PDF করার জন্য browser popup অনুমতি দিন।');return}w.document.write('<html><head><title>Poster PDF</title><style>body{margin:0;text-align:center}img{max-width:100%;max-height:96vh} @page{margin:0}</style></head><body><img src="'+data+'" onload="setTimeout(()=>window.print(),300)"></body></html>');w.document.close()};
+function state(){return{size:$('canvasSize').value,bg:$('bgColor').value,textColor:$('textColor').value,title:$('posterTitle').value,subtitle:$('posterSubtitle').value,details:$('posterDetails').value,layers,bgImage:null}}
+function saveProjects(){try{return JSON.parse(localStorage.getItem('smarttools_poster_projects')||'[]')}catch(_){return[]}}
+function listProjects(){const arr=saveProjects();$('projectList').innerHTML=arr.map(p=>'<div class="project-item"><strong>'+esc(p.name)+'</strong><button class="secondary" data-open="'+p.id+'">Open</button><button class="danger" data-delete="'+p.id+'">Delete</button></div>').join('')||'<p class="hint">এখনো কোনো Project Save করা হয়নি।</p>'}
+$('saveProject').onclick=()=>{const arr=saveProjects(),data=state(),id=projectId||String(Date.now());data.id=id;data.name=data.title||'Untitled Poster';data.updated=new Date().toISOString();const i=arr.findIndex(p=>p.id===id);if(i>=0)arr[i]=data;else arr.unshift(data);try{localStorage.setItem('smarttools_poster_projects',JSON.stringify(arr.slice(0,30)));projectId=id;listProjects();alert('Project এই Browser-এ Save হয়েছে।')}catch(_){alert('Browser storage পূর্ণ। ছবি ছোট করে বা পুরোনো Project Delete করে চেষ্টা করুন।')}};
+$('refreshProjects').onclick=listProjects;
+$('projectList').addEventListener('click',e=>{const op=e.target.dataset.open,del=e.target.dataset.delete;if(op){const p=saveProjects().find(x=>x.id===op);if(!p)return;projectId=p.id;$('canvasSize').value=p.size;$('bgColor').value=p.bg;$('textColor').value=p.textColor;$('posterTitle').value=p.title;$('posterSubtitle').value=p.subtitle;$('posterDetails').value=p.details;setSize();layers=p.layers||[];selected=layers.length?0:-1;render();syncFields()}if(del){localStorage.setItem('smarttools_poster_projects',JSON.stringify(saveProjects().filter(p=>p.id!==del)));if(projectId===del)projectId=null;listProjects()}});
+$('resetDesign').onclick=()=>{bgImage=null;projectId=null;$('templateSelect').value='offer';applyTemplate('offer')};
+$('aiGenerate').addEventListener('click',async()=>{const prompt=$('aiPrompt').value.trim(),button=$('aiGenerate'),notice=$('aiNotice');if(prompt.length<8){notice.textContent='কমপক্ষে ৮ অক্ষরে পোস্টারের বর্ণনা লিখুন।';return}const token=localStorage.getItem('smarttools_token');button.disabled=true;button.textContent='AI তৈরি করছে...';notice.textContent='AI ব্যাকগ্রাউন্ড তৈরি হচ্ছে...';try{const headers={'Content-Type':'application/json'};if(token)headers.Authorization='Bearer '+token;const res=await fetch(API_BASE+'/api/poster/generate',{method:'POST',headers,body:JSON.stringify({prompt})});if(!res.ok){let d={};try{d=await res.json()}catch(_){}throw new Error(d.message||'AI generation ব্যর্থ হয়েছে')}const remaining=res.headers.get('X-Poster-AI-Remaining'),blob=await res.blob();if(!blob.type.startsWith('image/'))throw new Error('AI image পাওয়া যায়নি');const url=URL.createObjectURL(blob),im=new Image();im.onload=()=>{bgImage=im;render();notice.textContent='AI ব্যাকগ্রাউন্ড তৈরি হয়েছে। এখন লেখা, ফন্ট, স্টিকার ও লেয়ার সম্পাদনা করুন।'+(remaining!==null?' আজ আরও '+remaining+'টি generation বাকি।':'');URL.revokeObjectURL(url)};im.onerror=()=>notice.textContent='ছবি খোলা যায়নি';im.src=url}catch(err){notice.textContent=err.message||'সমস্যা হয়েছে'}finally{button.disabled=false;button.textContent='✦ AI দিয়ে তৈরি / নতুন ব্যাকগ্রাউন্ড'}});
+applyTemplate('offer');listProjects();
 })();
