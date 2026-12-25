@@ -106,17 +106,23 @@
     const grid=document.querySelector(".mini-grid");
     if(!grid)return;
 
-    // Keep the Free Games shortcut, then rebuild every configured social card.
+    // If no valid links are configured, preserve the homepage's built-in cards.
+    const validLinks=(Array.isArray(links)?links:[]).filter(item=>{
+      const name=String(item&&item.name||"").trim();
+      const url=String(item&&item.url||"").trim();
+      return !!name && /^https:\/\//i.test(url);
+    });
+    if(!validLinks.length)return;
+
+    // Keep the Free Games shortcut and replace only the social shortcuts.
     const gameCard=grid.querySelector('a[href="games.html"]') ||
       grid.querySelector('a[aria-label*="Play Free Games"]');
     grid.replaceChildren();
     if(gameCard)grid.appendChild(gameCard);
 
-    (Array.isArray(links)?links:[]).forEach((item,index)=>{
-      const name=String(item&&item.name||"").trim();
-      const url=String(item&&item.url||"").trim();
-      if(!name||!/^https:\/\//i.test(url))return;
-
+    validLinks.forEach((item,index)=>{
+      const name=String(item.name).trim();
+      const url=String(item.url).trim();
       const card=document.createElement("a");
       card.className=["mini-tool blue","mini-tool pink","mini-tool green"][index%3];
       card.href=url;
