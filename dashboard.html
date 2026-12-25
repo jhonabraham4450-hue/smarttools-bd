@@ -289,8 +289,8 @@ let currentPage = "profile";
 let previousPage = null;
 
 function getToken(){
-  return localStorage.getItem(TOKEN_KEY) ||
-         localStorage.getItem("smarttools_token") || "";
+  return localStorage.getItem("smarttools_token") ||
+         localStorage.getItem(TOKEN_KEY) || "";
 }
 
 function getUser(){
