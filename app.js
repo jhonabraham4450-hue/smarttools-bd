@@ -432,18 +432,17 @@ function showMarketCollection(type) {
 }
 async function submitMarketOrder(ad) {
   if (!ad) return;
-  const token = localStorage.getItem("smarttools_bd_token") || localStorage.getItem("smarttools_token") || "";
-  const buyerName = token
-    ? ""
-    : (prompt("আপনার সম্পূর্ণ নাম লিখুন:", "") || "").trim();
-  if (!token && !buyerName) {
+  // Preview checkout reads live products and payment settings from the Main site database.
+  const mainApiBase = "https://smarttools-bd.jhonabraham4450.workers.dev";
+  const buyerName = (prompt("আপনার সম্পূর্ণ নাম লিখুন:", "") || "").trim();
+  if (!buyerName) {
     alert("অর্ডার করতে আপনার নাম লিখতে হবে।");
     return;
   }
 
   let settings;
   try {
-    const settingsResponse = await fetch(API_BASE + "/api/public-settings");
+    const settingsResponse = await fetch(mainApiBase + "/api/public-settings");
     const settingsData = await settingsResponse.json().catch(() => ({}));
     if (!settingsResponse.ok || !settingsData.success) throw new Error(settingsData.message || "Payment settings load করা যায়নি।");
     settings = settingsData.settings || {};
@@ -515,8 +514,7 @@ async function submitMarketOrder(ad) {
 
   try {
     const orderHeaders = { "Content-Type": "application/json" };
-    if (token) orderHeaders.Authorization = "Bearer " + token;
-    const response = await fetch(API_BASE + "/api/orders", {
+    const response = await fetch(mainApiBase + "/api/orders", {
       method: "POST",
       headers: orderHeaders,
       body: JSON.stringify(orderBody)
