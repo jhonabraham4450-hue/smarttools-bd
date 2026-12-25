@@ -642,3 +642,8 @@ footer>small{color:#74809b;font-size:10px}
   background:linear-gradient(135deg,#14cda0,#09917f);
   transform:translateY(-1px);
 }
+
+/* Hero workspace cards are real navigation links, not decorative tiles. */
+.hero-art .mini-tool{color:inherit;text-decoration:none;cursor:pointer;transition:transform .2s ease,border-color .2s ease,background .2s ease}
+.hero-art .mini-tool:hover,.hero-art .mini-tool:focus-visible{transform:translateY(-4px);border-color:#8aa8ff88;background:#1a2a4dbf;outline:none}
+.hero-art .mini-tool:focus-visible{box-shadow:0 0 0 3px #7c9cff55}
