@@ -81,7 +81,10 @@
     if(tickers.length){
       const ticker=document.createElement("div");ticker.className="home-cms-ticker";ticker.setAttribute("aria-label","Latest updates");
       const tickerItems=tickers.map(x=>'<span class="home-cms-ticker-item"><i></i>'+esc(x.body||x.title)+'</span>').join("");
-      ticker.innerHTML='<span class="home-cms-ticker-live"><b></b> LIVE</span><span class="home-cms-ticker-label">NEWS UPDATE</span><div class="home-cms-ticker-window"><div class="home-cms-ticker-track">'+tickerItems+'<span class="home-cms-ticker-duplicate" aria-hidden="true">'+tickerItems+'</span></div></div><span class="home-cms-ticker-brand">SMARTTOOLS BD</span>';
+      ticker.innerHTML='<span class="home-cms-ticker-live"><b></b> LIVE</span><span class="home-cms-ticker-label">NEWS UPDATE</span><div class="home-cms-ticker-window"><div class="home-cms-ticker-track">'+tickerItems+'<span class="home-cms-ticker-duplicate" aria-hidden="true">'+tickerItems+'</span></div></div><span class="home-cms-ticker-clock"><small>BD TIME</small><b data-home-cms-clock>--:--:--</b></span>';
+      const clock=ticker.querySelector("[data-home-cms-clock]");
+      const updateClock=()=>{if(clock)clock.textContent=new Intl.DateTimeFormat("en-BD",{timeZone:"Asia/Dhaka",hour:"2-digit",minute:"2-digit",second:"2-digit",hour12:true}).format(new Date());};
+      updateClock();setInterval(updateClock,1000);
       tickerElement=ticker;
     }
     if(offers.length){
