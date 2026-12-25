@@ -620,3 +620,9 @@ footer {
   margin: 24px 0 8px;
 }
 #revenuePage .table-container { margin-bottom: 16px; }
+
+#offerExtraFields{margin:12px 0;padding:14px;border:1px solid #d7e3f5;border-radius:12px;background:#f6f9ff}
+#offerExtraFields[hidden]{display:none!important}
+#offerExtraFields h4{margin:0 0 10px;color:#1e3a66}
+#offerExtraFields label{display:block;margin:9px 0}
+#offerExtraFields input[type=number],#offerExtraFields input:not([type]){width:100%;box-sizing:border-box}
