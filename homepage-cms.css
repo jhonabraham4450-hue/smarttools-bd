@@ -12,6 +12,8 @@
 .home-cms-copy p{max-width:600px;color:#e1e7f5;font-size:16px;line-height:1.7;margin:0 0 20px}
 .home-cms-cta{display:inline-flex;padding:11px 18px;border-radius:10px;background:#fff;color:#111827;text-decoration:none;font-weight:800}
 .home-cms-media{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:.34}
+/* Prevent dashboard/Workers screenshots from appearing as homepage banner artwork. */
+.home-cms-slide>.home-cms-media{display:none!important}
 .home-cms-slide:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#090d20dd,#090d2044);z-index:1}
 .home-cms-controls{position:absolute;z-index:4;bottom:15px;right:22px;display:flex;gap:8px}
 .home-cms-controls button{border:1px solid #ffffff66;background:#10152dcc;color:#fff;border-radius:50%;width:34px;height:34px}
