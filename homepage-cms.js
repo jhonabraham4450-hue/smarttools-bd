@@ -116,17 +116,26 @@
   function renderSocialLinks(links){
     const grid=document.querySelector(".mini-grid");
     if(!grid)return;
-    // Sync all three social cards with Admin Settings; keep the official YouTube URL as a safe fallback.
-    const indexes={facebook:0,youtube:1,linkedin:2};
+    // Find the YouTube URL in ANY of the six Admin social slots.
+    // Admin fields are generic, so do not assume YouTube was saved specifically in slot 2.
+    const list=Array.isArray(links)?links:[];
+    const youtubeItem=list.find(item=>{
+      const candidate=normalizeSocialUrl(item&&item.url);
+      if(!candidate || (item&&item.enabled===false))return false;
+      try{
+        const host=new URL(candidate).hostname.toLowerCase().replace(/^www\./,"");
+        return host==="youtube.com"||host==="m.youtube.com"||host==="youtu.be";
+      }catch(_){return false;}
+    });
+    const youtubeUrl=normalizeSocialUrl(youtubeItem&&youtubeItem.url)||"https://www.youtube.com/@Smarttoolsbd-s2k";
+    const indexes={facebook:0,linkedin:2};
     const cards=[...grid.querySelectorAll("[data-social-network]")];
     cards.forEach(card=>{
       const network=card.dataset.socialNetwork;
-      const index=indexes[network];
-      if(index===undefined)return;
-      const item=Array.isArray(links)?links[index]:null;
-      const fallback=network==="youtube"?"https://www.youtube.com/@Smarttoolsbd-s2k":"";
-      const url=normalizeSocialUrl(item&&item.url)||fallback;
-      const name=String(item&&item.name|| (network==="youtube"?"YouTube":network==="facebook"?"Facebook":"LinkedIn")).trim();
+      const item=network==="youtube"?youtubeItem:list[indexes[network]];
+      if(network!=="youtube" && indexes[network]===undefined)return;
+      const url=network==="youtube"?youtubeUrl:(normalizeSocialUrl(item&&item.url)||"");
+      const name=String(network==="youtube"?(youtubeItem&&youtubeItem.name||"YouTube"):(item&&item.name|| (network==="facebook"?"Facebook":"LinkedIn"))).trim();
       const label=card.querySelector("span");
       const icon=card.querySelector("b");
       const note=card.querySelector("small");
