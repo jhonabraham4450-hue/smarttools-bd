@@ -116,26 +116,28 @@
   function renderSocialLinks(links){
     const grid=document.querySelector(".mini-grid");
     if(!grid)return;
-    // Keep the original four homepage cards visible: Games + three editable social cards.
-    // YouTube is a fixed official homepage link in index.html. Do not let Admin social settings overwrite it.
-    const cards=[...grid.querySelectorAll("[data-social-network]")].filter(card=>card.dataset.socialNetwork!=="youtube");
+    // Sync all three social cards with Admin Settings; keep the official YouTube URL as a safe fallback.
+    const indexes={facebook:0,youtube:1,linkedin:2};
+    const cards=[...grid.querySelectorAll("[data-social-network]")];
     cards.forEach(card=>{
-      const index=card.dataset.socialNetwork==="facebook"?0:card.dataset.socialNetwork==="linkedin"?2:-1;
-      if(index<0)return;
+      const network=card.dataset.socialNetwork;
+      const index=indexes[network];
+      if(index===undefined)return;
       const item=Array.isArray(links)?links[index]:null;
-      const name=String(item&&item.name||card.dataset.socialNetwork||("Social Link "+(index+1))).trim();
-      const url=normalizeSocialUrl(item&&item.url)||(index===1?"https://www.youtube.com/@Smarttoolsbd-s2k":"");
+      const fallback=network==="youtube"?"https://www.youtube.com/@Smarttoolsbd-s2k":"";
+      const url=normalizeSocialUrl(item&&item.url)||fallback;
+      const name=String(item&&item.name|| (network==="youtube"?"YouTube":network==="facebook"?"Facebook":"LinkedIn")).trim();
       const label=card.querySelector("span");
       const icon=card.querySelector("b");
       const note=card.querySelector("small");
       if(label)label.textContent=name;
-      if(icon)icon.textContent=name.slice(0,2).toUpperCase();
-      if(note)note.textContent=url?"Visit official page":"Add your link in Admin Settings";
-      card.setAttribute("aria-label",name);
-      card.href=/^https:\/\//i.test(url)?url:"#";
+      if(icon)icon.textContent=network==="youtube"?"▶":name.slice(0,2).toUpperCase();
+      if(note)note.textContent=url?(network==="youtube"?"Official YouTube channel":"Visit official page"):"Add your link in Admin Settings";
+      card.setAttribute("aria-label",network==="youtube"?"SmartTools BD Official YouTube Channel":name);
+      card.href=url||"#";
       card.target=url?"_blank":"";
       card.rel=url?"noopener noreferrer":"";
-      card.onclick=event=>{if(!/^https:\/\//i.test(url))event.preventDefault();};
+      card.onclick=event=>{if(!url)event.preventDefault();};
     });
   }
   // Apply the official YouTube channel immediately, even if the settings API is unavailable.
