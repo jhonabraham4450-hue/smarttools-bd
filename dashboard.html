@@ -107,6 +107,7 @@ nav button{margin:0}
 <button class="active" onclick="showPage('profile',this)">My Profile</button>
 <button onclick="showPage('ads',this)">My Ads</button>
 <button onclick="showPage('post',this)">Post New Ad</button>
+<button onclick="showPage('displayAds',this)">Display Ads</button>
 <button onclick="showPage('payments',this)">My Payments</button>
 <button onclick="showPage('orders',this)">My Orders</button>
 <button onclick="showPage('settings',this)">Account Settings</button>
@@ -188,6 +189,51 @@ nav button{margin:0}
 <div id="adMessage" class="message"></div>
 </section>
 
+<section class="page" id="displayAds">
+<h2>Advertise on SmartTools BD</h2>
+<p class="muted">আপনার ব্যবসার বিজ্ঞাপন SmartTools BD ওয়েবসাইটে দেখানোর জন্য Campaign Request জমা দিন। Admin যাচাই ও অনুমোদন করলে বিজ্ঞাপন চালু হবে।</p>
+<form id="displayAdvertiserForm">
+<label>Campaign Title</label>
+<input id="displayCampaignTitle" maxlength="160" required placeholder="আপনার বিজ্ঞাপনের শিরোনাম">
+<label>Ad Placement</label>
+<select id="displayCampaignType" required>
+<option value="top_banner">Top Banner</option><option value="slider">Slider Ad</option><option value="popup">Popup Ad</option><option value="floating">Floating Ad</option><option value="in_content">In-Content Ad</option><option value="sidebar">Sidebar Ad</option><option value="video">Video Ad</option><option value="sponsored_tool">Sponsored Tool</option><option value="marketplace">Marketplace Sponsored</option><option value="special_offer">Special Offers Ad</option>
+</select>
+<label>Campaign Duration / Package</label>
+<select id="displayCampaignPackage" required><option value="">প্যাকেজ লোড হচ্ছে...</option></select>
+<div class="info" id="displayCampaignPrice">প্যাকেজের মূল্য লোড হচ্ছে...</div>
+<label>Media Type</label>
+<select id="displayCampaignMediaType"><option value="image">Image</option><option value="video">Video (MP4/WebM)</option></select>
+<label>Upload Ad Image / Video</label>
+<input id="displayCampaignFile" type="file" accept="image/*">
+<input id="displayCampaignMediaUrl" type="hidden">
+<div class="info" id="displayCampaignUploadMessage">প্রথমে বিজ্ঞাপনের ছবি বা ভিডিও Upload করুন।</div>
+<label>Click Destination URL (ঐচ্ছিক)</label>
+<input id="displayCampaignTargetUrl" maxlength="500" placeholder="https:// অথবা /marketplace">
+<label>Show On Page</label>
+<select id="displayCampaignTargetPage"><option value="all">All Pages</option><option value="home">Homepage Only</option><option value="marketplace">Marketplace Only</option><option value="tools">Tools Pages Only</option></select>
+<label>Device Target</label>
+<select id="displayCampaignDevice"><option value="all">All Devices</option><option value="mobile">Mobile Only</option><option value="desktop">Desktop Only</option></select>
+<label>Visitor Frequency Limit (০ = সীমাহীন)</label>
+<input id="displayCampaignFrequency" type="number" min="0" max="100" value="0">
+<div id="displayAdPaymentFields" hidden>
+<h3>Payment Information</h3>
+<div class="info" id="displayAdPaymentInstruction">পেমেন্ট নম্বর Admin Settings-এ পাওয়া যাবে।</div>
+<label>Payment Method</label>
+<select id="displayAdPaymentMethod"><option value="">নির্বাচন করুন</option><option value="bkash">bKash</option><option value="nagad">Nagad</option><option value="rocket">Rocket</option></select>
+<label>যে নম্বর থেকে টাকা পাঠিয়েছেন</label>
+<input id="displayAdPayerNumber" maxlength="30" placeholder="01XXXXXXXXX">
+<label>Transaction ID</label>
+<input id="displayAdTransactionId" maxlength="150" placeholder="Transaction ID">
+</div>
+<button type="submit" id="submitDisplayCampaign">Submit Campaign Request</button>
+<div id="displayCampaignMessage" class="message" role="status"></div>
+</form>
+<h3>My Display Campaigns</h3>
+<button type="button" onclick="loadMyDisplayAdCampaigns()">Refresh Campaigns</button>
+<div id="myDisplayCampaigns" class="muted">আপনার Campaign লোড হচ্ছে...</div>
+</section>
+
 <section class="page" id="payments">
 <h2>My Payments</h2>
 <button type="button" onclick="loadPayments()">Refresh Payments</button>
@@ -230,6 +276,7 @@ nav button{margin:0}
 "use strict";
 
 const API_BASE = "https://smarttools-bd.jhonabraham4450.workers.dev";
+const DISPLAY_AD_API_BASE = "https://smarttools-bd-cms-preview.jhonabraham4450.workers.dev";
 const TOKEN_KEY = "smarttools_bd_token";
 const USER_KEY = "smarttools_bd_user";
 const CLOUDINARY_NAME = "atr8qtjo";
@@ -291,6 +338,7 @@ function showPage(id,button){
   const back=document.getElementById("backPageBtn");
   back.classList.toggle("visible",!!previousPage);
   if(id==="ads") loadAds();
+  if(id==="displayAds"){loadDisplayAdPackages();loadMyDisplayAdCampaigns();}
   if(id==="payments") loadPayments();
   if(id==="orders") loadOrders();
   if(id==="post") loadPostingFeeSettings();
