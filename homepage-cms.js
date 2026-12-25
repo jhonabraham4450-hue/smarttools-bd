@@ -5,7 +5,7 @@
   function trustedMediaUrl(value){
     try{
       const u=new URL(String(value||""));
-      return u.protocol==="https:" && u.hostname==="res.cloudinary.com" && u.pathname.startsWith("/atr8qtjo/") ? u.href : "";
+      const typePath=item.media_type==="image" ? "/atr8qtjo/image/upload/" : item.media_type==="video" ? "/atr8qtjo/video/upload/" : "";\n      return u.protocol==="https:" && u.hostname==="res.cloudinary.com" && !u.username && !u.password && !u.port && typePath && u.pathname.startsWith(typePath) ? u.href : "";
     }catch(_){return "";}
   }
   function mediaMarkup(item){
