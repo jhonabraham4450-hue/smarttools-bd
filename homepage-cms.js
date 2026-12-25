@@ -26,13 +26,29 @@
   function offerData(body){
     const raw=String(body||"").trim();
     if(!raw)return {description:""};
-    try{const p=JSON.parse(raw);if(p&&p.__smarttoolsOffer===1)return p;}catch(_){}
+    let value=raw;
+    for(let i=0;i<3;i++){
+      try{
+        const p=typeof value==="string"?JSON.parse(value):value;
+        if(p&&typeof p==="object"){
+          const nested=String(p.description||"").trim();
+          if(nested.includes("__smarttoolsOffer")){
+            const inner=offerData(nested);
+            return {...p,...inner,description:inner.description||""};
+          }
+          if(p.__smarttoolsOffer===1)return p;
+        }
+        if(typeof p==="string"){value=p;continue;}
+        break;
+      }catch(_){break;}
+    }
     const start=raw.indexOf("{"),end=raw.lastIndexOf("}");
     if(start>=0&&end>start){try{const p=JSON.parse(raw.slice(start,end+1));if(p&&p.__smarttoolsOffer===1)return p;}catch(_){}}
     if(raw.includes("__smarttoolsOffer")){
       const read=(pattern)=>{const m=raw.match(pattern);return m?m[1]:"";};
       let description=read(/"description"\s*:\s*"([^"]*)"/);
       try{description=JSON.parse('"'+description+'"');}catch(_){}
+      if(String(description).includes("__smarttoolsOffer"))return offerData(description);
       return {description,price:read(/"price"\s*:\s*"([^"]*)"/),discount:read(/"discount"\s*:\s*"([^"]*)"/),coupon:read(/"coupon"\s*:\s*"([^"]*)"/)};
     }
     return {description:raw};
