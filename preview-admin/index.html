@@ -364,8 +364,20 @@
               <input type="hidden" name="media_url">
               <input type="hidden" name="media_type" value="none">
               <p id="homepageUploadMessage" class="message" role="status"></p>
-              <label>Button Text (ঐচ্ছিক)<input name="button_label" maxlength="80" placeholder="Explore Now"></label>
-              <label>Button Link (ঐচ্ছিক)<input name="button_url" maxlength="500" placeholder="/marketplace বা https://..."></label>
+              <label>Button Text (ঐচ্ছিক)<input name="button_label" maxlength="80" placeholder="Shop Now"></label>
+              <div id="offerDestinationGroup" class="settings-group" hidden>
+                <label>Shop Now Destination
+                  <select name="offer_destination">
+                    <option value="marketplace">Open Marketplace</option>
+                    <option value="product">Open Specific Product</option>
+                  </select>
+                </label>
+                <label id="offerProductUrlGroup" hidden>Specific Product Page URL
+                  <input name="offer_product_url" maxlength="500" placeholder="/product/123 অথবা https://...">
+                </label>
+                <p class="settings-note">Marketplace বাছলে /marketplace খুলবে। Specific Product বাছলে উপরের Product URL খুলবে।</p>
+              </div>
+              <label id="homepageButtonLinkGroup">Button Link (Banner/Ticker-এর জন্য)<input name="button_url" maxlength="500" placeholder="/marketplace বা https://..."></label>
               <label>Start Date / Time<input name="starts_at" type="datetime-local"></label>
               <label>End Date / Time<input name="ends_at" type="datetime-local"></label>
               <label>Display Order<input name="sort_order" type="number" min="0" max="9999" value="0"></label>
