@@ -2741,7 +2741,7 @@ if(d.success)document.getElementById('f').reset();
   if (method === "GET" && path === "/api/public-settings") {
     try {
       const result = await env.DB.prepare(
-        "SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ('ad_posting_fee','bkash_number','nagad_number','rocket_number','bank_instructions','payment_instructions','payment_bkash_enabled','payment_nagad_enabled','payment_rocket_enabled','payment_bank_enabled','payment_cod_enabled','marketplace_delivery_charge','marketplace_commission_rate')"
+        "SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ('ad_posting_fee','bkash_number','nagad_number','rocket_number','bank_instructions','payment_instructions','payment_bkash_enabled','payment_nagad_enabled','payment_rocket_enabled','payment_bank_enabled','payment_cod_enabled','marketplace_delivery_charge','marketplace_commission_rate','social_1_name','social_1_url','social_1_enabled','social_2_name','social_2_url','social_2_enabled','social_3_name','social_3_url','social_3_enabled','social_4_name','social_4_url','social_4_enabled','social_5_name','social_5_url','social_5_enabled','social_6_name','social_6_url','social_6_enabled')"
       ).all();
       const values = {};
       for (const row of (result.results || [])) values[row.setting_key] = row.setting_value;
