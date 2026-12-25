@@ -96,11 +96,17 @@
       updateOfferTimers();setInterval(updateOfferTimers,1000);
       const target=document.getElementById("homeCmsSlider")||oldHero;if(target)target.insertAdjacentElement("afterend",section);
     }
-    // Keep the TV ticker directly below the site header and above the CMS banner/slider.
+    // Place the TV news ticker immediately above the Special Offers section.
     if(tickerElement){
-      const header=document.querySelector(".site-header");
-      if(header)header.insertAdjacentElement("afterend",tickerElement);
-      else if(oldHero)oldHero.insertAdjacentElement("beforebegin",tickerElement);
+      const offersSection=document.querySelector(".home-cms-offers");
+      const cmsSlider=document.getElementById("homeCmsSlider");
+      if(offersSection){
+        offersSection.insertAdjacentElement("beforebegin",tickerElement);
+      }else if(cmsSlider){
+        cmsSlider.insertAdjacentElement("afterend",tickerElement);
+      }else if(oldHero){
+        oldHero.insertAdjacentElement("afterend",tickerElement);
+      }
     }
   }
   function normalizeSocialUrl(value){
