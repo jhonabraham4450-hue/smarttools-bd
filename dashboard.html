@@ -739,12 +739,14 @@ async function loadPostingFeeSettings(){
 
     const result=await api("/api/public-settings");
     const s=result.settings || {};
-    const configuredFee=Number(s.adPostingFee ?? 0);
+    const selectedDays=Number(document.getElementById("durationDays").value || 30);
+    const feeTable=s.adPostingFees || {};
+    const configuredFee=Number(feeTable[selectedDays] ?? s.adPostingFee ?? 0);
     if(!Number.isFinite(configuredFee) || configuredFee<0) throw new Error("পোস্টিং ফি সঠিক নয়");
     currentPostingFee=currentUserRole === "admin" ? 0 : configuredFee;
     feeBox.textContent=currentUserRole === "admin"
       ? "Admin হিসেবে বিজ্ঞাপন সম্পূর্ণ বিনামূল্যে পোস্ট করতে পারবেন।"
-      : "প্রতি বিজ্ঞাপনের পোস্টিং ফি: ৳"+currentPostingFee.toLocaleString("en-US");
+      : selectedDays+" দিনের বিজ্ঞাপনের পোস্টিং ফি: ৳"+currentPostingFee.toLocaleString("en-US");
     const numbers=[
       s.bkashNumber ? "bKash: "+s.bkashNumber : "",
       s.nagadNumber ? "Nagad: "+s.nagadNumber : "",
@@ -1039,6 +1041,7 @@ async function logout(){
   location.href="/";
 }
 
+document.getElementById("durationDays")?.addEventListener("change",loadPostingFeeSettings);
 loadProfile();
 loadPostingFeeSettings();
 if(document.getElementById("payments")) loadPayments();
