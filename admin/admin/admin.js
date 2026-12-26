@@ -951,6 +951,8 @@ function initializeAdmin() {
       event.preventDefault();
       const button = $("createAdminTestAdBtn");
       const data = Object.fromEntries(new FormData(adminTestAdForm).entries());
+      const imageInput = $("adminTestAdImages");
+      const selectedFiles = Array.from(imageInput?.files || []);
       const payload = {
         category: String(data.category || "").trim(),
         title: String(data.title || "").trim(),
@@ -969,11 +971,49 @@ function initializeAdmin() {
         message("adminTestAdMessage", "সঠিক Price দিন।");
         return;
       }
-      if (button) { button.disabled = true; button.textContent = "Creating..."; }
+      if (selectedFiles.length > 5) {
+        message("adminTestAdMessage", "সর্বোচ্চ ৫টি ছবি নির্বাচন করুন।");
+        return;
+      }
+      for (const file of selectedFiles) {
+        if (!file.type.startsWith("image/") || !["image/jpeg","image/png","image/webp","image/gif"].includes(file.type)) {
+          message("adminTestAdMessage", "শুধু JPG, PNG, WebP বা GIF ছবি আপলোড করুন।");
+          return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+          message("adminTestAdMessage", "প্রতি ছবির সাইজ ১০ MB-এর মধ্যে রাখুন।");
+          return;
+        }
+      }
+      if (button) { button.disabled = true; button.textContent = "Uploading..."; }
       try {
+        if (selectedFiles.length) {
+          message("adminTestAdUploadMessage", "ছবি আপলোড হচ্ছে...");
+          const sign = await api("/api/upload-signature", { method: "POST", body: JSON.stringify({}) });
+          for (const file of selectedFiles) {
+            const formData = new FormData();
+            formData.append("file", file);
+            formData.append("api_key", sign.api_key);
+            formData.append("timestamp", String(sign.timestamp));
+            formData.append("upload_preset", sign.upload_preset);
+            formData.append("signature", sign.signature);
+            const response = await fetch("https://api.cloudinary.com/v1_1/" + sign.cloud_name + "/image/upload", {
+              method: "POST",
+              body: formData
+            });
+            const uploaded = await response.json().catch(() => ({}));
+            if (!response.ok || !uploaded.secure_url || !uploaded.public_id) {
+              throw new Error(uploaded.error?.message || "একটি ছবি আপলোড করা যায়নি।");
+            }
+            payload.images.push({ image_url: uploaded.secure_url, public_id: uploaded.public_id });
+          }
+          message("adminTestAdUploadMessage", selectedFiles.length + "টি ছবি আপলোড হয়েছে।", true);
+        }
+        if (button) button.textContent = "Creating...";
         const result = await api("/api/ads", { method: "POST", body: JSON.stringify(payload) });
         message("adminTestAdMessage", result.message || "Free test ad created.", true);
         adminTestAdForm.reset();
+        message("adminTestAdUploadMessage", "");
         await loadDashboard();
         await loadAds();
       } catch (error) {
