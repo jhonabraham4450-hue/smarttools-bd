@@ -1984,11 +1984,14 @@ if(d.success)document.getElementById('f').reset();
       }
     }
 
-    const feeRow = await env.DB.prepare(
-      "SELECT setting_value FROM site_settings WHERE setting_key = 'ad_posting_fee'"
-    ).first();
-    const feeValue = Number(feeRow?.setting_value ?? 0);
-    const configuredPostingFee = Number.isFinite(feeValue) && feeValue >= 0 ? feeValue : 0;
+    const feeRows = await env.DB.prepare(
+      "SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ('ad_posting_fee','ad_posting_fee_7','ad_posting_fee_15','ad_posting_fee_30','ad_posting_fee_60')"
+    ).all();
+    const feeSettings = Object.fromEntries((feeRows.results || []).map(row => [row.setting_key, row.setting_value]));
+    const legacyFee = Number(feeSettings.ad_posting_fee ?? 0);
+    const selectedFeeRaw = feeSettings["ad_posting_fee_" + durationDays];
+    const selectedFee = selectedFeeRaw === undefined || selectedFeeRaw === null || selectedFeeRaw === "" ? legacyFee : Number(selectedFeeRaw);
+    const configuredPostingFee = Number.isFinite(selectedFee) && selectedFee >= 0 ? selectedFee : 0;
     // Admin accounts are exempt from ad posting fees.
     const isAdminPoster = auth.user.role === "admin";
     const postingFee = isAdminPoster ? 0 : configuredPostingFee;
@@ -2972,6 +2975,10 @@ if(d.success)document.getElementById('f').reset();
 
 
     adPostingFee: "ad_posting_fee",
+    adPostingFee7: "ad_posting_fee_7",
+    adPostingFee15: "ad_posting_fee_15",
+    adPostingFee30: "ad_posting_fee_30",
+    adPostingFee60: "ad_posting_fee_60",
 
     featuredAdFee: "featured_ad_fee",
 
@@ -3065,15 +3072,21 @@ if(d.success)document.getElementById('f').reset();
   if (method === "GET" && path === "/api/public-settings") {
     try {
       const result = await env.DB.prepare(
-        "SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ('ad_posting_fee','bkash_number','nagad_number','rocket_number','bank_instructions','payment_instructions','payment_bkash_enabled','payment_nagad_enabled','payment_rocket_enabled','payment_bank_enabled','payment_cod_enabled','marketplace_delivery_charge','marketplace_commission_rate','social_1_name','social_1_url','social_1_enabled','social_2_name','social_2_url','social_2_enabled','social_3_name','social_3_url','social_3_enabled','social_4_name','social_4_url','social_4_enabled','social_5_name','social_5_url','social_5_enabled','social_6_name','social_6_url','social_6_enabled')"
+        "SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ('ad_posting_fee','ad_posting_fee_7','ad_posting_fee_15','ad_posting_fee_30','ad_posting_fee_60','bkash_number','nagad_number','rocket_number','bank_instructions','payment_instructions','payment_bkash_enabled','payment_nagad_enabled','payment_rocket_enabled','payment_bank_enabled','payment_cod_enabled','marketplace_delivery_charge','marketplace_commission_rate','social_1_name','social_1_url','social_1_enabled','social_2_name','social_2_url','social_2_enabled','social_3_name','social_3_url','social_3_enabled','social_4_name','social_4_url','social_4_enabled','social_5_name','social_5_url','social_5_enabled','social_6_name','social_6_url','social_6_enabled')"
       ).all();
       const values = {};
       for (const row of (result.results || [])) values[row.setting_key] = row.setting_value;
       const feeValue = Number(values.ad_posting_fee ?? 0);
+      const tierFee = (days) => {
+        const raw = values["ad_posting_fee_" + days];
+        const parsed = raw === undefined || raw === null || raw === "" ? feeValue : Number(raw);
+        return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0;
+      };
       return json({
         success: true,
         settings: {
           adPostingFee: Number.isFinite(feeValue) && feeValue >= 0 ? feeValue : 0,
+          adPostingFees: { 7: tierFee(7), 15: tierFee(15), 30: tierFee(30), 60: tierFee(60) },
           bkashNumber: values.bkash_number || "",
           nagadNumber: values.nagad_number || "",
           rocketNumber: values.rocket_number || "",
@@ -3745,11 +3758,10 @@ if(d.success)document.getElementById('f').reset();
       ).bind(adId).first();
       if (!ad) return json({ success: false, message: "Ad not found" }, 404);
 
-      const feeRow = await env.DB.prepare(
-        "SELECT setting_value FROM site_settings WHERE setting_key = 'ad_posting_fee'"
-      ).first();
-      const feeValue = Number(feeRow?.setting_value ?? 0);
-      const postingFee = Number.isFinite(feeValue) && feeValue >= 0 ? feeValue : 0;
+      const paymentFee = ad.posting_payment_id ? await env.DB.prepare(
+        "SELECT amount FROM payments WHERE id = ? AND ad_id = ? AND user_id = ?"
+      ).bind(ad.posting_payment_id, adId, ad.user_id).first() : null;
+      const postingFee = Number(paymentFee?.amount || 0);
 
       const adOwner = await env.DB.prepare(
         "SELECT role FROM users WHERE id = ?"
