@@ -322,7 +322,7 @@ function renderAds() {
   if (!body) return;
 
   if (!adsData.length) {
-    body.innerHTML = '<tr><td colspan="5">No advertisements found.</td></tr>';
+    body.innerHTML = '<tr><td colspan="7">No advertisements found.</td></tr>';
     return;
   }
 
@@ -334,6 +334,8 @@ function renderAds() {
         <td>${safe(ad.title || ad.ad_title)}</td>
         <td>${safe(ad.username || ad.user_id)}</td>
         <td>${safe(ad.category)}</td>
+        <td>${safe(ad.duration_days || "—")} ${ad.duration_days ? "days" : ""}</td>
+        <td>${safe(ad.expires_at || "Approval pending / legacy")}</td>
         <td>${safe(status)}</td>
         <td>
           ${status !== "approved" ? `
