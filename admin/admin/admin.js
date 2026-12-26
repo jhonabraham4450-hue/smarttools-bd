@@ -1014,8 +1014,8 @@ function initializeAdmin() {
         message("adminTestAdMessage", result.message || "Free test ad created.", true);
         adminTestAdForm.reset();
         message("adminTestAdUploadMessage", "");
+        // loadDashboard() already reloads adsData and renders the advertisement table.
         await loadDashboard();
-        await loadAds();
       } catch (error) {
         message("adminTestAdMessage", error.message || "Test ad তৈরি করা যায়নি।");
       } finally {
