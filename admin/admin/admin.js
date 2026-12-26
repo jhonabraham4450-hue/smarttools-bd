@@ -164,6 +164,14 @@ function setCount(id, value) {
 async function loadDashboard() {
   message("dashboardMessage", "Loading dashboard...");
 
+  try {
+    const savedSettings = await api("/api/admin/settings");
+    settingsData = savedSettings.settings || {};
+    renderAdminDisplayName();
+  } catch (error) {
+    // Keep the dashboard available even if optional display settings cannot load.
+  }
+
   const results = await Promise.allSettled([
     api("/api/admin/users"),
     api("/api/admin/login-history"),
