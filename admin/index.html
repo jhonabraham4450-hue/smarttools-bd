@@ -266,6 +266,11 @@
                 </label>
               </div>
               <label>Description<textarea name="description" rows="3" maxlength="2000" placeholder="এটি Admin-এর পরীক্ষামূলক বিজ্ঞাপন।"></textarea></label>
+              <label>Advertisement Photos (সর্বোচ্চ ৫টি ছবি)
+                <input type="file" id="adminTestAdImages" accept="image/*" multiple>
+                <small>JPG, PNG বা WebP ছবি দিন। প্রতি ছবি সর্বোচ্চ ১০ MB।</small>
+              </label>
+              <p id="adminTestAdUploadMessage" class="message" role="status"></p>
               <button type="submit" id="createAdminTestAdBtn">Create Free Test Ad</button>
               <p id="adminTestAdMessage" class="message" role="status"></p>
             </form>
