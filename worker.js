@@ -2523,7 +2523,7 @@ if(d.success)document.getElementById('f').reset();
   if (method === "GET" && path === "/api/display-ads") {
     try {
       const result = await env.DB.prepare(
-        "SELECT d.id,d.title,d.ad_type,d.media_type,d.media_url,d.target_url,d.starts_at,d.ends_at,COALESCE(t.target_page,'all') AS target_page,COALESCE(t.device_target,'all') AS device_target,COALESCE(t.frequency_cap,0) AS frequency_cap,COALESCE(x.duration_days,0) AS duration_days FROM display_ads d LEFT JOIN display_ad_targeting t ON t.ad_id=d.id LEFT JOIN display_ad_durations x ON x.ad_id=d.id WHERE d.is_active=1 AND d.payment_status IN ('not_required','paid') AND (d.starts_at IS NULL OR d.starts_at='' OR d.starts_at<=datetime('now','+6 hours')) AND (d.ends_at IS NULL OR d.ends_at='' OR d.ends_at>=datetime('now','+6 hours')) ORDER BY d.id DESC LIMIT 100"
+        "SELECT d.id,d.title,COALESCE(o.placement_key,d.ad_type) AS ad_type,d.media_type,d.media_url,d.target_url,d.starts_at,d.ends_at,COALESCE(t.target_page,'all') AS target_page,COALESCE(t.device_target,'all') AS device_target,COALESCE(t.frequency_cap,0) AS frequency_cap,COALESCE(x.duration_days,0) AS duration_days FROM display_ads d LEFT JOIN display_ad_placement_overrides o ON o.ad_id=d.id LEFT JOIN display_ad_targeting t ON t.ad_id=d.id LEFT JOIN display_ad_durations x ON x.ad_id=d.id WHERE d.is_active=1 AND d.payment_status IN ('not_required','paid') AND (d.starts_at IS NULL OR d.starts_at='' OR d.starts_at<=datetime('now','+6 hours')) AND (d.ends_at IS NULL OR d.ends_at='' OR d.ends_at>=datetime('now','+6 hours')) ORDER BY d.id DESC LIMIT 100"
       ).all();
       return json({success:true,ads:result.results||[]},200);
     } catch (error) {
@@ -2605,6 +2605,7 @@ if(d.success)document.getElementById('f').reset();
     const packageId=Number(body?.package_id);
     const title=String(body?.title||"").trim();
     const type=String(body?.ad_type||"");
+    const storedType=type==="poster_maker"?"sponsored_tool":type;
     const mediaType=String(body?.media_type||"");
     const mediaUrl=String(body?.media_url||"").trim();
     const targetUrl=String(body?.target_url||"").trim();
@@ -2718,8 +2719,9 @@ if(d.success)document.getElementById('f').reset();
         if(requestRow.fee_amount>0&&requestRow.payment_status!=="paid")return json({success:false,message:"আগে payment verify করুন, তারপর Approve করুন।"},409);
         const paymentStatus=requestRow.fee_amount>0?"paid":"not_required";
         const starts=await env.DB.prepare("SELECT datetime('now','+6 hours') AS starts,datetime('now','+6 hours','+'||?||' days') AS ends").bind(Number(requestRow.duration_days)).first();
-        const inserted=await env.DB.prepare("INSERT INTO display_ads (title,ad_type,media_type,media_url,target_url,starts_at,ends_at,is_active,advertiser_name,fee_amount,payment_status) VALUES (?,?,?,?,?,?,?,1,?,?,?)").bind(requestRow.title,requestRow.ad_type,requestRow.media_type,requestRow.media_url,requestRow.target_url,starts?.starts,starts?.ends,requestRow.full_name||requestRow.username||"Advertiser",requestRow.fee_amount,paymentStatus).run();
+        const inserted=await env.DB.prepare("INSERT INTO display_ads (title,ad_type,media_type,media_url,target_url,starts_at,ends_at,is_active,advertiser_name,fee_amount,payment_status) VALUES (?,?,?,?,?,?,?,1,?,?,?)").bind(requestRow.title,requestRow.ad_type==="poster_maker"?"sponsored_tool":requestRow.ad_type,requestRow.media_type,requestRow.media_url,requestRow.target_url,starts?.starts,starts?.ends,requestRow.full_name||requestRow.username||"Advertiser",requestRow.fee_amount,paymentStatus).run();
         const adId=Number(inserted.meta.last_row_id);
+        if(requestRow.ad_type==="poster_maker") await env.DB.prepare("INSERT INTO display_ad_placement_overrides (ad_id,placement_key) VALUES (?,?) ON CONFLICT(ad_id) DO UPDATE SET placement_key=excluded.placement_key").bind(adId,"poster_maker").run();
         await env.DB.prepare("INSERT INTO display_ad_targeting (ad_id,target_page,device_target,frequency_cap) VALUES (?,?,?,?) ON CONFLICT(ad_id) DO UPDATE SET target_page=excluded.target_page,device_target=excluded.device_target,frequency_cap=excluded.frequency_cap,updated_at=CURRENT_TIMESTAMP").bind(adId,requestRow.target_page,requestRow.device_target,requestRow.frequency_cap).run();
         await env.DB.prepare("INSERT INTO display_ad_durations (ad_id,duration_days) VALUES (?,?) ON CONFLICT(ad_id) DO UPDATE SET duration_days=excluded.duration_days,updated_at=CURRENT_TIMESTAMP").bind(adId,requestRow.duration_days).run();
         await env.DB.prepare("UPDATE display_advertiser_requests SET request_status='approved',display_ad_id=?,admin_note=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(adId,note,id).run();
@@ -2734,7 +2736,7 @@ if(d.success)document.getElementById('f').reset();
   // Display Ads Management (separate from Marketplace advertisements).
   if (method === "GET" && path === "/api/admin/display-ads") {
     try {
-      const result=await env.DB.prepare("SELECT d.*,COALESCE(t.target_page,'all') AS target_page,COALESCE(t.device_target,'all') AS device_target,COALESCE(t.frequency_cap,0) AS frequency_cap,COALESCE(x.duration_days,0) AS duration_days FROM display_ads d LEFT JOIN display_ad_targeting t ON t.ad_id=d.id LEFT JOIN display_ad_durations x ON x.ad_id=d.id ORDER BY d.id DESC LIMIT 500").all();
+      const result=await env.DB.prepare("SELECT d.id,d.title,COALESCE(o.placement_key,d.ad_type) AS ad_type,d.media_type,d.media_url,d.target_url,d.starts_at,d.ends_at,d.is_active,d.advertiser_name,d.fee_amount,d.payment_status,d.views,d.clicks,d.created_at,d.updated_at,COALESCE(t.target_page,'all') AS target_page,COALESCE(t.device_target,'all') AS device_target,COALESCE(t.frequency_cap,0) AS frequency_cap,COALESCE(x.duration_days,0) AS duration_days FROM display_ads d LEFT JOIN display_ad_placement_overrides o ON o.ad_id=d.id LEFT JOIN display_ad_targeting t ON t.ad_id=d.id LEFT JOIN display_ad_durations x ON x.ad_id=d.id ORDER BY d.id DESC LIMIT 500").all();
       return json({success:true,ads:result.results||[]});
     } catch(error) { return json({success:false,message:"Display Ads table is not ready. Apply the Preview migration."},503); }
   }
@@ -2763,11 +2765,13 @@ if(d.success)document.getElementById('f').reset();
     try {
       let savedId=id;
       if(id) {
-        await env.DB.prepare("UPDATE display_ads SET title=?,ad_type=?,media_type=?,media_url=?,target_url=?,starts_at=?,ends_at=?,is_active=?,advertiser_name=?,fee_amount=?,payment_status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(title,type,mediaType,mediaUrl,targetUrl,starts,ends,active,advertiser,fee,payment,id).run();
+        await env.DB.prepare("UPDATE display_ads SET title=?,ad_type=?,media_type=?,media_url=?,target_url=?,starts_at=?,ends_at=?,is_active=?,advertiser_name=?,fee_amount=?,payment_status=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(title,storedType,mediaType,mediaUrl,targetUrl,starts,ends,active,advertiser,fee,payment,id).run();
       } else {
-        const inserted=await env.DB.prepare("INSERT INTO display_ads (title,ad_type,media_type,media_url,target_url,starts_at,ends_at,is_active,advertiser_name,fee_amount,payment_status) VALUES (?,?,?,?,?,?,?,?,?,?,?)").bind(title,type,mediaType,mediaUrl,targetUrl,starts,ends,active,advertiser,fee,payment).run();
+        const inserted=await env.DB.prepare("INSERT INTO display_ads (title,ad_type,media_type,media_url,target_url,starts_at,ends_at,is_active,advertiser_name,fee_amount,payment_status) VALUES (?,?,?,?,?,?,?,?,?,?,?)").bind(title,storedType,mediaType,mediaUrl,targetUrl,starts,ends,active,advertiser,fee,payment).run();
         savedId=Number(inserted.meta.last_row_id);
       }
+      if(type==="poster_maker") await env.DB.prepare("INSERT INTO display_ad_placement_overrides (ad_id,placement_key) VALUES (?,?) ON CONFLICT(ad_id) DO UPDATE SET placement_key=excluded.placement_key").bind(savedId,"poster_maker").run();
+      else await env.DB.prepare("DELETE FROM display_ad_placement_overrides WHERE ad_id=?").bind(savedId).run();
       await env.DB.prepare("INSERT INTO display_ad_targeting (ad_id,target_page,device_target,frequency_cap) VALUES (?,?,?,?) ON CONFLICT(ad_id) DO UPDATE SET target_page=excluded.target_page,device_target=excluded.device_target,frequency_cap=excluded.frequency_cap,updated_at=CURRENT_TIMESTAMP").bind(savedId,targetPage,deviceTarget,frequencyCap).run();
       await env.DB.prepare("INSERT INTO display_ad_durations (ad_id,duration_days) VALUES (?,?) ON CONFLICT(ad_id) DO UPDATE SET duration_days=excluded.duration_days,updated_at=CURRENT_TIMESTAMP").bind(savedId,durationDays).run();
       return json({success:true,message:id?"Display Ad updated.":"Display Ad created."});
