@@ -653,24 +653,26 @@ async function loadMarketplaceAds() {
   grid.replaceChildren(marketElement("p", "market-loading", "অনুমোদিত বিজ্ঞাপন লোড হচ্ছে..."));
 
   if (isPreviewDeployment) {
-    // Read public ads from both sources in Preview. All writes remain on Preview API.
-    const sources = ["https://smarttools-bd.jhonabraham4450.workers.dev", API_BASE];
-    const results = await Promise.all(sources.map(async base => {
-      try {
-        const response = await fetch(base + "/api/ads", { method: "GET", headers: { "Accept": "application/json" }, cache: "no-store" });
-        const data = await response.json();
-        if (!response.ok || !data.success) throw new Error(data.message || "Ads unavailable");
-        return Array.isArray(data.ads) ? data.ads : [];
-      } catch (error) {
-        console.warn("Marketplace source unavailable:", base, error);
-        return [];
-      }
-    }));
-    const merged = [...results[0], ...results[1]];
-    const uniqueAds = [...new Map(merged.map(ad => [marketAdKey(ad), ad])).values()];
-    currentMarketAds = [...uniqueAds, ...PREVIEW_DEMO_ADS];
-    renderMarketplaceAds(currentMarketAds);
-    updateMarketCounts();
+    // Preview must read only from its own Worker. Waiting on the Production Worker
+    // can leave the Marketplace stuck on its loading message.
+    try {
+      const response = await fetch(API_BASE + "/api/ads", {
+        method: "GET",
+        headers: { "Accept": "application/json" },
+        cache: "no-store"
+      });
+      const data = await response.json();
+      if (!response.ok || !data.success) throw new Error(data.message || "Ads unavailable");
+      currentMarketAds = [
+        ...(Array.isArray(data.ads) ? data.ads : []),
+        ...PREVIEW_DEMO_ADS
+      ];
+      renderMarketplaceAds(currentMarketAds);
+      updateMarketCounts();
+    } catch (error) {
+      console.warn("Preview Marketplace source unavailable:", error);
+      grid.replaceChildren(marketElement("p", "market-error", "Marketplace লোড করা যায়নি: " + (error.message || "Network error")));
+    }
     return;
   }
 
