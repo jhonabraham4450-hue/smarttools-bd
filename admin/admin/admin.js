@@ -945,6 +945,45 @@ function initializeAdmin() {
     }
   });
 
+  const adminTestAdForm = $("adminTestAdForm");
+  if (adminTestAdForm) {
+    adminTestAdForm.addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = $("createAdminTestAdBtn");
+      const data = Object.fromEntries(new FormData(adminTestAdForm).entries());
+      const payload = {
+        category: String(data.category || "").trim(),
+        title: String(data.title || "").trim(),
+        description: String(data.description || "").trim(),
+        price: data.price === "" ? null : Number(data.price),
+        location: String(data.location || "").trim(),
+        contact: String(data.contact || "").trim(),
+        duration_days: Number(data.duration_days || 30),
+        images: []
+      };
+      if (!payload.title) {
+        message("adminTestAdMessage", "বিজ্ঞাপনের Title লিখুন।");
+        return;
+      }
+      if (payload.price !== null && (!Number.isFinite(payload.price) || payload.price < 0)) {
+        message("adminTestAdMessage", "সঠিক Price দিন।");
+        return;
+      }
+      if (button) { button.disabled = true; button.textContent = "Creating..."; }
+      try {
+        const result = await api("/api/ads", { method: "POST", body: JSON.stringify(payload) });
+        message("adminTestAdMessage", result.message || "Free test ad created.", true);
+        adminTestAdForm.reset();
+        await loadDashboard();
+        await loadAds();
+      } catch (error) {
+        message("adminTestAdMessage", error.message || "Test ad তৈরি করা যায়নি।");
+      } finally {
+        if (button) { button.disabled = false; button.textContent = "Create Free Test Ad"; }
+      }
+    });
+  }
+
   const settingsForm = $("settingsForm");
   if (settingsForm) {
     // Run settings save from the button click as well as form submit.
