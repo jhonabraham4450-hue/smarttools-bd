@@ -238,6 +238,39 @@
           <h3>Advertisement Management</h3>
           <button id="refreshAds" class="refresh-btn">Refresh Ads</button>
 
+          <div class="admin-card" style="margin:16px 0;padding:16px;border:1px solid #334155;border-radius:12px">
+            <h4>Admin Free Test Ad</h4>
+            <p>শুধু Admin-এর পরীক্ষার জন্য। কোনো Posting Fee লাগবে না; Submit করলে বিজ্ঞাপন সরাসরি Approved হবে এবং Homepage Featured Ads-এ দেখানোর কথা।</p>
+            <form id="adminTestAdForm">
+              <div class="form-grid">
+                <label>Category
+                  <select name="category" required>
+                    <option value="মোবাইল ও ইলেকট্রনিক্স">মোবাইল ও ইলেকট্রনিক্স</option>
+                    <option value="পণ্য বিক্রি">পণ্য বিক্রি</option>
+                    <option value="গাড়ি ও মোটরসাইকেল">গাড়ি ও মোটরসাইকেল</option>
+                    <option value="চাকরি ও নিয়োগ">চাকরি ও নিয়োগ</option>
+                    <option value="সার্ভিস ও অন্যান্য">সার্ভিস ও অন্যান্য</option>
+                  </select>
+                </label>
+                <label>Ad Title<input name="title" maxlength="150" required placeholder="যেমন: Test Wireless Earbuds"></label>
+                <label>Price (৳)<input name="price" type="number" min="0" step="0.01" placeholder="1500"></label>
+                <label>Location<input name="location" maxlength="120" placeholder="Dhaka"></label>
+                <label>Contact Number<input name="contact" maxlength="30" placeholder="01XXXXXXXXX"></label>
+                <label>Duration
+                  <select name="duration_days">
+                    <option value="7">7 Days</option>
+                    <option value="15">15 Days</option>
+                    <option value="30" selected>30 Days</option>
+                    <option value="60">60 Days</option>
+                  </select>
+                </label>
+              </div>
+              <label>Description<textarea name="description" rows="3" maxlength="2000" placeholder="এটি Admin-এর পরীক্ষামূলক বিজ্ঞাপন।"></textarea></label>
+              <button type="submit" id="createAdminTestAdBtn">Create Free Test Ad</button>
+              <p id="adminTestAdMessage" class="message" role="status"></p>
+            </form>
+          </div>
+
           <div class="table-container">
             <table>
               <thead>
