@@ -1915,7 +1915,7 @@ if(d.success)document.getElementById('f').reset();
 
       const result = await env.DB.prepare(
 
-        "SELECT id, user_id, category, title, description, price, location, contact, status, created_at FROM ads WHERE status = 'approved' ORDER BY id DESC LIMIT 100"
+        "SELECT ads.id, ads.user_id, ads.category, ads.title, ads.description, ads.price, ads.location, ads.contact, ads.status, ads.created_at, mad.duration_days, mad.expires_at FROM ads LEFT JOIN marketplace_ad_durations mad ON mad.ad_id=ads.id WHERE ads.status = 'approved' AND (mad.expires_at IS NULL OR mad.expires_at >= datetime('now','+6 hours')) ORDER BY ads.id DESC LIMIT 100"
 
       ).all();
 
@@ -1970,6 +1970,10 @@ if(d.success)document.getElementById('f').reset();
     const location = String(body.location || "").trim();
     const contact = String(body.contact || auth.user.phone || "").trim();
     const images = Array.isArray(body.images) ? body.images : [];
+    const durationDays = Number(body.duration_days ?? 30);
+    if (![7, 15, 30, 60].includes(durationDays)) {
+      return json({ success: false, message: "বিজ্ঞাপনের মেয়াদ ৭, ১৫, ৩০ অথবা ৬০ দিন নির্বাচন করুন।" }, 400);
+    }
 
     if (!category || !title) return json({ success: false, message: "Category and title are required" }, 400);
     if (price !== null && (!Number.isFinite(price) || price < 0)) return json({ success: false, message: "Invalid price" }, 400);
@@ -2003,6 +2007,8 @@ if(d.success)document.getElementById('f').reset();
         "INSERT INTO ads (user_id, category, title, description, price, location, contact, status) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
       ).bind(auth.user.id, category, title, description, price, location, contact, initialAdStatus).run();
       adId = Number(adResult.meta.last_row_id);
+      await env.DB.prepare("INSERT INTO marketplace_ad_durations (ad_id,duration_days,expires_at) VALUES (?,?,CASE WHEN ?='approved' THEN datetime('now','+6 hours','+'||?||' days') ELSE NULL END)")
+        .bind(adId, durationDays, initialAdStatus, durationDays).run();
 
       let paymentId = null;
       if (postingFee > 0) {
@@ -2037,6 +2043,7 @@ if(d.success)document.getElementById('f').reset();
       if (adId) {
         try {
           await env.DB.prepare("DELETE FROM ad_images WHERE ad_id = ?").bind(adId).run();
+          await env.DB.prepare("DELETE FROM marketplace_ad_durations WHERE ad_id = ?").bind(adId).run();
           await env.DB.prepare("DELETE FROM payments WHERE ad_id = ? AND user_id = ? AND payment_status = 'pending'").bind(adId, auth.user.id).run();
           await env.DB.prepare("DELETE FROM ads WHERE id = ? AND user_id = ? AND status = 'pending'").bind(adId, auth.user.id).run();
         } catch (cleanupError) {
@@ -2064,7 +2071,7 @@ if(d.success)document.getElementById('f').reset();
 
       const result = await env.DB.prepare(
 
-        "SELECT id, category, title, description, price, location, contact, status, created_at FROM ads WHERE user_id = ? ORDER BY id DESC"
+        "SELECT ads.id, ads.category, ads.title, ads.description, ads.price, ads.location, ads.contact, CASE WHEN mad.expires_at IS NOT NULL AND mad.expires_at < datetime('now','+6 hours') THEN 'expired' ELSE ads.status END AS status, ads.created_at, mad.duration_days, mad.expires_at FROM ads LEFT JOIN marketplace_ad_durations mad ON mad.ad_id=ads.id WHERE ads.user_id = ? ORDER BY ads.id DESC"
 
       ).bind(auth.user.id).all();
 
@@ -3331,10 +3338,9 @@ if(d.success)document.getElementById('f').reset();
 
     try {
 
+      await env.DB.prepare("UPDATE ads SET status='expired' WHERE status='approved' AND id IN (SELECT ad_id FROM marketplace_ad_durations WHERE expires_at IS NOT NULL AND expires_at < datetime('now','+6 hours'))").run();
       const result = await env.DB.prepare(
-
-        "SELECT ads.*, users.username, users.full_name FROM ads LEFT JOIN users ON users.id = ads.user_id ORDER BY ads.id DESC LIMIT 500"
-
+        "SELECT ads.*, users.username, users.full_name, mad.duration_days, mad.expires_at FROM ads LEFT JOIN users ON users.id = ads.user_id LEFT JOIN marketplace_ad_durations mad ON mad.ad_id=ads.id ORDER BY ads.id DESC LIMIT 500"
       ).all();
 
 
@@ -3764,6 +3770,9 @@ if(d.success)document.getElementById('f').reset();
     const result = await env.DB.prepare(
       "UPDATE ads SET status = ? WHERE id = ?"
     ).bind(status, adId).run();
+    if (status === "approved") {
+      await env.DB.prepare("UPDATE marketplace_ad_durations SET expires_at=datetime('now','+6 hours','+'||duration_days||' days'),updated_at=CURRENT_TIMESTAMP WHERE ad_id=?").bind(adId).run();
+    }
 
     return json({
       success: true,
