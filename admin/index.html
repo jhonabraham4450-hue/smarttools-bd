@@ -245,12 +245,14 @@
                   <th>Ad Title</th>
                   <th>Owner</th>
                   <th>Category</th>
+                  <th>Duration</th>
+                  <th>Expiry</th>
                   <th>Status</th>
                   <th>Action</th>
                 </tr>
               </thead>
               <tbody id="adsTableBody">
-                <tr><td colspan="5">No advertisement data loaded.</td></tr>
+                <tr><td colspan="7">No advertisement data loaded.</td></tr>
               </tbody>
             </table>
           </div>
@@ -468,7 +470,8 @@
 
             <div class="settings-group">
               <h4>4. Advertisement Settings</h4>
-              <label>Ad Posting Fee (৳)<input type="number" min="0" step="0.01" name="adPostingFee"></label>
+              <label>Marketplace Ad Posting Fee (৳)<input type="number" min="0" step="0.01" name="adPostingFee"></label>
+              <p class="settings-note">এই ফি সাধারণ ব্যবহারকারীর প্রতিটি Marketplace বিজ্ঞাপনের জন্য প্রযোজ্য। মূল্য Admin এখানে নির্ধারণ করবেন; Display Ad প্যাকেজের মূল্য আলাদা Display Ads ট্যাবে সেট হবে।</p>
               <label>Featured Ad Fee (৳)<input type="number" min="0" step="0.01" name="featuredAdFee"></label>
               <label>Ad Duration (days)<input type="number" min="1" step="1" name="adDuration"></label>
               <label>Ad Approval<select name="adApproval"><option value="admin">Admin approval required</option><option value="automatic">Automatic</option></select></label>
