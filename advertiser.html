@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10152d">
+<title>Advertise With Us | SmartTools BD</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#172033;font-family:Arial,"Noto Sans Bengali",sans-serif}a{color:inherit}.top{background:#10152d;color:#fff;padding:15px max(18px,calc((100% - 1100px)/2));display:flex;justify-content:space-between;gap:12px;align-items:center}.top a{text-decoration:none}.wrap{max-width:1100px;margin:28px auto;padding:0 16px}.hero{background:linear-gradient(120deg,#172554,#5b21b6);color:white;border-radius:22px;padding:30px;margin-bottom:22px}.hero h1{margin:8px 0;font-size:clamp(28px,5vw,42px)}.hero p{line-height:1.7;max-width:760px}.pill{display:inline-block;background:#ffffff20;border:1px solid #ffffff55;padding:6px 12px;border-radius:30px;font-size:12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px}.card{background:#fff;border:1px solid #e3e8f2;border-radius:16px;padding:18px;box-shadow:0 8px 24px #16264a0a}.card h2,.card h3{margin:0 0 10px}.price{font-size:26px;font-weight:800;color:#5b21b6;margin:12px 0}.muted{color:#64748b;font-size:14px;line-height:1.6}.section{margin:22px 0}.formgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{display:flex;flex-direction:column;gap:7px}.field.full{grid-column:1/-1}label{font-size:14px;font-weight:700}input,select,textarea{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:10px;font:inherit;background:white;color:#172033}textarea{min-height:88px;resize:vertical}.btn{border:0;border-radius:10px;padding:12px 18px;font-weight:700;cursor:pointer;background:#5b21b6;color:white}.btn:disabled{opacity:.55;cursor:wait}.btn.alt{background:#e9eaf8;color:#312e81}.notice{padding:12px;border-radius:10px;background:#eff6ff;color:#1e40af;font-size:14px;line-height:1.6}.status{font-size:14px;min-height:22px;color:#166534}.campaign{border:1px solid #e2e8f0;border-radius:12px;padding:14px;margin:10px 0;background:#fff}.campaign strong{display:block;margin-bottom:6px}.tag{display:inline-block;border-radius:20px;padding:4px 9px;background:#f1f5f9;font-size:12px;margin:3px 4px 3px 0}.hidden{display:none!important}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}@media(max-width:650px){.formgrid{grid-template-columns:1fr}.hero{padding:22px}.top{flex-wrap:wrap}}
+</style>
+</head>
+<body>
+<header class="top"><a href="/"><strong>← SmartTools BD</strong></a><a href="/admin/">Admin</a></header>
+<main class="wrap">
+<section class="hero"><span class="pill">ADVERTISE • REACH • GROW</span><h1>Advertise With Us</h1><p>আপনার ব্যবসা, পণ্য, সার্ভিস বা ক্যাম্পেইন SmartTools BD-তে প্রচার করুন। বিজ্ঞাপনের জায়গা ও সময় নির্বাচন করে আবেদন জমা দিন। Admin যাচাই ও অনুমোদনের পর বিজ্ঞাপন প্রকাশিত হবে।</p></section>
+<section class="section"><h2>বিজ্ঞাপনের প্যাকেজ</h2><p class="muted">৭, ১৫ অথবা ৩০ দিনের প্যাকেজ থেকে বেছে নিন। মূল্য Admin Panel থেকে নির্ধারিত হয়।</p><div id="packages" class="grid"><div class="card">প্যাকেজ লোড হচ্ছে...</div></div></section>
+<section class="section card" id="applyCard"><h2>বিজ্ঞাপনের আবেদন</h2><p class="muted">আবেদন করতে SmartTools BD অ্যাকাউন্টে Login থাকতে হবে।</p><div id="loginPrompt" class="notice hidden">প্রথমে আপনার SmartTools BD অ্যাকাউন্টে Login করুন, তারপর এই পেজে ফিরে আসুন। <a href="/?openLogin=1">Login / Register</a></div>
+<form id="campaignForm" class="hidden">
+<div class="formgrid">
+<div class="field"><label for="packageId">প্যাকেজ নির্বাচন</label><select id="packageId" required></select></div>
+<div class="field"><label for="adTitle">বিজ্ঞাপনের শিরোনাম</label><input id="adTitle" maxlength="160" required placeholder="যেমন: ঈদ স্পেশাল অফার"></div>
+<div class="field"><label for="placement">বিজ্ঞাপন কোথায় দেখাবেন?</label><select id="placement" required>
+<option value="top_banner">Homepage Top Banner</option><option value="slider">Homepage Slider</option><option value="in_content">Homepage Content Area</option><option value="popup">Popup</option><option value="floating">Floating Ad</option><option value="sidebar">Sidebar</option><option value="marketplace">Marketplace Sponsored</option><option value="special_offer">Special Offers</option><option value="poster_maker">Poster Maker (MEGA SALE-এর নিচে)</option><option value="video">Video Ad</option></select></div>
+<div class="field"><label for="mediaType">Media Type</label><select id="mediaType"><option value="image">Image</option><option value="video">Video (MP4 / WebM)</option></select></div>
+<div class="field full"><label for="mediaFile">বিজ্ঞাপনের ছবি / ভিডিও Upload</label><input id="mediaFile" type="file" accept="image/*" required><small class="muted">সর্বোচ্চ ২৫ MB। বিজ্ঞাপনের মিডিয়া SmartTools BD-র নিরাপদ Upload ফোল্ডারে রাখা হবে।</small><div id="uploadStatus" class="status"></div></div>
+<div class="field full"><label for="targetUrl">বিজ্ঞাপনে Click করলে কোথায় যাবে? (Target URL)</label><input id="targetUrl" type="url" maxlength="500" placeholder="https://yourwebsite.com অথবা খালি রাখতে পারেন"></div>
+<div class="field"><label for="targetPage">কোন পেজে দেখাবেন?</label><select id="targetPage"><option value="all">সব পেজ</option><option value="home">শুধু Homepage</option><option value="marketplace">শুধু Marketplace</option><option value="tools">শুধু Tools Pages</option></select></div>
+<div class="field"><label for="deviceTarget">কোন ডিভাইসে?</label><select id="deviceTarget"><option value="all">সব ডিভাইস</option><option value="mobile">শুধু Mobile</option><option value="desktop">শুধু Desktop</option></select></div>
+<div class="field"><label for="frequencyCap">একজন ভিজিটরকে কতবার দেখাবেন?</label><select id="frequencyCap"><option value="0">সীমাহীন</option><option value="1">১ বার</option><option value="2">২ বার</option><option value="3">৩ বার</option><option value="5">৫ বার</option><option value="10">১০ বার</option></select></div>
+<div class="field full" id="paymentFields"><h3>পেমেন্ট তথ্য</h3><p id="paymentInstructions" class="notice">প্যাকেজের মূল্য লোড হচ্ছে...</p></div>
+<div class="field" id="methodField"><label for="paymentMethod">পেমেন্ট মাধ্যম</label><select id="paymentMethod"><option value="bkash">bKash</option><option value="nagad">Nagad</option><option value="rocket">Rocket</option></select></div>
+<div class="field" id="payerField"><label for="payerNumber">যে নম্বর থেকে টাকা পাঠিয়েছেন</label><input id="payerNumber" maxlength="30" placeholder="01XXXXXXXXX"></div>
+<div class="field full" id="txnField"><label for="transactionId">Transaction ID</label><input id="transactionId" maxlength="150" placeholder="পেমেন্টের TrxID"></div>
+</div>
+<div class="actions"><button class="btn" id="submitCampaign" type="submit">বিজ্ঞাপনের আবেদন জমা দিন</button><button class="btn alt" type="button" id="refreshCampaigns">আমার আবেদন Refresh</button></div><p id="formMessage" class="status" role="status"></p>
+</form></section>
+<section class="section card"><h2>আমার বিজ্ঞাপনের আবেদন</h2><p class="muted">আপনার জমা দেওয়া বিজ্ঞাপন, পেমেন্ট ও অনুমোদনের অবস্থা এখানে দেখা যাবে।</p><div id="myCampaigns"><p class="muted">Login করলে আপনার Campaign দেখা যাবে।</p></div></section>
+<section class="notice">নিয়ম: সব বিজ্ঞাপন Admin যাচাই করবেন। অনুমোদনের আগে বিজ্ঞাপন প্রকাশিত হবে না। বিভ্রান্তিকর, বেআইনি বা নিষিদ্ধ পণ্য/সেবার বিজ্ঞাপন গ্রহণ করা হবে না।</section>
+</main>
+<script src="advertiser.js?v=20261227"></script>
+</body></html>
