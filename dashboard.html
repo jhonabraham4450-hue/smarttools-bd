@@ -160,6 +160,15 @@ nav button{margin:0}
 <label>Contact Number</label>
 <input id="contact" required placeholder="মোবাইল নম্বর">
 
+<label>বিজ্ঞাপন কতদিন চালু থাকবে?</label>
+<select id="durationDays" required>
+<option value="7">৭ দিন</option>
+<option value="15">১৫ দিন</option>
+<option value="30" selected>৩০ দিন</option>
+<option value="60">৬০ দিন</option>
+</select>
+<div class="muted">মেয়াদ শেষ হলে বিজ্ঞাপন Marketplace থেকে স্বয়ংক্রিয়ভাবে বন্ধ হবে।</div>
+
 <div class="info" id="postingFeeInfo">পোস্টিং ফি লোড হচ্ছে...</div>
 <div id="postingPaymentFields">
 <label>পেমেন্ট মাধ্যম</label>
@@ -682,8 +691,12 @@ async function loadAds(){
 
       const status=document.createElement("p");
       status.textContent="Status: " + (ad.status || "Pending");
+      const duration=document.createElement("p");
+      duration.textContent="মেয়াদ: "+Number(ad.duration_days||30)+" দিন";
+      const expiry=document.createElement("p");
+      expiry.textContent="শেষ তারিখ: "+(ad.expires_at||"অনুমোদনের পর শুরু হবে");
 
-      item.append(title,desc,price,status);
+      item.append(title,desc,price,status,duration,expiry);
 
       if(Array.isArray(ad.images) && ad.images.length){
         const imageBox=document.createElement("div");
@@ -844,6 +857,7 @@ adForm.addEventListener("submit",async function(e){
       price:document.getElementById("price").value,
       location:document.getElementById("location").value.trim(),
       contact:document.getElementById("contact").value.trim(),
+      duration_days:Number(document.getElementById("durationDays").value),
       images:uploadedImages
     };
     if(currentPostingFee>0){
