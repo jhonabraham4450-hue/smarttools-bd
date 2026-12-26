@@ -2745,6 +2745,7 @@ if(d.success)document.getElementById('f').reset();
     const id=Number(body?.id||0);
     const title=String(body?.title||"").trim();
     const type=String(body?.ad_type||"");
+    const storedType=type==="poster_maker"?"sponsored_tool":type;
     const mediaType=String(body?.media_type||"");
     const mediaUrl=String(body?.media_url||"").trim();
     const targetUrl=String(body?.target_url||"").trim();
