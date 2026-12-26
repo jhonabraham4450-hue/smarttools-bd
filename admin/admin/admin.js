@@ -339,33 +339,53 @@ function renderAds() {
   if (!body) return;
 
   if (!adsData.length) {
-    body.innerHTML = '<tr><td colspan="7">No advertisements found.</td></tr>';
+    body.innerHTML = '<tr><td colspan="9">No advertisements found.</td></tr>';
     return;
   }
 
   body.innerHTML = adsData.map(ad => {
-    const status = ad.status || "pending";
+    const status = String(ad.status || "pending").toLowerCase();
+    const duration = Number(ad.duration_days || 30);
+    const feeKey = "ad_posting_fee_" + duration;
+    const configuredFee = settingsData[feeKey] !== undefined && settingsData[feeKey] !== ""
+      ? Number(settingsData[feeKey])
+      : Number(settingsData.ad_posting_fee || 0);
+    const expectedFee = Number.isFinite(configuredFee) ? Math.max(0, configuredFee) : 0;
+    const payment = paymentsData.find(item =>
+      Number(item.id) === Number(ad.posting_payment_id) ||
+      (Number(item.ad_id) === Number(ad.id) && String(item.purpose || "") === "ad_posting_fee")
+    );
+    const payStatus = payment ? String(payment.status || payment.payment_status || "pending").toLowerCase()
+      : (expectedFee > 0 ? "missing" : "not_required");
+    const amountMatches = payment && Math.abs(Number(payment.amount || 0) - expectedFee) < 0.01;
+    const canApprove = expectedFee <= 0 || (payment && payStatus === "approved" && amountMatches);
+    const paymentLabel = payStatus === "not_required" ? "Not Required"
+      : payStatus === "missing" ? "Payment Missing"
+      : payStatus.toUpperCase() + (payment && !amountMatches ? " · Amount Mismatch" : "");
+    const paymentActions = payment && payStatus === "pending" ? `
+      <button class="action-btn" data-action="payment-status" data-id="${safe(payment.id)}" data-status="approved">Verify Payment</button>
+      <button class="action-btn danger" data-action="payment-status" data-id="${safe(payment.id)}" data-status="rejected">Reject Payment</button>
+    ` : "";
 
     return `
       <tr>
         <td>${safe(ad.title || ad.ad_title)}</td>
         <td>${safe(ad.username || ad.user_id)}</td>
         <td>${safe(ad.category)}</td>
-        <td>${safe(ad.duration_days || "—")} ${ad.duration_days ? "days" : ""}</td>
+        <td>${safe(duration)} days</td>
+        <td>${formatMoney(expectedFee)}</td>
+        <td>${safe(paymentLabel)}
+          ${payment ? `<br><small>${safe(payment.method || payment.payment_method || "-")} · TXN: ${safe(payment.transaction_id || "-")}</small>` : ""}
+          ${paymentActions}
+        </td>
         <td>${safe(ad.expires_at || "Approval pending / legacy")}</td>
         <td>${safe(status)}</td>
         <td>
-          ${status !== "approved" ? `
-            <button class="action-btn"
-              data-action="ad-status"
-              data-id="${safe(ad.id)}"
-              data-status="approved">Approve</button>
+          ${status !== "approved" && canApprove ? `
+            <button class="action-btn" data-action="ad-status" data-id="${safe(ad.id)}" data-status="approved">Approve</button>
           ` : ""}
           ${status !== "rejected" ? `
-            <button class="action-btn danger"
-              data-action="ad-status"
-              data-id="${safe(ad.id)}"
-              data-status="rejected">Reject</button>
+            <button class="action-btn danger" data-action="ad-status" data-id="${safe(ad.id)}" data-status="rejected">Reject</button>
           ` : ""}
         </td>
       </tr>
