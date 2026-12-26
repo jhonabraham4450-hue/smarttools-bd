@@ -3754,26 +3754,30 @@ if(d.success)document.getElementById('f').reset();
 
     if (status === "approved") {
       const ad = await env.DB.prepare(
-        "SELECT id, user_id, posting_payment_id FROM ads WHERE id = ?"
+        "SELECT ads.id, ads.user_id, ads.posting_payment_id, COALESCE(mad.duration_days,30) AS duration_days FROM ads LEFT JOIN marketplace_ad_durations mad ON mad.ad_id=ads.id WHERE ads.id = ?"
       ).bind(adId).first();
       if (!ad) return json({ success: false, message: "Ad not found" }, 404);
 
-      const paymentFee = ad.posting_payment_id ? await env.DB.prepare(
-        "SELECT amount FROM payments WHERE id = ? AND ad_id = ? AND user_id = ?"
-      ).bind(ad.posting_payment_id, adId, ad.user_id).first() : null;
-      const postingFee = Number(paymentFee?.amount || 0);
+      const feeRows = await env.DB.prepare(
+        "SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ('ad_posting_fee','ad_posting_fee_7','ad_posting_fee_15','ad_posting_fee_30','ad_posting_fee_60')"
+      ).all();
+      const feeSettings = Object.fromEntries((feeRows.results || []).map(row => [row.setting_key, row.setting_value]));
+      const legacyFee = Number(feeSettings.ad_posting_fee ?? 0);
+      const selectedFeeRaw = feeSettings["ad_posting_fee_" + Number(ad.duration_days)];
+      const expectedFeeValue = selectedFeeRaw === undefined || selectedFeeRaw === null || selectedFeeRaw === "" ? legacyFee : Number(selectedFeeRaw);
+      const expectedFee = Number.isFinite(expectedFeeValue) && expectedFeeValue > 0 ? expectedFeeValue : 0;
 
       const adOwner = await env.DB.prepare(
         "SELECT role FROM users WHERE id = ?"
       ).bind(ad.user_id).first();
-      if (postingFee > 0 && adOwner?.role !== "admin") {
+      if (expectedFee > 0 && adOwner?.role !== "admin") {
         const payment = ad.posting_payment_id ? await env.DB.prepare(
-          "SELECT id FROM payments WHERE id = ? AND ad_id = ? AND user_id = (SELECT user_id FROM ads WHERE id = ?) AND payment_status = 'approved'"
-        ).bind(ad.posting_payment_id, adId, adId).first() : null;
-        if (!payment) {
+          "SELECT id, amount FROM payments WHERE id = ? AND ad_id = ? AND user_id = ? AND payment_status = 'approved'"
+        ).bind(ad.posting_payment_id, adId, ad.user_id).first() : null;
+        if (!payment || Number(payment.amount) !== expectedFee) {
           return json({
             success: false,
-            message: "এই বিজ্ঞাপন Approve করা যাবে না। আগে সংশ্লিষ্ট Posting Fee Payment Approve করুন।"
+            message: "এই বিজ্ঞাপন Approve করা যাবে না। নির্ধারিত Posting Fee Payment আগে যাচাই ও Approve করুন।"
           }, 409);
         }
       }
