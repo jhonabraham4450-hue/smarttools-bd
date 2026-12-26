@@ -3649,9 +3649,28 @@ if(d.success)document.getElementById('f').reset();
     }
 
     const payment = await env.DB.prepare(
-      "SELECT id, ad_id FROM payments WHERE id = ?"
+      "SELECT id, user_id, ad_id, amount, purpose FROM payments WHERE id = ?"
     ).bind(paymentId).first();
     if (!payment) return json({ success: false, message: "Payment not found" }, 404);
+
+    if (status === "approved" && payment.ad_id && payment.purpose === "ad_posting_fee") {
+      const ad = await env.DB.prepare(
+        "SELECT ads.id, ads.user_id, ads.posting_payment_id, COALESCE(mad.duration_days,30) AS duration_days FROM ads LEFT JOIN marketplace_ad_durations mad ON mad.ad_id=ads.id WHERE ads.id=?"
+      ).bind(payment.ad_id).first();
+      if (!ad || Number(ad.user_id) !== Number(payment.user_id) || Number(ad.posting_payment_id) !== paymentId) {
+        return json({ success: false, message: "এই পেমেন্টটি বিজ্ঞাপনের সঙ্গে সঠিকভাবে যুক্ত নয়।" }, 409);
+      }
+      const feeRows = await env.DB.prepare(
+        "SELECT setting_key, setting_value FROM site_settings WHERE setting_key IN ('ad_posting_fee','ad_posting_fee_7','ad_posting_fee_15','ad_posting_fee_30','ad_posting_fee_60')"
+      ).all();
+      const feeSettings = Object.fromEntries((feeRows.results || []).map(row => [row.setting_key, row.setting_value]));
+      const rawFee = feeSettings["ad_posting_fee_" + Number(ad.duration_days)];
+      const configuredFee = rawFee === undefined || rawFee === null || rawFee === "" ? Number(feeSettings.ad_posting_fee || 0) : Number(rawFee);
+      const expectedFee = Number.isFinite(configuredFee) ? Math.max(0, configuredFee) : 0;
+      if (Math.abs(Number(payment.amount || 0) - expectedFee) >= 0.01 || expectedFee <= 0) {
+        return json({ success: false, message: "পেমেন্টের পরিমাণ নির্ধারিত বিজ্ঞাপন ফি-এর সঙ্গে মিলছে না। যাচাই করা যায়নি।" }, 409);
+      }
+    }
 
     await env.DB.prepare(
       "UPDATE payments SET payment_status = ? WHERE id = ?"
