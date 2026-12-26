@@ -36,6 +36,15 @@ async function api(path, options = {}) {
   return data;
 }
 
+function renderAdminDisplayName() {
+  const welcome = $("adminWelcomeMessage");
+  if (!welcome) return;
+  const displayName = String(settingsData.adminDisplayName || "").trim();
+  welcome.textContent = displayName
+    ? `Welcome, ${displayName}`
+    : "Welcome to SmartTools BD Management";
+}
+
 function safe(value) {
   return String(value ?? "-").replace(/[&<>"']/g, char => ({
     "&": "&amp;",
@@ -572,6 +581,7 @@ async function loadSettings() {
   try {
     const result = await api("/api/admin/settings");
     settingsData = result.settings || {};
+    renderAdminDisplayName();
     const form = $("settingsForm");
 
     if (form) {
@@ -616,6 +626,7 @@ async function saveSettings(event) {
       body: JSON.stringify({ settings })
     });
     settingsData = settings;
+    renderAdminDisplayName();
     message("settingsMessage", result.message || "All settings saved successfully.", true);
   } catch (error) {
     message("settingsMessage", error.message || "Settings save failed.");
