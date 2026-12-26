@@ -2614,7 +2614,7 @@ if(d.success)document.getElementById('f').reset();
     const paymentMethod=String(body?.payment_method||"").toLowerCase();
     const payerNumber=String(body?.payer_number||"").trim();
     const transactionId=String(body?.transaction_id||"").trim();
-    const types=["top_banner","slider","popup","floating","in_content","sidebar","video","sponsored_tool","marketplace","special_offer"];
+    const types=["top_banner","slider","popup","floating","in_content","sidebar","video","sponsored_tool","marketplace","special_offer","poster_maker"];
     let mediaValid=false;
     try {
       const u=new URL(mediaUrl);
@@ -2756,7 +2756,7 @@ if(d.success)document.getElementById('f').reset();
     const fee=Math.max(0,Number(body?.fee_amount)||0);
     const payment=["not_required","pending","paid","rejected"].includes(String(body?.payment_status))?String(body.payment_status):"pending";
     const active=body?.is_active===false||String(body?.is_active)==="false"||String(body?.is_active)==="0"?0:1;
-    const types=["top_banner","slider","popup","floating","in_content","sidebar","video","sponsored_tool","marketplace","special_offer"];
+    const types=["top_banner","slider","popup","floating","in_content","sidebar","video","sponsored_tool","marketplace","special_offer","poster_maker"];
     let mediaValid=false;
     try { const u=new URL(mediaUrl); mediaValid=u.protocol==="https:"&&u.hostname==="res.cloudinary.com"&&((mediaType==="image"&&u.pathname.startsWith("/atr8qtjo/image/upload/"))||(mediaType==="video"&&u.pathname.startsWith("/atr8qtjo/video/upload/"))); } catch(_) {}
     if(!title||title.length>160||!types.includes(type)||!["image","video"].includes(mediaType)||!mediaValid||targetUrl.length>500||advertiser.length>160||!["all","home","marketplace","tools"].includes(targetPage)||!["all","mobile","desktop"].includes(deviceTarget)||![0,7,15,30].includes(durationDays)||!Number.isFinite(fee)||fee>100000000|| (targetUrl&&!/^(https:\/\/|\/|#)/i.test(targetUrl))) return json({success:false,message:"সব তথ্য ঠিকভাবে দিন। ছবি/ভিডিও Cloudinary upload হতে হবে এবং Link HTTPS বা internal path হতে হবে।"},400);
