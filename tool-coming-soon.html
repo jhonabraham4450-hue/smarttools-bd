@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10152d">
+<title>Tool Coming Soon | SmartTools BD</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:22px;background:radial-gradient(ellipse at 15% 10%,#49347d 0,transparent 38%),radial-gradient(ellipse at 85% 90%,#14566a 0,transparent 38%),#0b1125;color:#f5f7ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}.card{width:min(100%,620px);padding:clamp(24px,6vw,44px);border:1px solid #344365;border-radius:24px;background:#151e3bf2;box-shadow:0 22px 65px #0005;text-align:center}.mark{margin:auto;width:62px;height:62px;display:grid;place-items:center;border-radius:18px;background:linear-gradient(135deg,#9b8cff,#38d9c4);font-size:30px}.eyebrow{margin-top:22px;color:#38d9c4;font-size:12px;font-weight:800;letter-spacing:1.5px}h1{font-size:clamp(28px,6vw,42px);margin:10px 0 14px}p{color:#aab6d4;line-height:1.8}.note{margin:22px 0;padding:14px;border:1px solid #39496f;border-radius:14px;background:#0d1630;color:#dce4ff;font-size:14px}.btn{display:inline-block;margin-top:8px;padding:12px 18px;border-radius:12px;background:linear-gradient(100deg,#9b8cff,#38d9c4);color:#10152d;text-decoration:none;font-weight:850}
+</style>
+</head>
+<body><main class="card"><div class="mark">✦</div><div class="eyebrow">SMARTTOOLS BD · TOOL DIRECTORY</div><h1 id="toolName">এই Toolটি শিগগিরই আসছে</h1><p>এই Tool-এর আলাদা কাজের পেজ এখনো তৈরি হয়নি। ভুল করে অন্য Tool-এ পাঠানোর পরিবর্তে আপনাকে এখানে দেখানো হচ্ছে।</p><div class="note">আমরা Toolটি সম্পূর্ণভাবে প্রস্তুত করে তারপর চালু করব।</div><a class="btn" href="index.html#tools">← Explore Tools-এ ফিরে যান</a></main>
+<script>
+const params=new URLSearchParams(location.search);
+const name=params.get("tool");
+if(name){const safeName=name.slice(0,80);document.getElementById("toolName").textContent=safeName+" — শিগগিরই আসছে";document.title=safeName+" | SmartTools BD";}
+</script></body></html>
