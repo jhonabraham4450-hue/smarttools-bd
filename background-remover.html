@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10152d">
+<title>Background Remover | SmartTools BD</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1125;--panel:#151e38;--line:#344363;--muted:#aebbd8;--mint:#38d9c4;--violet:#9b8cff}*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 10% 0,#24376b 0,transparent 35%),var(--bg);color:#f4f7ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{width:min(1180px,100%);margin:auto;padding:16px}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}.top a{color:#9fe9e0;text-decoration:none}.hero{padding:20px 0}.eyebrow{color:var(--mint);font-size:12px;font-weight:800;letter-spacing:1.5px}h1{font-size:clamp(27px,5vw,42px);margin:8px 0}p{color:var(--muted);line-height:1.6}.layout{display:grid;grid-template-columns:minmax(270px,.8fr) minmax(0,1.2fr);gap:16px}.panel{background:#151e38ed;border:1px solid var(--line);border-radius:18px;padding:16px;min-width:0}.panel h2{font-size:18px;margin:0 0 13px}.field{margin:13px 0}.field label{display:block;color:#cbd6ef;font-size:13px;margin-bottom:7px}.field input,.field select{width:100%;padding:10px;background:#0d1630;color:#fff;border:1px solid #405174;border-radius:10px}.field input[type=range]{padding:0;accent-color:var(--mint)}.field input[type=file]{border-style:dashed}.btn{border:0;border-radius:10px;padding:11px 13px;background:linear-gradient(110deg,var(--violet),var(--mint));color:#10152d;font-weight:800;cursor:pointer}.btn.secondary{background:#253454;color:#e8eeff;border:1px solid #43577d}.btn:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap}.hint{font-size:12px;color:#8fa1c5}.status{min-height:22px;color:#6ee7ce;font-size:13px}.stage{position:relative;min-height:340px;display:grid;place-items:center;padding:12px;border:1px solid #354566;border-radius:14px;background-color:#f5f7fb;background-image:linear-gradient(45deg,#d7dce6 25%,transparent 25%),linear-gradient(-45deg,#d7dce6 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#d7dce6 75%),linear-gradient(-45deg,transparent 75%,#d7dce6 75%);background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}.stage canvas{max-width:100%;max-height:560px;width:auto;height:auto;object-fit:contain;touch-action:none;cursor:crosshair}.empty{color:#26334c;text-align:center;padding:50px 12px}.swatches{display:flex;gap:8px;flex-wrap:wrap}.swatch{width:34px;height:34px;border:2px solid #fff7;border-radius:9px;cursor:pointer}.swatch[aria-pressed=true]{outline:2px solid var(--mint);outline-offset:2px}.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}.bgpick{min-height:58px;border-radius:9px;border:1px solid #52668f;cursor:pointer;background-size:cover;color:#fff;text-shadow:0 1px 5px #000;font-size:11px;font-weight:700}.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}.toolrow{display:flex;gap:8px;flex-wrap:wrap}.pill{border:1px solid #43577d;border-radius:999px;background:#0d1630;color:#dce4ff;padding:7px 11px;cursor:pointer}.pill.active{border-color:var(--mint);color:var(--mint)}.divider{height:1px;background:#344363;margin:15px 0}.note{font-size:12px;color:#e7d9b6;background:#29243a;border-left:3px solid #e5b65e;padding:10px;border-radius:7px}.compare{display:flex;align-items:center;gap:10px}.compare input{flex:1}.queue{font-size:12px;color:#aebbd8}.hidden{display:none!important}@media(max-width:780px){.layout{grid-template-columns:1fr}.wrap{padding:12px}.panel{padding:13px}.stage{min-height:270px}.stage canvas{max-height:420px}}
+</style>
+</head>
+<body><div class="wrap">
+<div class="top"><a href="index.html#tools">← SmartTools BD</a><span class="hint">PHOTO STUDIO · FREE MODE</span></div>
+<header class="hero"><div class="eyebrow">AI CUTOUT · PHOTO EDITOR</div><h1>Background Remover</h1><p>ছবির ব্যাকগ্রাউন্ড সরান, স্বচ্ছ PNG তৈরি করুন অথবা নতুন রং ও ছবি দিয়ে ব্যাকগ্রাউন্ড বদলান।</p></header>
+<div class="layout">
+<section class="panel">
+<h2>১. ছবি যোগ করুন</h2>
+<div class="field"><label for="files">Gallery থেকে ছবি (একাধিকও নির্বাচন করতে পারবেন)</label><input id="files" type="file" accept="image/jpeg,image/png,image/webp" multiple></div>
+<div class="actions"><button class="btn secondary" id="cameraOpen">📷 Camera</button><button class="btn secondary" id="capture" disabled>ছবি তুলুন</button><button class="btn secondary" id="cameraClose" disabled>Camera বন্ধ</button></div>
+<video id="video" class="hidden" autoplay playsinline style="width:100%;margin-top:10px;border-radius:12px"></video>
+<p class="queue" id="queue">এখনো কোনো ছবি নির্বাচন করা হয়নি।</p>
+<div class="divider"></div>
+<h2>২. AI Background Removal</h2>
+<button class="btn" id="remove" disabled>✦ Remove Background</button>
+<p class="hint">প্রথমবার AI model ডাউনলোড হতে সময় ও ইন্টারনেট লাগতে পারে। প্রসেসিং আপনার ব্রাউজারেই হবে; ছবি কোনো API-তে পাঠানো হবে না।</p>
+<p class="status" id="status" role="status"></p>
+<div class="divider"></div>
+<h2>৩. Background Color</h2>
+<div class="swatches" id="swatches"></div>
+<div class="field"><label for="customColor">নিজের পছন্দের রং</label><input id="customColor" type="color" value="#ffffff"></div>
+<div class="field"><label for="backgroundImage">নিজের Background ছবি</label><input id="backgroundImage" type="file" accept="image/*"></div>
+<div class="divider"></div>
+<h2>৪. Ready Background Gallery</h2>
+<div class="gallery" id="gallery">
+<button class="bgpick" data-bg="office" style="background:linear-gradient(135deg,#c6d8e8,#526b83)">Office</button>
+<button class="bgpick" data-bg="studio" style="background:radial-gradient(circle,#fff,#aebbd8)">Studio</button>
+<button class="bgpick" data-bg="sunset" style="background:linear-gradient(135deg,#f9a66c,#754b9b)">Sunset</button>
+<button class="bgpick" data-bg="mint" style="background:linear-gradient(135deg,#d5f5e3,#4e9d83)">Nature</button>
+<button class="bgpick" data-bg="blue" style="background:linear-gradient(135deg,#9dd6ff,#2456a6)">Blue</button>
+<button class="bgpick" data-bg="warm" style="background:linear-gradient(135deg,#f6d6b8,#9b6a52)">Warm</button>
+</div>
+<div class="divider"></div>
+<h2>৫. Manual Editing</h2>
+<div class="toolrow"><button class="pill active" id="erase">Erase Brush</button><button class="pill" id="restore">Restore Brush</button><button class="pill" id="pan">Move / Pan</button></div>
+<div class="field"><label for="brush">Brush Size: <span id="brushVal">24</span> px</label><input id="brush" type="range" min="5" max="100" value="24"></div>
+<div class="actions"><button class="btn secondary" id="undo">Undo</button><button class="btn secondary" id="resetMask">Reset Mask</button></div>
+<div class="divider"></div>
+<h2>৬. Photo Adjustment</h2>
+<div class="field"><label for="brightness">Brightness: <span id="brightVal">100</span>%</label><input id="brightness" type="range" min="50" max="150" value="100"></div>
+<div class="field"><label for="contrast">Contrast: <span id="contrastVal">100</span>%</label><input id="contrast" type="range" min="50" max="160" value="100"></div>
+<div class="field"><label for="saturation">Saturation: <span id="satVal">100</span>%</label><input id="saturation" type="range" min="0" max="180" value="100"></div>
+<div class="field"><label for="blur">Background Blur: <span id="blurVal">0</span></label><input id="blur" type="range" min="0" max="12" value="0"></div>
+<div class="divider"></div>
+<h2>৭. Crop & Resize</h2>
+<div class="field"><label for="ratio">Aspect Ratio</label><select id="ratio"><option value="free">Original / Free</option><option value="1:1">Square 1:1</option><option value="4:5">Portrait 4:5</option><option value="16:9">Landscape 16:9</option><option value="3:4">Portrait 3:4</option></select></div>
+<div class="two"><div class="field"><label for="outW">Width (px)</label><input id="outW" type="number" min="64" max="6000" value="1200"></div><div class="field"><label for="outH">Height (px)</label><input id="outH" type="number" min="64" max="6000" value="1200"></div></div>
+<button class="btn secondary" id="applySize">Apply Size</button>
+<div class="divider"></div>
+<h2>৮. Download & Export</h2>
+<div class="actions"><button class="btn" id="png" disabled>Transparent PNG</button><button class="btn secondary" id="jpg" disabled>JPG</button><button class="btn secondary" id="webp" disabled>WEBP</button><button class="btn secondary" id="original" disabled>Original Reset</button></div>
+<div class="actions" style="margin-top:9px"><button class="btn secondary" id="downloadNext" disabled>পরের ছবি Download</button></div>
+<p class="hint">Transparent background রাখতে PNG নির্বাচন করুন। JPG-তে নির্বাচিত রং/ছবি ব্যাকগ্রাউন্ড হিসেবে বসবে।</p>
+<div class="note">ফ্রি AI model প্রথমবার বড় ফাইল ডাউনলোড করতে পারে এবং কম ক্ষমতার ফোনে ধীর হতে পারে। Browser/model সমর্থন না করলে Manual Editing ও Background Color ব্যবহার করা যাবে।</div>
+</section>
+<section class="panel">
+<h2>৯. Live Preview</h2>
+<div class="stage"><div class="empty" id="empty">ছবি আপলোড করুন, তারপর Remove Background চাপুন।<br><br>এখানে আপনার Preview দেখা যাবে।</div><canvas id="preview" class="hidden"></canvas></div>
+<div class="compare" style="margin-top:12px"><span class="hint">Before / After</span><input id="compare" type="range" min="0" max="100" value="100" disabled><span class="hint" id="compareVal">After</span></div>
+<p class="hint">Erase/Restore Brush ব্যবহার করতে ছবির ওপর আঙুল বা মাউস দিয়ে আঁকুন। Move / Pan মোডে ছবি সরানো যাবে।</p>
+<div class="actions"><button class="btn secondary" id="history" disabled>Previous Edit</button><button class="btn secondary" id="resetAll" disabled>সব Reset</button></div>
+<p class="status" id="editStatus"></p>
+</section>
+</div></div>
+<script>
+(()=> {
+const $=id=>document.getElementById(id), canvas=$('preview'),ctx=canvas.getContext('2d'),status=$('status');
+let source=null,cutout=null,bgImage=null,queue=[],queueIndex=0,mask=null,maskCtx=null,mode='erase',drawing=false,last=null,history=[],background='#ffffff',bgStyle='color',camera=null,compare=100,sourceW=0,sourceH=0,customW=1200,customH=1200,panX=0,panY=0;
+const colors=['#ffffff','#dcecff','#cfe8ff','#d9f4e4','#e8e8e8','#fce7f3','#fff1cc','#111827','#000000','#ff0000','#008000','#0000ff'];
+colors.forEach(c=>{const b=document.createElement('button');b.className='swatch';b.style.background=c;b.setAttribute('aria-label',c);b.onclick=()=>{background=c;bgStyle='color';$('customColor').value=c;render()};$('swatches').append(b)});
+function loadImage(file,done){const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{URL.revokeObjectURL(u);done(im)};im.onerror=()=>{URL.revokeObjectURL(u);status.textContent='ছবি খোলা যায়নি। অন্য ফাইল দিন।'};im.src=u}
+function setSource(im){source=im;sourceW=im.width;sourceH=im.height;cutout=null;mask=document.createElement('canvas');mask.width=sourceW;mask.height=sourceH;maskCtx=mask.getContext('2d');maskCtx.fillStyle='#fff';maskCtx.fillRect(0,0,sourceW,sourceH);history=[];customW=Math.min(2400,sourceW);customH=Math.min(2400,sourceH);$('outW').value=customW;$('outH').value=customH;$('remove').disabled=false;$('png').disabled=$('jpg').disabled=$('webp').disabled=false;$('original').disabled=$('resetAll').disabled=$('compare').disabled=false;$('empty').classList.add('hidden');canvas.classList.remove('hidden');render();$('queue').textContent='ছবি '+(queueIndex+1)+' / '+Math.max(1,queue.length)+' নির্বাচিত';}
+$('files').onchange=e=>{queue=Array.from(e.target.files||[]);queueIndex=0;if(queue[0])loadImage(queue[0],setSource);$('downloadNext').disabled=queue.length<2};
+$('backgroundImage').onchange=e=>{const f=e.target.files?.[0];if(f)loadImage(f,im=>{bgImage=im;bgStyle='image';render()})};
+$('customColor').oninput=e=>{background=e.target.value;bgStyle='color';render()};
+$('gallery').onclick=e=>{const b=e.target.closest('[data-bg]');if(!b)return;bgStyle='gradient';background=b.dataset.bg;render()};
+function saveHistory(){if(!mask)return;history.push(maskCtx.getImageData(0,0,mask.width,mask.height));if(history.length>12)history.shift();$('history').disabled=false}
+$('undo').onclick=()=>{const x=history.pop();if(x){maskCtx.putImageData(x,0,0);render()}$('history').disabled=!history.length};
+$('history').onclick=$('undo').onclick;
+$('resetMask').onclick=()=>{if(!mask)return;saveHistory();maskCtx.fillStyle='#fff';maskCtx.fillRect(0,0,mask.width,mask.height);render()};
+function drawBackground(c,w,h,withColor=true){if(bgStyle==='image'&&bgImage){c.drawImage(bgImage,0,0,w,h);return}if(bgStyle==='gradient'){const sets={office:['#dce7f0','#647d91'],studio:['#ffffff','#aab7cc'],sunset:['#ffb36b','#72509a'],mint:['#d8f5e5','#4b9a7b'],blue:['#a8dcff','#2856a0'],warm:['#f7ddc5','#95634e']};const pair=sets[background]||sets.studio,g=c.createLinearGradient(0,0,w,h);g.addColorStop(0,pair[0]);g.addColorStop(1,pair[1]);c.fillStyle=g}else c.fillStyle=withColor?background:'#fff';c.fillRect(0,0,w,h)}
+function render(){if(!source)return;const w=customW||sourceW,h=customH||sourceH;canvas.width=w;canvas.height=h;const temp=document.createElement('canvas');temp.width=sourceW;temp.height=sourceH;const t=temp.getContext('2d');t.filter='brightness('+ $('brightness').value +'%) contrast('+ $('contrast').value +'%) saturate('+ $('saturation').value +'%)';t.drawImage(source,0,0);t.filter='none';let subject=cutout||temp;if(cutout){const masked=document.createElement('canvas');masked.width=sourceW;masked.height=sourceH;const m=masked.getContext('2d');m.drawImage(cutout,0,0);m.globalCompositeOperation='destination-in';m.drawImage(mask,0,0);subject=masked}else{const masked=document.createElement('canvas');masked.width=sourceW;masked.height=sourceH;const m=masked.getContext('2d');m.drawImage(temp,0,0);m.globalCompositeOperation='destination-in';m.drawImage(mask,0,0);subject=masked}
+const ratio=$('ratio').value;let sx=0,sy=0,sw=sourceW,sh=sourceH;if(ratio!=='free'){const [rw,rh]=ratio.split(':').map(Number),target=rw/rh,current=sw/sh;if(current>target){sw=sh*target;sx=(sourceW-sw)/2}else{sh=sw/target;sy=(sourceH-sh)/2}}
+const bg=document.createElement('canvas');bg.width=w;bg.height=h;const b=bg.getContext('2d');drawBackground(b,w,h);b.filter='blur('+$('blur').value+'px)';if(bgStyle==='image'&&bgImage)b.drawImage(bgImage,0,0,w,h);b.filter='none';b.drawImage(subject,sx,sy,sw,sh,panX,panY,w,h);ctx.clearRect(0,0,w,h);if(compare<100){ctx.drawImage(source,sx,sy,sw,sh,0,0,w,h);ctx.save();ctx.beginPath();ctx.rect(0,0,w*compare/100,h);ctx.clip();ctx.drawImage(bg,0,0);ctx.restore()}else ctx.drawImage(bg,0,0);$('compareVal').textContent=compare<100?'Before / After':'After'}
+$('compare').oninput=e=>{compare=Number(e.target.value);render()};
+$('brightness').oninput=e=>{$('brightVal').textContent=e.target.value;render()};$('contrast').oninput=e=>{$('contrastVal').textContent=e.target.value;render()};$('saturation').oninput=e=>{$('satVal').textContent=e.target.value;render()};$('blur').oninput=e=>{$('blurVal').textContent=e.target.value;render()};$('brush').oninput=e=>$('brushVal').textContent=e.target.value;
+$('ratio').onchange=render;$('applySize').onclick=()=>{customW=Math.max(64,Math.min(6000,Number($('outW').value)||sourceW));customH=Math.max(64,Math.min(6000,Number($('outH').value)||sourceH));render()};
+$('erase').onclick=()=>setMode('erase');$('restore').onclick=()=>setMode('restore');$('pan').onclick=()=>setMode('pan');function setMode(m){mode=m;['erase','restore','pan'].forEach(id=>$(id).classList.toggle('active',id===m))}
+function point(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height}}
+canvas.onpointerdown=e=>{if(!source)return;drawing=true;last=point(e);canvas.setPointerCapture(e.pointerId);if(mode!=='pan')saveHistory()};
+canvas.onpointermove=e=>{if(!drawing)return;const p=point(e);if(mode==='pan'){panX+=p.x-last.x;panY+=p.y-last.y}else{const scaleX=mask.width/canvas.width,scaleY=mask.height/canvas.height;maskCtx.save();maskCtx.globalCompositeOperation=mode==='erase'?'destination-out':'source-over';maskCtx.strokeStyle='#fff';maskCtx.fillStyle='#fff';maskCtx.lineWidth=Number($('brush').value)*scaleX;maskCtx.lineCap='round';maskCtx.lineJoin='round';maskCtx.beginPath();maskCtx.moveTo(last.x*scaleX,last.y*scaleY);maskCtx.lineTo(p.x*scaleX,p.y*scaleY);maskCtx.stroke();maskCtx.restore()}last=p;render()};
+canvas.onpointerup=canvas.onpointercancel=()=>drawing=false;
+$('remove').onclick=async()=>{if(!source)return;status.textContent='AI model প্রস্তুত হচ্ছে… প্রথমবার কিছুক্ষণ অপেক্ষা করুন।';$('remove').disabled=true;try{const mod=await import('https://cdn.jsdelivr.net/npm/@imgly/background-removal@1.5.5/+esm');const fn=mod.default||mod.removeBackground;if(!fn)throw new Error('AI model module পাওয়া যায়নি');const input=queue[queueIndex]||await (await fetch(source.src)).blob();const result=await fn(input,{progress:(key,current,total)=>{if(total)status.textContent='AI model download: '+Math.round(current/total*100)+'%'}});cutout=new Image();const u=URL.createObjectURL(result);await new Promise((res,rej)=>{cutout.onload=()=>{URL.revokeObjectURL(u);res()};cutout.onerror=rej;cutout.src=u});maskCtx.fillStyle='#fff';maskCtx.fillRect(0,0,mask.width,mask.height);status.textContent='Background সফলভাবে সরানো হয়েছে।';render()}catch(err){status.textContent='AI Removal চালু হয়নি: '+(err.message||'এই Browser/ডিভাইসে model load হয়নি')+'. Manual Erase/Restore ব্যবহার করতে পারেন।'}finally{$('remove').disabled=false}};
+function exportCanvas(type){if(!source)return;const c=document.createElement('canvas');c.width=canvas.width;c.height=canvas.height;const x=c.getContext('2d');if(type!=='image/png')drawBackground(x,c.width,c.height);const subject=document.createElement('canvas');subject.width=sourceW;subject.height=sourceH;const s=subject.getContext('2d');s.drawImage(cutout||source,0,0,sourceW,sourceH);s.globalCompositeOperation='destination-in';s.drawImage(mask,0,0);const ratio=$('ratio').value;let sx=0,sy=0,sw=sourceW,sh=sourceH;if(ratio!=='free'){const [rw,rh]=ratio.split(':').map(Number);if(sw/sh>rw/rh){sw=sh*rw/rh;sx=(sourceW-sw)/2}else{sh=sw/(rw/rh);sy=(sourceH-sh)/2}}x.drawImage(subject,sx,sy,sw,sh,panX,panY,c.width,c.height);if(type!=='image/png'){const fg=x.getImageData(0,0,c.width,c.height);const bg=document.createElement('canvas');bg.width=c.width;bg.height=c.height;const bx=bg.getContext('2d');drawBackground(bx,c.width,c.height);bx.drawImage(c,0,0);return bg.toDataURL(type,.94)}return c.toDataURL(type)};
+function download(type,name){try{const a=document.createElement('a');a.href=exportCanvas(type);a.download=name;a.click();$('editStatus').textContent='Download শুরু হয়েছে।'}catch(e){$('editStatus').textContent='Download করা যায়নি।'}}
+$('png').onclick=()=>download('image/png','smarttools-background-removed.png');$('jpg').onclick=()=>download('image/jpeg','smarttools-background-photo.jpg');$('webp').onclick=()=>download('image/webp','smarttools-background-photo.webp');
+$('downloadNext').onclick=()=>{if(queueIndex+1>=queue.length)return;queueIndex++;loadImage(queue[queueIndex],setSource)};
+$('original').onclick=()=>{if(!source)return;cutout=null;maskCtx.fillStyle='#fff';maskCtx.fillRect(0,0,mask.width,mask.height);render()};
+$('resetAll').onclick=()=>{if(!source)return;cutout=null;maskCtx.fillStyle='#fff';maskCtx.fillRect(0,0,mask.width,mask.height);['brightness','contrast','saturation'].forEach(id=>$(id).value=100);$('blur').value=0;panX=panY=0;compare=100;$('compare').value=100;render()};
+$('cameraOpen').onclick=async()=>{try{camera=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'},audio:false});$('video').srcObject=camera;$('video').classList.remove('hidden');$('capture').disabled=$('cameraClose').disabled=false}catch(e){status.textContent='Camera permission দিন অথবা ছবি আপলোড করুন।'}};
+$('capture').onclick=()=>{const v=$('video'),c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const im=new Image();im.onload=()=>setSource(im);im.src=c.toDataURL('image/png')};
+$('cameraClose').onclick=()=>{camera?.getTracks().forEach(t=>t.stop());camera=null;$('video').classList.add('hidden');$('capture').disabled=$('cameraClose').disabled=true};window.addEventListener('pagehide',()=>$('cameraClose').click());
+})();
+</script></body></html>
