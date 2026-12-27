@@ -10,13 +10,14 @@
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.5.0/docx.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
 </head>
 <body><main class="wrap">
 <nav class="top"><a class="brand" href="index.html">SMARTTOOLS BD</a><a class="back" href="index.html#tools">← Explore Tools</a></nav>
 <header class="hero"><div class="eyebrow">PDF WORKSPACE</div><h1>PDF to Word</h1><p>একই জায়গায় PDF conversion, page management এবং প্রয়োজনীয় PDF Mini Tools। ফাইল আপনার ব্রাউজারেই প্রসেস হবে—কোনো paid API লাগবে না।</p>
 <div class="upload"><div style="font-size:30px">📄</div><strong>Choose a PDF file</strong><span style="color:#75819a;font-size:13px">প্রথমে PDF নির্বাচন করুন, তারপর নিচের Mini Tool বেছে নিন।</span><br><input id="pdfFile" type="file" accept="application/pdf"><div id="fileStatus" class="status">এখনো কোনো PDF নির্বাচন করা হয়নি।</div></div></header>
 <section class="section"><h2>PDF Mini Tools</h2><p class="sub">যে টুল চালু আছে, সেটিতে চাপ দিয়ে ফাইল প্রসেস করুন।</p><div class="grid" id="tools"></div></section>
-<div class="notice"><b>গুরুত্বপূর্ণ:</b> Merge, Split, Compress, Rotate, Organize, Delete Pages, Extract Pages, Crop, Watermark, Page Numbers, PDF to JPG, JPG to PDF এবং PDF to Word (text-based) এই সংস্করণে ব্রাউজারেই কাজ করবে। OCR, password protection/unlock, PDF translation, AI summary, PDF-to-Excel এবং advanced editing-এর জন্য আলাদা engine দরকার—সেগুলোকে এখনো চালু দেখানো হয়নি। স্ক্যান করা PDF থেকে Word-এ লেখা পেতে OCR প্রয়োজন।</div>
+<div class="notice"><b>নোট:</b> OCR-এ Tesseract.js ব্যবহার হয়, তাই প্রথমবার language data ডাউনলোড হতে পারে। PDF Translate ও AI Summary-তে Preview Worker AI লাগে। PDF to Excel হলো text-based extraction—জটিল টেবিলের বিন্যাস ঠিক নাও থাকতে পারে। Protect/Unlock এবং embedded image extraction এখনো নিরাপদে চালু করা হয়নি।</div>
 </main>
 <div class="modal" id="modal"><div class="dialog"><h3 id="modalTitle">PDF Tool</h3><p id="modalDesc"></p><div id="formArea"></div><div class="status" id="toolStatus"></div><div class="actions"><button id="runTool">চালু করুন</button><button class="secondary" id="closeModal">বন্ধ</button></div></div></div>
 <script>
@@ -36,16 +37,16 @@ const $=id=>document.getElementById(id), items=[
 ['Extract PDF Pages','📤','নির্বাচিত পৃষ্ঠা নতুন PDF করুন','split',true],
 ['Protect PDF','🔒','Password protection','protect',false],
 ['Unlock PDF','🔓','Password-protected PDF unlock','unlock',false],
-['OCR PDF','🔎','স্ক্যান PDF থেকে লেখা শনাক্ত','ocr',false],
+['OCR PDF','🔎','স্ক্যান PDF থেকে লেখা শনাক্ত (বাংলা/English)','ocr',true],
 ['Add Watermark','💧','সব পৃষ্ঠায় text watermark যোগ','watermark',true],
 ['Add Page Numbers','🔢','প্রতিটি পৃষ্ঠায় নম্বর যোগ','numbers',true],
-['Extract Images','🖼️','PDF-এর embedded image বের করুন','images',false],
+['Extract Page Images','🖼️','প্রতিটি PDF পৃষ্ঠা PNG ছবি হিসেবে নিন','images',true],
 ['PDF to JPG','🌄','প্রতিটি পৃষ্ঠা JPG হিসেবে ডাউনলোড','jpg',true],
 ['JPG to PDF','📄','এক বা একাধিক ছবি PDF করুন','imagepdf',true],
-['PDF to Excel','📊','টেবিল শনাক্ত করে Excel তৈরি','excel',false],
-['PDF Translate','🌐','PDF অনুবাদ','translate',false],
-['AI PDF Summary','✨','AI দিয়ে সারাংশ','summary',false],
-['Compare PDF','⚖️','দুটি PDF-এর text তুলনা','compare',false]
+['PDF to Excel','📊','PDF-এর লেখা/লাইন Excel-এ নিন','excel',true],
+['PDF Translate','🌐','PDF-এর লেখা AI দিয়ে অনুবাদ','translate',true],
+['AI PDF Summary','✨','PDF-এর লেখা AI দিয়ে সংক্ষেপ করুন','summary',true],
+['Compare PDF','⚖️','দুটি PDF-এর লেখা তুলনা করুন','compare',true]
 ];
 let active=null,selected=null;
 const root=$('tools');
@@ -59,6 +60,12 @@ if(a==='crop'){field('চারপাশ থেকে কত পয়েন্ট 
 if(a==='watermark')field('Watermark / নোটের লেখা','watermarkText','text','SmartTools BD');
 if(a==='numbers')field('নম্বরের শুরু','startNumber','number','1');
 if(a==='jpg')field('JPG quality (1-100)','quality','number','85');
+if(a==='ocr'){field('OCR language','ocrLang','select','eng+ben',false,'',[{value:'eng',label:'English'},{value:'ben',label:'বাংলা'},{value:'eng+ben',label:'বাংলা + English'}]);field('পৃষ্ঠা (ফাঁকা রাখলে সব পৃষ্ঠা)','ocrPages','text','');}
+if(a==='excel')$('formArea').innerHTML='<p class="tiny">PDF থেকে selectable text বের করে Excel-এ Page ও Line কলামে সাজাবে। জটিল টেবিলের cell layout হুবহু নাও মিলতে পারে।</p>';
+if(a==='images')$('formArea').innerHTML='<p class="tiny">এটি PDF-এর প্রতিটি পৃষ্ঠা PNG image হিসেবে export করবে; embedded image আলাদা করে নয়।</p>';
+if(a==='compare')field('দ্বিতীয় PDF নির্বাচন করুন','compareFile','file','',false,'application/pdf',true);
+if(a==='translate')field('অনুবাদের ভাষা','targetLang','select','bn',false,'',[{value:'bn',label:'বাংলা'},{value:'en',label:'English'}]);
+if(a==='summary')$('formArea').innerHTML='<p class="tiny">PDF-এর selectable text AI দিয়ে সংক্ষেপ করা হবে। স্ক্যান PDF হলে আগে OCR করুন। AI ব্যবহার করতে Preview Worker-এর AI binding চালু থাকতে হবে।</p>';
 if(a==='imagepdf')field('ছবি নির্বাচন করুন','imagesInput','file','',true,'image/*',true);
 if(a==='word')$('formArea').innerHTML='<p class="tiny">শুধু selectable text-যুক্ত PDF থেকে লেখা নিয়ে editable DOCX তৈরি হবে। scanned PDF-এর জন্য OCR প্রয়োজন।</p>';
 $('modal').classList.add('show');}
@@ -70,10 +77,18 @@ function needPdf(){if(!selected)throw Error('আগে একটি PDF ফা�
 function parsePages(str,count){const out=[];str.split(',').map(x=>x.trim()).filter(Boolean).forEach(part=>{if(part.includes('-')){let [a,b]=part.split('-').map(Number);if(!Number.isInteger(a)||!Number.isInteger(b)||a<1||b<a||b>count)throw Error('পৃষ্ঠা নম্বর সঠিক নয়।');for(let n=a;n<=b;n++)out.push(n-1)}else{let n=Number(part);if(!Number.isInteger(n)||n<1||n>count)throw Error('পৃষ্ঠা নম্বর 1 থেকে '+count+'-এর মধ্যে দিন।');out.push(n-1)}});return out}
 async function loadPdf(file){return PDFLib.PDFDocument.load(await file.arrayBuffer())}
 function saveBlob(bytes,name,type='application/pdf'){const blob=new Blob([bytes],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+async function extractText(file){const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;let pages=[];for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i),tc=await p.getTextContent();pages.push({page:i,text:tc.items.map(x=>x.str).join(' ').replace(/[ \\t]+/g,' ').trim()})}return pages;}
+async function callPdfAI(mode,text,language='bn'){const response=await fetch('https://smarttools-bd-cms-preview.workers.dev/api/writing/generate',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({type:'article',mode,language,tone:'clear and accurate',length:'medium',topic:text.slice(0,2900)})});let data;try{data=await response.json()}catch(_){throw Error('AI Worker থেকে সঠিক response পাওয়া যায়নি।')}if(!response.ok||!data.success)throw Error(data.message||'AI service এখন পাওয়া যাচ্ছে না।');return data.drafts||[];}
 async function run(t){const a=t.action;
 if(a==='imagepdf'){const files=[...$('imagesInput').files];if(!files.length)throw Error('JPG/PNG ছবি নির্বাচন করুন।');const doc=await PDFLib.PDFDocument.create();for(const f of files){const buf=await f.arrayBuffer(),img=f.type==='image/png'?await doc.embedPng(buf):await doc.embedJpg(buf),page=doc.addPage([img.width,img.height]);page.drawImage(img,{x:0,y:0,width:img.width,height:img.height})}return saveBlob(await doc.save(), 'images-to-pdf.pdf')}
 if(a==='merge'){const files=[needPdf(),...$('extra').files];if(files.length<2)throw Error('কমপক্ষে ২টি PDF নির্বাচন করুন।');const out=await PDFLib.PDFDocument.create();for(const f of files){const src=await loadPdf(f),pages=await out.copyPages(src,src.getPageIndices());pages.forEach(p=>out.addPage(p))}return saveBlob(await out.save(),'merged.pdf')}
-const file=needPdf(),doc=await loadPdf(file),count=doc.getPageCount();
+const file=needPdf();
+if(a==='compare'){const other=$('compareFile').files[0];if(!other)throw Error('দ্বিতীয় PDF নির্বাচন করুন।');const [left,right]=await Promise.all([extractText(file),extractText(other)]);const A=left.map(x=>x.text).join('\\n').trim(),B=right.map(x=>x.text).join('\\n').trim();if(!A&&!B)throw Error('দুটি PDF থেকেই selectable text পাওয়া যায়নি।');const aa=A.split(/\\s+/),bb=B.split(/\\s+/),max=Math.max(aa.length,bb.length),lines=['PDF TEXT COMPARISON','File 1: '+file.name,'File 2: '+other.name,'','Word count: '+aa.length+' vs '+bb.length,'','Differences (word-by-word; layout not compared):'];for(let i=0;i<max;i++){if(aa[i]!==bb[i])lines.push('Word '+(i+1)+': '+(aa[i]||'[missing]')+'  |  '+(bb[i]||'[missing]'));}saveBlob(new TextEncoder().encode(lines.join('\\n')),'pdf-comparison.txt','text/plain');return;}
+if(a==='ocr'){if(!window.Tesseract)throw Error('OCR library load হয়নি। ইন্টারনেট চালু করে আবার চেষ্টা করুন।');const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;const raw=$('ocrPages').value.trim();const indexes=raw?parsePages(raw,pdf.numPages):Array.from({length:pdf.numPages},(_,i)=>i);const worker=await Tesseract.createWorker($('ocrLang').value,1,{logger:m=>{if(m.status)$('toolStatus').textContent=m.status+(m.progress?' '+Math.round(m.progress*100)+'%':'')}});let out=[];try{for(const idx of indexes){const page=await pdf.getPage(idx+1),vp=page.getViewport({scale:1.6}),canvas=document.createElement('canvas');canvas.width=vp.width;canvas.height=vp.height;await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;const result=await worker.recognize(canvas);out.push('--- Page '+(idx+1)+' ---\\n'+result.data.text);canvas.width=canvas.height=1;}}finally{await worker.terminate()}saveBlob(new TextEncoder().encode(out.join('\\n\\n')),'ocr-text.txt','text/plain');return;}
+if(a==='excel'){const pages=await extractText(file);const rows=[['Page','Line']];pages.forEach(p=>p.text.split(/\\n|(?<=\\.)\\s{2,}/).map(x=>x.trim()).filter(Boolean).forEach(line=>rows.push([p.page,line])));if(rows.length===1)throw Error('PDF-এ selectable text নেই। আগে OCR করতে হবে।');const wb=XLSX.utils.book_new(),ws=XLSX.utils.aoa_to_sheet(rows);XLSX.utils.book_append_sheet(wb,ws,'PDF Text');const bytes=XLSX.write(wb,{bookType:'xlsx',type:'array'});saveBlob(bytes,file.name.replace(/\\.pdf$/i,'')+'.xlsx','application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');return;}
+if(a==='translate'||a==='summary'){const pages=await extractText(file),source=pages.map(p=>'Page '+p.page+': '+p.text).filter(x=>x.trim()).join('\\n');if(source.length<8)throw Error('PDF-এ selectable text পাওয়া যায়নি। স্ক্যান PDF হলে আগে OCR করুন।');const drafts=await callPdfAI(a==='summary'?'summarize':'translate',source,a==='translate'?$('targetLang').value:'bn');if(!drafts.length)throw Error('AI কোনো ফলাফল দেয়নি।');saveBlob(new TextEncoder().encode(drafts.join('\\n\\n----------------\\n\\n')),(a==='summary'?'pdf-summary':'pdf-translation')+'.txt','text/plain');return;}
+if(a==='images'){const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i),vp=page.getViewport({scale:1.6}),canvas=document.createElement('canvas');canvas.width=vp.width;canvas.height=vp.height;await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));saveBlob(await blob.arrayBuffer(),'pdf-page-'+i+'.png','image/png');}return;}
+const doc=await loadPdf(file),count=doc.getPageCount();
 if(a==='word'){const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,paras=[];for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i),tc=await page.getTextContent();paras.push(new docx.Paragraph({children:[new docx.TextRun({text:tc.items.map(x=>x.str).join(' ')})],spacing:{after:180}}))}const d=new docx.Document({sections:[{children:paras}]});const blob=await docx.Packer.toBlob(d);return saveBlob(await blob.arrayBuffer(),file.name.replace(/\.pdf$/i,'')+'.docx','application/vnd.openxmlformats-officedocument.wordprocessingml.document')}
 if(a==='split'||a==='delete'||a==='organize'){const nums=parsePages($('pages').value,count);if(!nums.length)throw Error('পৃষ্ঠা নম্বর দিন।');let keep;if(a==='delete'){const remove=new Set(nums);keep=doc.getPageIndices().filter(i=>!remove.has(i));if(!keep.length)throw Error('সব পৃষ্ঠা মুছে ফেলা যাবে না।')}else keep=nums;const out=await PDFLib.PDFDocument.create(),copied=await out.copyPages(doc,keep);copied.forEach(p=>out.addPage(p));return saveBlob(await out.save(),a==='delete'?'pages-removed.pdf':a==='organize'?'pages-organized.pdf':'extracted-pages.pdf')}
 if(a==='rotate'){const deg=Number($('degrees').value);doc.getPages().forEach(p=>p.setRotation(PDFLib.degrees((p.getRotation().angle+deg)%360)));return saveBlob(await doc.save(),'rotated.pdf')}
