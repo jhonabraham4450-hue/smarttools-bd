@@ -1909,6 +1909,91 @@ if(d.success)document.getElementById('f').reset();
 
 
 
+
+  // Public Typing Speed Test leaderboard. Scores are shared only by explicit submission.
+  if (method === "GET" && path === "/api/typing-leaderboard") {
+    try {
+      await env.DB.prepare(`
+        CREATE TABLE IF NOT EXISTS typing_test_scores (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id INTEGER NOT NULL,
+          language TEXT NOT NULL CHECK(language IN ('en','bn')),
+          wpm INTEGER NOT NULL CHECK(wpm BETWEEN 0 AND 300),
+          accuracy INTEGER NOT NULL CHECK(accuracy BETWEEN 0 AND 100),
+          mistakes INTEGER NOT NULL DEFAULT 0,
+          duration_minutes INTEGER NOT NULL DEFAULT 3,
+          updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          UNIQUE(user_id, language),
+          FOREIGN KEY(user_id) REFERENCES users(id)
+        )
+      `).run();
+      const language = url.searchParams.get("language") === "bn" ? "bn" : "en";
+      const result = await env.DB.prepare(
+        "SELECT s.user_id, u.full_name, u.username, s.language, s.wpm, s.accuracy, s.mistakes, s.duration_minutes, s.updated_at FROM typing_test_scores s INNER JOIN users u ON u.id=s.user_id WHERE s.language=? AND u.status='active' ORDER BY s.wpm DESC, s.accuracy DESC, s.updated_at ASC LIMIT 10"
+      ).bind(language).all();
+      let myRank = null;
+      const authHeader = request.headers.get("Authorization") || "";
+      if (authHeader) {
+        const auth = await getAuth(request, env);
+        if (!auth.error) {
+          const mine = await env.DB.prepare(
+            "SELECT wpm, accuracy FROM typing_test_scores WHERE user_id=? AND language=?"
+          ).bind(auth.user.id, language).first();
+          if (mine) {
+            const ahead = await env.DB.prepare(
+              "SELECT COUNT(*) AS total FROM typing_test_scores s INNER JOIN users u ON u.id=s.user_id WHERE s.language=? AND u.status='active' AND (s.wpm>? OR (s.wpm=? AND s.accuracy>?) OR (s.wpm=? AND s.accuracy=? AND s.updated_at < (SELECT updated_at FROM typing_test_scores WHERE user_id=? AND language=?)))"
+            ).bind(language, mine.wpm, mine.wpm, mine.accuracy, mine.wpm, mine.accuracy, auth.user.id, language).first();
+            myRank = Number(ahead?.total || 0) + 1;
+          }
+        }
+      }
+      return json({ success:true, leaderboard:result.results || [], my_rank:myRank });
+    } catch (error) {
+      console.error("Typing leaderboard read error:", String(error.message || error));
+      return json({ success:false, message:"Leaderboard is temporarily unavailable." }, 503);
+    }
+  }
+
+  if (method === "POST" && path === "/api/typing-leaderboard") {
+    const auth = await getAuth(request, env);
+    if (auth.error) return auth.error;
+    const body = await readJson(request);
+    const language = body?.language === "bn" ? "bn" : body?.language === "en" ? "en" : "";
+    const wpm = Number(body?.wpm);
+    const accuracy = Number(body?.accuracy);
+    const mistakes = Number(body?.mistakes);
+    const duration = Number(body?.duration_minutes);
+    if (!language || !Number.isInteger(wpm) || wpm < 0 || wpm > 300 ||
+        !Number.isInteger(accuracy) || accuracy < 0 || accuracy > 100 ||
+        !Number.isInteger(mistakes) || mistakes < 0 ||
+        ![1,2,3,5].includes(duration)) {
+      return json({ success:false, message:"Invalid typing result." }, 400);
+    }
+    try {
+      await env.DB.prepare(`
+        CREATE TABLE IF NOT EXISTS typing_test_scores (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id INTEGER NOT NULL,
+          language TEXT NOT NULL CHECK(language IN ('en','bn')),
+          wpm INTEGER NOT NULL CHECK(wpm BETWEEN 0 AND 300),
+          accuracy INTEGER NOT NULL CHECK(accuracy BETWEEN 0 AND 100),
+          mistakes INTEGER NOT NULL DEFAULT 0,
+          duration_minutes INTEGER NOT NULL DEFAULT 3,
+          updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          UNIQUE(user_id, language),
+          FOREIGN KEY(user_id) REFERENCES users(id)
+        )
+      `).run();
+      const result = await env.DB.prepare(
+        "INSERT INTO typing_test_scores (user_id,language,wpm,accuracy,mistakes,duration_minutes,updated_at) VALUES (?,?,?,?,?,?,CURRENT_TIMESTAMP) ON CONFLICT(user_id,language) DO UPDATE SET wpm=excluded.wpm,accuracy=excluded.accuracy,mistakes=excluded.mistakes,duration_minutes=excluded.duration_minutes,updated_at=CURRENT_TIMESTAMP WHERE excluded.wpm>typing_test_scores.wpm OR (excluded.wpm=typing_test_scores.wpm AND excluded.accuracy>typing_test_scores.accuracy)"
+      ).bind(auth.user.id, language, wpm, accuracy, mistakes, duration).run();
+      return json({ success:true, message:result.meta.changes ? "Your best score has been submitted to the leaderboard." : "Your existing best score is still higher. Keep practicing!" });
+    } catch (error) {
+      console.error("Typing leaderboard submit error:", String(error.message || error));
+      return json({ success:false, message:"Could not save your score right now." }, 503);
+    }
+  }
+
   if (method === "GET" && path === "/api/ads") {
 
     try {
