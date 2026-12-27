@@ -39,7 +39,7 @@ main.wrap>h1,.top>h1,.hero h1,.pm-intro h1{display:block;width:100%;text-align:c
 <label class="checkrow"><input id="hashtags" type="checkbox" checked> Hashtag যোগ করুন</label>
 </div>
 <button class="btn primary" id="generate">✦ Generate Captions</button>
-<p class="hint">টিপস: Product Promotional বেছে নিয়ে পণ্যের নাম, দাম, বৈশিষ্ট্য, উপকারিতা ও অফার লিখুন—তাহলে ক্রেতাকে আকৃষ্ট করার মতো ক্যাপশন পাবেন।</p>
+<p class="hint">টিপস: Product Promotional বেছে নিয়ে পণ্যের নাম, দাম, বৈশিষ্ট্য, উপকারিতা ও অফার লিখুন—তাহলে ক্রেতাকে আকৃষ্ট করার মতো ক্যাপশন পাবেন। দৈনিক ব্যবহারসীমা নেই; তবে AI সেবার সাময়িক প্রযুক্তিগত সীমা থাকতে পারে।</p>
 </section>
 <section class="panel">
 <h2>আপনার তৈরি ক্যাপশন</h2>
@@ -66,8 +66,10 @@ $('generate').addEventListener('click',async()=>{
   });
   const data=await response.json();
   if(!response.ok||!data.success)throw new Error(data.message||'AI request failed');
-  $('results').innerHTML=data.captions.map((cap,i)=>'<article class="result"><div class="result-head"><span>AI CAPTION '+(i+1)+'</span><span>'+escapeHtml($('platform').value)+'</span></div><p>'+escapeHtml(cap)+'</p><button class="btn secondary copy" type="button">Copy caption</button></article>').join('');
-  $('status').textContent='AI দিয়ে ৩টি Caption তৈরি হয়েছে। বাকি ফ্রি request: '+data.remaining;
+  $('results').innerHTML=data.captions.map((cap,i)=>'<article class="result"><div class="result-head"><span>AI CAPTION '+(i+1)+'</span><span>'+escapeHtml($('platform').value)+'</span></div><p>'+escapeHtml(cap)+'</p><button class="btn secondary copy" type="button">Copy caption</button></article>').join('')+'<div class="toolbox"><button class="btn secondary" id="copyAll" type="button">সবগুলো Copy</button><button class="btn secondary" id="downloadAll" type="button">TXT Download</button></div>';
+  $('status').textContent='সম্পন্ন! আপনার ৩টি Caption তৈরি হয়েছে।';\n  $('copyAll').addEventListener('click',async()=>{const all=Array.from($('results').querySelectorAll('.result p')).map((p,i)=>'Caption '+(i+1)+'\\n\\n'+p.textContent).join('\\n\\n----------------\\n\\n');try{await navigator.clipboard.writeText(all);$('copyAll').textContent='সব কপি হয়েছে ✓';}catch(_){$('status').textContent='কপি করতে সমস্যা হয়েছে।';}});
+  $('downloadAll').addEventListener('click',()=>{const all=Array.from($('results').querySelectorAll('.result p')).map((p,i)=>'Caption '+(i+1)+'\\n\\n'+p.textContent).join('\\n\\n----------------\\n\\n');const blob=new Blob([all],{type:'text/plain;charset=utf-8'});const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='smarttools-captions.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);});
+
  }catch(err){$('status').textContent=err.message||'AI কাজ করছে না। একটু পরে চেষ্টা করুন।';}
  finally{btn.disabled=false;btn.textContent='✦ Generate Captions';}
 });
