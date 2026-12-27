@@ -25,7 +25,7 @@
 </div>
 <div class="passage" id="passage" lang="en"></div>
 <textarea class="typing" id="typing" placeholder="Start typing the text above here..." spellcheck="false"></textarea>
-<div class="actions"><button class="btn" id="start">Start Test</button><button class="btn secondary" id="reset">Reset</button></div>
+<div class="actions"><button class="btn" id="start">Start Test</button><button class="btn" id="finish">Finish Test</button><button class="btn secondary" id="reset">Reset</button></div>
 <p class="hint">টাইপ করা শুরু করলে সময় গণনা শুরু হবে। বাংলা টাইপিংয়ের জন্য আপনার ডিভাইসের বাংলা কিবোর্ড ব্যবহার করুন।</p>
 <div class="result" id="result"><h2>Test Complete!</h2><p id="summary"></p><button class="btn" id="certificate">Print Result Certificate</button></div>
 </section>
@@ -44,7 +44,7 @@ function metrics(){const typed=$("typing").value;let errors=0;for(let i=0;i<type
 function finish(){if(finished)return;finished=true;clearInterval(timer);$("typing").disabled=true;const m=metrics();$("summary").textContent="Speed: "+m.wpm+" WPM · Accuracy: "+m.accuracy+"% · Mistakes: "+m.errors;$("result").style.display="block";const key="smarttools_typing_best_"+$("language").value;const old=Number(localStorage.getItem(key)||0);if(m.wpm>old)localStorage.setItem(key,String(m.wpm));}
 function start(){clearInterval(timer);target=chooseText();$("passage").textContent=target;$("passage").lang=$("language").value==="bn"?"bn":"en";$("typing").value="";$("typing").disabled=false;$("typing").focus();started=false;finished=false;$("result").style.display="none";seconds=Number($("duration").value)*60;$("time").textContent=$("mode").value==="practice"?"∞":fmt(seconds);$("wpm").textContent="0";$("accuracy").textContent="100%";$("errors").textContent="0";}
 $("typing").addEventListener("input",()=>{if(finished)return;if(!started){started=true;startAt=Date.now();if($("mode").value==="test")timer=setInterval(()=>{seconds--; $("time").textContent=fmt(seconds);if(seconds<=0)finish();},1000);}metrics();if($("typing").value.length>=target.length)finish();});
-$("start").addEventListener("click",start);$("reset").addEventListener("click",start);
+$("start").addEventListener("click",start);$("finish").addEventListener("click",()=>{if(!finished){if(!started){started=true;startAt=Date.now();}finish();}});$("reset").addEventListener("click",start);
 ["language","duration","mode"].forEach(id=>$(id).addEventListener("change",start));
 $("certificate").addEventListener("click",()=>{const content=$("summary").textContent;const win=window.open("","_blank");if(!win){alert("Please allow pop-ups to print your result.");return;}win.document.write('<!doctype html><html><head><title>Typing Test Certificate</title><style>body{font-family:Arial;text-align:center;padding:70px;color:#172033}main{border:8px double #0f766e;padding:50px}h1{font-size:34px}p{font-size:20px}</style></head><body><main><h1>Typing Test Result</h1><h2>SmartTools BD</h2><p>'+content+'</p><p>Language: '+($("language").value==="bn"?"বাংলা":"English")+'</p><p>Keep practicing and improving!</p></main></body></html>');win.document.close();win.print();});
 start();
