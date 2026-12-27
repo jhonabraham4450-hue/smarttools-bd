@@ -2176,23 +2176,11 @@ if(d.success)document.getElementById('f').reset();
   if (method === "GET" && path === "/api/ads") {
 
     try {
-      // Ensure the optional expiry table exists in the isolated Preview D1.
-      // Older Preview databases may have the base schema but not this later migration.
-      await env.DB.prepare(`
-        CREATE TABLE IF NOT EXISTS marketplace_ad_durations (
-          ad_id INTEGER PRIMARY KEY REFERENCES ads(id) ON DELETE CASCADE,
-          duration_days INTEGER NOT NULL CHECK (duration_days IN (7,15,30,60)),
-          expires_at TEXT,
-          created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
-          updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
-        )
-      `).run();
-      await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_marketplace_ad_durations_expiry ON marketplace_ad_durations(expires_at)").run();
-
+      // Keep the original Marketplace publication rule:
+      // show every admin-approved ad; never show rejected or pending ads.
+      // Do not let the optional duration table hide existing approved listings.
       const result = await env.DB.prepare(
-
-        "SELECT ads.id, ads.user_id, ads.category, ads.title, ads.description, ads.price, ads.location, ads.contact, ads.status, ads.created_at, mad.duration_days, mad.expires_at FROM ads LEFT JOIN marketplace_ad_durations mad ON mad.ad_id=ads.id WHERE ads.status = 'approved' AND (mad.expires_at IS NULL OR mad.expires_at >= datetime('now','+6 hours')) ORDER BY ads.id DESC LIMIT 100"
-
+        "SELECT id, user_id, category, title, description, price, location, contact, status, created_at FROM ads WHERE status = 'approved' ORDER BY id DESC LIMIT 100"
       ).all();
 
 
