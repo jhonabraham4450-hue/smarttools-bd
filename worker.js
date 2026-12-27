@@ -865,21 +865,39 @@ async function handle(request, env) {
       const value = result?.response ?? result?.output ?? result?.text ?? result;
       const raw = (typeof value === "string" ? value : value && typeof value === "object" ? String(value.text ?? value.content ?? value.response ?? JSON.stringify(value)) : String(value ?? "")).trim().replace(/^\`\`\`(?:json|text)?\s*/i,"").replace(/\s*\`\`\`$/,"");
       let drafts=[];
-      const markerParts=raw.split(/===\\s*DRAFT\\s*[123]\\s*===/i).map(cleanDraft).filter(v=>v.length>12);
-      if(markerParts.length>=3) drafts=markerParts.slice(0,3);
-      if(drafts.length!==3) {
-        let parsed=null;
-        for (const candidate of [raw, raw.match(/\\{[\\s\\S]*\\}/)?.[0], raw.match(/\\[[\\s\\S]*\\]/)?.[0]].filter(Boolean)) { try { parsed=JSON.parse(candidate); break; } catch (_) {} }
-        const fromJson=(Array.isArray(parsed)?parsed:Array.isArray(parsed?.drafts)?parsed.drafts:[]).map(cleanDraft).filter(v=>v.length>12).slice(0,3);
-        if(fromJson.length===3) drafts=fromJson;
+      // Parse the three explicit draft markers first; keep each complete section intact.
+      const markerRegex = /^===\s*DRAFT\s*([123])\s*===$/gim;
+      const markerPositions = [];
+      let markerMatch;
+      while ((markerMatch = markerRegex.exec(raw)) !== null) {
+        markerPositions.push({ number: Number(markerMatch[1]), start: markerRegex.lastIndex });
       }
-      if(drafts.length!==3 && raw) {
-        const numbered=raw.split(/\\n\\s*(?:(?:draft|version|alternative)\\s*)?(?:[1-3][.):]|[-–—])\\s*/i).map(cleanDraft).filter(v=>v.length>12 && !/^\\{/.test(v));
-        if(numbered.length>=3) drafts=numbered.slice(0,3);
+      if (markerPositions.length >= 3) {
+        const byNumber = new Map();
+        for (let i = 0; i < markerPositions.length; i++) {
+          const current = markerPositions[i];
+          const next = markerPositions[i + 1];
+          const section = raw.slice(current.start, next ? raw.lastIndexOf("===", next.start) : raw.length).trim();
+          if (section && !byNumber.has(current.number)) byNumber.set(current.number, cleanDraft(section));
+        }
+        drafts = [1, 2, 3].map(n => byNumber.get(n) || "").filter(v => v.length > 12);
       }
-      if(drafts.length!==3 && raw) {
-        const paragraphs=raw.split(/\\n\\s*\\n+/).map(cleanDraft).filter(v=>v.length>40 && !/^\\{/.test(v));
-        if(paragraphs.length>=3) drafts=paragraphs.slice(0,3);
+      if (drafts.length !== 3) {
+        let parsed = null;
+        const candidates = [raw, raw.match(/\{[\s\S]*\}/)?.[0], raw.match(/\[[\s\S]*\]/)?.[0]].filter(Boolean);
+        for (const candidate of candidates) {
+          try { parsed = JSON.parse(candidate); break; } catch (_) {}
+        }
+        const fromJson = (Array.isArray(parsed) ? parsed : Array.isArray(parsed?.drafts) ? parsed.drafts : []).map(cleanDraft).filter(v => v.length > 12).slice(0, 3);
+        if (fromJson.length === 3) drafts = fromJson;
+      }
+      if (drafts.length !== 3 && raw) {
+        const numbered = raw.split(/\n\s*(?:(?:draft|version|alternative)\s*)?(?:[1-3][.):]|[-–—])\s*/i).map(cleanDraft).filter(v => v.length > 12 && !/^\{/.test(v));
+        if (numbered.length >= 3) drafts = numbered.slice(0, 3);
+      }
+      if (drafts.length !== 3 && raw) {
+        const paragraphs = raw.split(/\n\s*\n+/).map(cleanDraft).filter(v => v.length > 40 && !/^\{/.test(v));
+        if (paragraphs.length >= 3) drafts = paragraphs.slice(0, 3);
       }
       if(drafts.length!==3) throw new Error("AI তিনটি আলাদা লেখা তৈরি করতে পারেনি। আবার চেষ্টা করুন।");
       return json({success:true,drafts,remaining:Math.max(0,5-Number(usage.request_count||1))});
