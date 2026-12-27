@@ -98,6 +98,16 @@
 .mini-tool.pink b{background:linear-gradient(145deg,#fb7185,#be185d)}
 .mini-tool.green b{background:linear-gradient(145deg,#34d399,#047857);color:#fff}
 
+
+/* Trending Zone: expanded AI & Technology collection */
+.ai-trending-panel{margin-top:22px;padding:clamp(18px,3vw,28px);border:1px solid #8b5cf644;border-radius:22px;background:linear-gradient(145deg,#171536ee,#101a34ee);box-shadow:0 16px 38px #05081655}
+.ai-trending-heading{margin-bottom:18px}.ai-trending-heading>span{color:#c4b5fd;font-size:11px;font-weight:800;letter-spacing:1.4px}.ai-trending-heading h3{margin:8px 0;font-size:clamp(21px,3vw,28px);color:#fff}.ai-trending-heading p{margin:0;color:#b8c2dc;line-height:1.65}
+.ai-trending-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ai-topic-card{display:flex;min-height:112px;flex-direction:column;justify-content:center;gap:9px;padding:15px;border:1px solid #ffffff18;border-radius:15px;background:linear-gradient(145deg,#ffffff0d,#ffffff05);text-decoration:none;transition:transform .2s,border-color .2s,background .2s}
+.ai-topic-card:hover{transform:translateY(-3px);border-color:#a78bfa99;background:#8b5cf622}.ai-topic-card b{color:#f3f0ff;font-size:14px}.ai-topic-card small{color:#aebbd5;font-size:12px;line-height:1.5}.ai-trending-note{margin:16px 0 0;color:#9eacc9;font-size:12px;line-height:1.6}
+@media(max-width:900px){.ai-trending-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.ai-trending-grid{grid-template-columns:1fr}.ai-topic-card{min-height:88px}}
+
 </style>
 
 </head>
@@ -247,9 +257,29 @@
     <section class="trending-section" id="trending">
       <div class="section-heading"><div><div class="eyebrow">WHAT'S POPULAR</div><h2>Trending <em>Zone</em></h2><p>জনপ্রিয় টুলস, নতুন পণ্য, চাকরি ও ক্রিয়েটর আইডিয়া এক জায়গায়।</p></div><span class="trend-badge"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22c4.4 0 7-3.1 7-7.1 0-3.1-1.7-5.6-4.5-8.9.1 2.5-1 3.8-2.1 4.5C12.3 6.8 10.5 3.9 8 2 8.4 6.4 5 9.1 5 14.3 5 18.7 7.8 22 12 22Z"/><path d="M12 22c-1.8-1-2.5-2.5-2.2-4.1.2-1.2 1-2.1 2.2-3.2 1.4 1.4 2.3 2.7 2.3 4.1 0 1.3-.8 2.5-2.3 3.2Z"/></svg> Updated collection</span></div>
       <div class="trend-grid">
-        <a class="trend-card trend-ai" href="#tools"><span><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2L12 2Z" /></svg> AI & TECHNOLOGY</span><h3>AI Tools & Smart Helpers</h3><p>নতুন AI টুলস ও কাজের স্মার্ট উপায়</p><b>Explore →</b></a>
+        <a class="trend-card trend-ai" href="#ai-trending"><span><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2L12 2Z" /></svg> AI & TECHNOLOGY</span><h3>All AI Tools & Technology</h3><p>লেখা, ছবি, ভিডিও, অডিও, কোডিং, শিক্ষা, ব্যবসা ও আরও অনেক AI বিভাগ</p><b>Explore all AI categories ↓</b></a>
         <a class="trend-card trend-creator" href="#tools"><span><svg class="ui-icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7V5Z" /></svg> CREATOR TREND</span><h3>Reels & Creator Tools</h3><p>ভিডিও, ক্যাপশন, পোস্টার ও কনটেন্ট</p><b>Explore →</b></a>
         <a class="trend-card trend-career" href="#marketplace"><span><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2" /><path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2" /></svg> CAREER</span><h3>Jobs & Skills</h3><p>চাকরি, CV ও দক্ষতা উন্নয়ন</p><b>Explore →</b></a>
+      </div>
+      <div class="ai-trending-panel" id="ai-trending">
+        <div class="ai-trending-heading"><span>✦ AI & TECHNOLOGY COLLECTION</span><h3>Explore Every AI Category</h3><p>এক জায়গায় বিভিন্ন ধরনের AI প্রযুক্তি ও ব্যবহারের ক্ষেত্র। নতুন টুল চালু হলে সংশ্লিষ্ট বিভাগে যুক্ত হবে।</p></div>
+        <div class="ai-trending-grid">
+          <a class="ai-topic-card" href="#tools"><b>✍️ AI Writing & Content</b><small>Article, blog, story, email, grammar, rewrite</small></a>
+          <a class="ai-topic-card" href="#tools"><b>🎨 AI Image & Design</b><small>Image generation, photo editing, logo, poster, background</small></a>
+          <a class="ai-topic-card" href="#tools"><b>🎬 AI Video</b><small>Text-to-video, image-to-video, editing, shorts</small></a>
+          <a class="ai-topic-card" href="#tools"><b>🎙️ AI Audio & Music</b><small>Text-to-speech, speech-to-text, voice, music</small></a>
+          <a class="ai-topic-card" href="#tools"><b>🤖 AI Chat & Assistants</b><small>Chatbots, research and personal assistants</small></a>
+          <a class="ai-topic-card" href="#tools"><b>💻 AI Coding & Development</b><small>Code generation, debugging, website and app building</small></a>
+          <a class="ai-topic-card" href="#tools"><b>📄 AI PDF & Documents</b><small>PDF summary, translation, OCR, document help</small></a>
+          <a class="ai-topic-card" href="#tools"><b>🎓 AI Education</b><small>AI tutor, quiz, question solving and study notes</small></a>
+          <a class="ai-topic-card" href="#tools"><b>📈 AI Business & Marketing</b><small>Ads, SEO, social media and product content</small></a>
+          <a class="ai-topic-card" href="#tools"><b>💼 AI Career</b><small>CV, cover letter and interview preparation</small></a>
+          <a class="ai-topic-card" href="#tools"><b>📊 AI Data & Productivity</b><small>Data analysis, spreadsheet help and automation</small></a>
+          <a class="ai-topic-card" href="#tools"><b>🧊 AI 3D & Animation</b><small>3D models, avatars and animation</small></a>
+          <a class="ai-topic-card" href="#tools"><b>🌐 AI Translation & Language</b><small>Translation, subtitles and transcription</small></a>
+          <a class="ai-topic-card" href="#tools"><b>🛡️ AI Security & Detection</b><small>AI-content checks, deepfake detection and verification</small></a>
+        </div>
+        <p class="ai-trending-note">নোট: এখানে বিভাগগুলো দেখানো হচ্ছে। যে টুল এখনো তৈরি বা সক্রিয় হয়নি, সেটিকে চালু টুল হিসেবে দেখানো হবে না।</p>
       </div>
     </section>
 
