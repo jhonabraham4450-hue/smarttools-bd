@@ -781,7 +781,7 @@ async function handle(request, env) {
       try {
         await env.DB.prepare("UPDATE caption_ai_usage SET request_count = CASE WHEN request_count > 0 THEN request_count - 1 ELSE 0 END WHERE ip_hash = ? AND usage_date = date('now','+6 hours')").bind(ipHash).run();
       } catch (_) {}
-      return json({ success:false, message:"AI থেকে ক্যাপশন পাওয়া যায়নি। আবার চেষ্টা করুন।" },502);
+      return json({ success:false, message:"AI error: " + String(error?.message || error || "Unknown error").slice(0,180) },502);
     }
   }
 
