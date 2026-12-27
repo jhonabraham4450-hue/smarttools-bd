@@ -18,20 +18,22 @@ header{padding:20px 14px 8px;text-align:center}header .brand{font-size:clamp(25p
 .amount:focus{outline:2px solid #fff;background:#174f86}.amount[readonly]{font-weight:900}
 .total .name,.total .amount{font-weight:900;background:linear-gradient(110deg,#164f82,#438bb0)}
 .net .name,.net .amount{background:linear-gradient(110deg,#145b85,#559cb9);font-size:clamp(17px,2vw,22px)}
-.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:18px 0}
+.modebar{max-width:560px;margin:0 auto 16px;padding:16px 18px;background:#fff;border:1px solid #d8e2ee;border-radius:14px;box-shadow:0 5px 18px #1233}.modebar label{display:block;font-size:12px;font-weight:900;letter-spacing:1px;color:#31506e;margin-bottom:8px}.modebar select{width:100%;padding:13px;border:1px solid #b9cadd;border-radius:8px;background:#f8fbff;color:#123d6b;font-size:16px;font-weight:800}.modebar p{margin:9px 0 0;color:#64748b;font-size:13px}.otbox{max-width:620px;margin:14px auto;padding:14px;background:#fff;border:1px solid #d8e2ee;border-radius:12px;display:flex;gap:12px;flex-wrap:wrap}.otbox[hidden],#otPayRow[hidden]{display:none}.otbox label{flex:1;min-width:180px;font-size:13px;font-weight:800;color:#31506e}.otbox input{display:block;width:100%;padding:10px;margin-top:6px;border:1px solid #b9cadd;border-radius:7px;font-size:16px}.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:18px 0}
 button{border:0;border-radius:8px;padding:12px 22px;background:#0b4d91;color:white;font-size:15px;font-weight:800}
 button.secondary{background:#e0eaf5;color:#123d6b}
 .hint{text-align:center;color:#64748b;font-size:13px;margin:12px}
 @media(max-width:720px){.wrap{padding:0 8px;margin-top:14px}.sheet{grid-template-columns:1fr}.side:first-child{border-right:0;border-bottom:2px solid var(--line)}.row{min-height:43px}.name{font-size:15px;padding:8px}.amount{font-size:16px;max-width:145px}}
+@media(max-width:520px){.otbox{margin:10px 0}.modebar{padding:13px}}
 @media print{body{background:white}header{padding-top:0}.home,.actions,.hint{display:none}.wrap{margin:8px auto;padding:0}.sheet{break-inside:avoid}.row{print-color-adjust:exact;-webkit-print-color-adjust:exact}}
 </style>
 </head>
 <body>
 <header><div class="brand">SMARTTOOLS BD</div><h1>SALARY CALCULATION</h1><a class="home" href="index.html">← Home Page</a></header>
 <main class="wrap">
+<div class="modebar"><label for="salaryMode">SELECT SALARY TYPE</label><select id="salaryMode"><option value="bank">Bank Salary</option><option value="garments">Garments Salary</option><option value="corporate">General / Corporate Salary</option></select><p id="modeHelp">Bank salary structure with automatic allowance and PF calculations.</p></div>
 <div class="sheet">
 <section class="side" aria-label="Salary earnings">
-<div class="row"><label class="name" for="earn0">Basic Salary</label><input class="amount earning" id="earn0" type="number" min="0" step="1" value="0" inputmode="decimal" aria-label="Basic Salary"></div><div class="row"><label class="name" for="earn1">House Rent</label><input class="amount earning" id="earn1" type="number" readonly min="0" step="1" value="0" inputmode="decimal" aria-label="House Rent"></div><div class="row"><label class="name" for="earn2">Conveyance Allowance</label><input class="amount earning" id="earn2" type="number" readonly min="0" step="1" value="0" inputmode="decimal" aria-label="Conveyance Allowance"></div><div class="row"><label class="name" for="earn3">Basic Wage</label><input class="amount earning" id="earn3" type="number" min="0" step="1" value="0" inputmode="decimal" aria-label="Basic Wage"></div><div class="row"><label class="name" for="earn4">Medical Allowance</label><input class="amount earning" id="earn4" type="number" readonly min="0" step="1" value="0" inputmode="decimal" aria-label="Medical Allowance"></div><div class="row"><label class="name" for="earn5">House Maintain Allowance</label><input class="amount earning" id="earn5" type="number" readonly min="0" step="1" value="0" inputmode="decimal" aria-label="House Maintain Allowance"></div><div class="row"><label class="name" for="earn6">Entertainment Allowance</label><input class="amount earning" id="earn6" type="number" min="0" step="1" value="0" inputmode="decimal" aria-label="Entertainment Allowance"></div><div class="row"><label class="name" for="earn7">Utilities Allowance</label><input class="amount earning" id="earn7" type="number" min="0" step="1" value="0" inputmode="decimal" aria-label="Utilities Allowance"></div><div class="row"><label class="name" for="earn8">PF Bank Contribution</label><input class="amount earning" id="earn8" type="number" readonly min="0" step="1" value="0" inputmode="decimal" aria-label="PF Bank Contribution"></div><div class="row"><label class="name" for="earn9">Traveling Allowance</label><input class="amount earning" id="earn9" type="number" readonly min="0" step="1" value="0" inputmode="decimal" aria-label="Traveling Allowance"></div><div class="row"><label class="name" for="earn10">Other Wages</label><input class="amount earning" id="earn10" type="number" min="0" step="1" value="0" inputmode="decimal" aria-label="Other Wages"></div>
+<div class="row"><label class="name" for="earn0">Basic Salary</label><input class="amount earning" id="earn0" type="number" min="0" step="1" value="0" inputmode="decimal" aria-label="Basic Salary"></div><div class="row"><label class="name" for="earn1">House Rent</label><input class="amount earning" id="earn1" type="number" readonly min="0" step="1" value="0" inputmode="decimal" aria-label="House Rent"></div><div class="row"><label class="name" for="earn2">Conveyance Allowance</label><input class="amount earning" id="earn2" type="number" readonly min="0" step="1" value="0" inputmode="decimal" aria-label="Conveyance Allowance"></div><div class="row"><label class="name" for="earn3">Basic Wage</label><input class="amount earning" id="earn3" type="number" min="0" step="1" value="0" inputmode="decimal" aria-label="Basic Wage"></div><div class="row"><label class="name" for="earn4">Medical Allowance</label><input class="amount earning" id="earn4" type="number" readonly min="0" step="1" value="0" inputmode="decimal" aria-label="Medical Allowance"></div><div class="row"><label class="name" for="earn5">House Maintain Allowance</label><input class="amount earning" id="earn5" type="number" readonly min="0" step="1" value="0" inputmode="decimal" aria-label="House Maintain Allowance"></div><div class="row"><label class="name" for="earn6">Entertainment Allowance</label><input class="amount earning" id="earn6" type="number" min="0" step="1" value="0" inputmode="decimal" aria-label="Entertainment Allowance"></div><div class="row"><label class="name" for="earn7">Utilities Allowance</label><input class="amount earning" id="earn7" type="number" min="0" step="1" value="0" inputmode="decimal" aria-label="Utilities Allowance"></div><div class="row"><label class="name" for="earn8">PF Bank Contribution</label><input class="amount earning" id="earn8" type="number" readonly min="0" step="1" value="0" inputmode="decimal" aria-label="PF Bank Contribution"></div><div class="row"><label class="name" for="earn9">Traveling Allowance</label><input class="amount earning" id="earn9" type="number" readonly min="0" step="1" value="0" inputmode="decimal" aria-label="Traveling Allowance"></div><div class="row"><label class="name" for="earn10" id="earn10Label">Other Wages</label><input class="amount earning" id="earn10" type="number" min="0" step="1" value="0" inputmode="decimal" aria-label="Other Wages"></div><div class="row" id="otPayRow" hidden><label class="name" for="earn11">Overtime Pay</label><input class="amount earning" id="earn11" type="number" readonly min="0" step="1" value="0" aria-label="Overtime Pay"></div>
 <div class="row total"><div class="name">Gross Payable</div><output class="amount" id="grossPay">0</output></div>
 </section>
 <section class="side" aria-label="Salary deductions">
@@ -40,37 +42,68 @@ button.secondary{background:#e0eaf5;color:#123d6b}
 <div class="row total net"><div class="name">Net Payable</div><output class="amount" id="netPay">0</output></div>
 </section>
 </div>
+<div class="otbox" id="otBox" hidden><label>Overtime Hours <input id="otHours" type="number" min="0" step="0.5" value="0" inputmode="decimal"></label><label>OT Rate (৳ / hour) <input id="otRate" type="number" min="0" step="0.01" value="0" inputmode="decimal"></label></div>
 <div class="actions"><button type="button" id="reset">Reset All</button><button type="button" class="secondary" id="print">Print / Save PDF</button></div>
 <p class="hint">প্রতিটি ঘরে আপনার বেতন ও কর্তনের পরিমাণ লিখুন। মোট হিসাব স্বয়ংক্রিয়ভাবে আপডেট হবে।</p>
 </main>
 <script>
 const $=id=>document.getElementById(id);
 const basic=$('earn0');
-const earningManual=['earn3','earn6','earn7','earn10'];
-const deductionManual=['ded0','ded2','ded3','ded5'];
+const mode=$('salaryMode');
+const bankLabels={
+earn1:'House Rent',earn2:'Conveyance Allowance',earn3:'Basic Wage',earn4:'Medical Allowance',earn5:'House Maintain Allowance',earn6:'Entertainment Allowance',earn7:'Utilities Allowance',earn8:'PF Bank Contribution',earn9:'Traveling Allowance',earn10:'Other Wages',
+ded0:'Staff House Building Deduction',ded1:'PF Bank Contribution Deduction',ded2:'Staff Income Tax',ded3:'Benevolent Fund',ded4:'Employee Contribution PF Deduction',ded5:'Other Stamp Deduction'
+};
+const garmentLabels={
+earn1:'House Rent',earn2:'Medical Allowance',earn3:'Food Allowance',earn4:'Conveyance Allowance',earn5:'Attendance Bonus',earn6:'Production Bonus',earn7:'Night / Shift Allowance',earn8:'Other Allowance',earn9:'Festival Bonus (Monthly)',earn10:'Other Wages',
+ded0:'Advance / Loan Deduction',ded1:'PF Deduction',ded2:'Income Tax',ded3:'Absent / Late Deduction',ded4:'Other Deduction',ded5:'Stamp / Other'
+};
+const corporateLabels={
+earn1:'House Rent Allowance',earn2:'Medical Allowance',earn3:'Transport Allowance',earn4:'Food Allowance',earn5:'Mobile / Communication',earn6:'Performance Bonus',earn7:'Festival Bonus (Monthly)',earn8:'Other Allowance',earn9:'Commission / Incentive',earn10:'Other Earnings',
+ded0:'Loan / Advance',ded1:'Provident Fund',ded2:'Income Tax',ded3:'Insurance',ded4:'Other Deduction',ded5:'Stamp / Other'
+};
+const earningIds=['earn0','earn1','earn2','earn3','earn4','earn5','earn6','earn7','earn8','earn9','earn10','earn11'];
+const deductionIds=['ded0','ded1','ded2','ded3','ded4','ded5'];
 const round=n=>Math.round(n);
 const money=n=>round(n).toLocaleString('en-BD');
-function calculate(){
- const b=Math.max(0,Number(basic.value)||0);
- $('earn1').value=round(b*.60);
- $('earn2').value=round(b*.05);
- $('earn4').value=round(b*.15);
- $('earn5').value=round(b*.10);
- $('earn8').value=round(b*.10);
- $('earn9').value=round(b*.10);
- $('ded1').value=round(b*.10);
- $('ded4').value=round(b*.10);
- const earnings=[...document.querySelectorAll('.earning')];
- const deductions=[...document.querySelectorAll('.deduction')];
- const gross=earnings.reduce((s,e)=>s+(Math.max(0,Number(e.value)||0)),0);
- const ded=deductions.reduce((s,e)=>s+(Math.max(0,Number(e.value)||0)),0);
- $('grossPay').textContent=money(gross);
- $('grossDed').textContent=money(ded);
- $('netPay').textContent=money(gross-ded);
+function setLabels(map){
+ Object.entries(map).forEach(([id,label])=>{
+  const input=$(id), labelEl=document.querySelector('label[for="'+id+'"]');
+  if(labelEl) labelEl.textContent=label;
+  if(input) input.setAttribute('aria-label',label);
+ });
 }
-[basic,...earningManual.map($),...deductionManual.map($)].forEach(e=>e.addEventListener('input',calculate));
-$('reset').addEventListener('click',()=>{[...document.querySelectorAll('.earning,.deduction')].forEach(e=>{if(!e.readOnly)e.value=0});basic.value=0;calculate()});
+function calculate(){
+ const type=mode.value,b=Math.max(0,Number(basic.value)||0);
+ if(type==='bank'){
+  $('earn1').value=round(b*.60);$('earn2').value=round(b*.05);$('earn4').value=round(b*.15);
+  $('earn5').value=round(b*.10);$('earn8').value=round(b*.10);$('earn9').value=round(b*.10);
+  $('ded1').value=round(b*.10);$('ded4').value=round(b*.10);
+ }else{
+  $('earn11').value=type==='garments'?round((Number($('otHours').value)||0)*(Number($('otRate').value)||0)):0;
+ }
+ const gross=earningIds.reduce((s,id)=>s+(Math.max(0,Number($(id)?.value)||0)),0);
+ const ded=deductionIds.reduce((s,id)=>s+(Math.max(0,Number($(id).value)||0)),0);
+ $('grossPay').textContent=money(gross);$('grossDed').textContent=money(ded);$('netPay').textContent=money(gross-ded);
+}
+function changeMode(){
+ const type=mode.value,isBank=type==='bank',isGarments=type==='garments';
+ setLabels(isBank?bankLabels:isGarments?garmentLabels:corporateLabels);
+ $('earn10Label').textContent=(isBank?'Other Wages':isGarments?'Other Wages':'Other Earnings');
+ $('otBox').hidden=!isGarments;$('otPayRow').hidden=!isGarments;
+ ['earn1','earn2','earn4','earn5','earn8','earn9','ded1','ded4'].forEach(id=>$(id).readOnly=isBank);
+ $('earn11').readOnly=true;
+ $('modeHelp').textContent=isBank?'Bank salary: allowances and PF are calculated automatically from Basic Salary.':isGarments?'Garments salary: enter the applicable allowance, deduction, overtime hours and hourly OT rate.':'Corporate salary: enter the allowances, bonuses and deductions used by your organization.';
+ if(!isGarments){$('otHours').value=0;$('otRate').value=0;$('earn11').value=0}
+ calculate();
+}
+earningIds.concat(deductionIds,['otHours','otRate']).forEach(id=>$(id)?.addEventListener('input',calculate));
+mode.addEventListener('change',changeMode);
+$('reset').addEventListener('click',()=>{
+ earningIds.concat(deductionIds,['otHours','otRate']).forEach(id=>{const e=$(id);if(e&&!e.readOnly)e.value=0});
+ basic.value=0;$('earn11').value=0;calculate();
+});
 $('print').addEventListener('click',()=>window.print());
-calculate();
+changeMode();
 </script>
 </body></html>
