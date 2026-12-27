@@ -1,5 +1,8 @@
 <!doctype html>
-<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1020"><title>Poster Studio | SmartTools BD</title><link rel="stylesheet" href="poster-maker.css?v=studio2"></head>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#0b1020"><title>Poster Studio | SmartTools BD</title><link rel="stylesheet" href="poster-maker.css?v=studio2"><style>
+/* Shared tool-page headline treatment: prominent, centered at the top */
+main.wrap>h1,.top>h1,.hero h1,.pm-intro h1{display:block;width:100%;text-align:center;font-size:clamp(32px,5.8vw,48px);line-height:1.15;font-weight:900;letter-spacing:-.035em;margin:12px auto 16px;}
+</style></head>
 <body><header class="pm-header"><a href="/" class="pm-brand">← SmartTools BD</a><span>POSTER STUDIO</span></header>
 <main class="pm-wrap"><section class="pm-intro"><p class="eyebrow">CREATE • CUSTOMIZE • SHARE</p><h1>Poster Maker Studio</h1><p>AI, Template অথবা Blank Canvas থেকে নিজের ডিজাইন তৈরি করুন।</p></section>
 <section class="pm-ai panel"><div><span class="ai-pill">✦ AI DESIGN ASSISTANT</span><h2>আপনি কেমন পোস্টার চান?</h2><p>বাংলা বা English-এ বর্ণনা লিখুন। AI ব্যাকগ্রাউন্ড তৈরি করবে, এরপর লেখা ও অন্যান্য উপাদান সম্পাদনা করুন।</p></div><textarea id="aiPrompt" rows="3" placeholder="যেমন: লাল-সোনালি রঙে ঈদ অফারের প্রিমিয়াম পোস্টার..."></textarea><button id="aiGenerate" class="primary">✦ AI দিয়ে তৈরি / নতুন ব্যাকগ্রাউন্ড</button><p id="aiNotice" class="notice" role="status">Guest প্রতিদিন ২টি এবং Login করা ব্যবহারকারী ৫টি AI generation পাবেন।</p></section>
