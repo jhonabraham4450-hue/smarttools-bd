@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPA Calculator | SmartTools BD</title>
+<style>
+:root{--blue:#1769e0;--ink:#17243a;--muted:#64748b;--line:#dce5f0;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,"Noto Sans Bengali",sans-serif;color:var(--ink)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:15px max(18px,calc((100% - 1000px)/2));display:flex;justify-content:space-between;align-items:center}
+header a{color:var(--blue);text-decoration:none;font-weight:700}.wrap{max-width:900px;margin:28px auto;padding:0 16px}
+h1{font-size:clamp(27px,5vw,38px);margin:0 0 8px;color:#123b79}.sub{color:var(--muted);margin:0 0 22px}
+.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 5px 18px #18365a0a}
+label{display:block;font-weight:700;margin:0 0 7px}select,input{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px;background:#fff;color:var(--ink)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.subjects{display:grid;gap:10px}.subject{display:grid;grid-template-columns:1fr 1fr 42px;gap:9px;align-items:center}
+button{border:0;border-radius:9px;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer;background:var(--blue);color:white}.secondary{background:#e8f0ff;color:#174c9c}.danger{background:#fee2e2;color:#991b1b;padding:10px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}.result{font-size:34px;font-weight:800;color:#0b63ce}.hint{font-size:13px;color:var(--muted);line-height:1.5}.hidden{display:none}.semester{border:1px solid var(--line);padding:14px;border-radius:12px;margin:10px 0}
+@media(max-width:560px){.row{grid-template-columns:1fr}.subject{grid-template-columns:1fr 1fr 38px}.panel{padding:15px}}
+</style></head>
+<body>
+<header><strong>SmartTools BD</strong><a href="index.html">← Home Page</a></header>
+<main class="wrap">
+<h1>GPA Calculator</h1><p class="sub">SSC/HSC-এর GPA এবং University-এর Semester GPA ও CGPA হিসাব করুন।</p>
+<section class="panel">
+<div class="row"><div><label for="scale">ক্যালকুলেশন পদ্ধতি</label><select id="scale"><option value="5">5.00 Scale — SSC / HSC</option><option value="4">4.00 Scale — University</option></select></div><div id="scaleNote" class="hint">বাংলাদেশের SSC/HSC গ্রেডিং পদ্ধতি অনুযায়ী।</div></div>
+</section>
+<section class="panel" id="schoolPanel">
+<h2>SSC / HSC GPA Calculator</h2><p class="hint">প্রতিটি বিষয়ের প্রাপ্ত নম্বর দিন। ঐচ্ছিক/৪র্থ বিষয় হলে সেটি চিহ্নিত করুন।</p>
+<div id="schoolSubjects" class="subjects"></div>
+<div class="actions"><button class="secondary" id="addSchool">+ বিষয় যোগ করুন</button><button id="calcSchool">GPA হিসাব করুন</button><button class="secondary" id="resetSchool">Reset</button></div>
+<p id="schoolResult" aria-live="polite"></p>
+<p class="hint">গ্রেড: ৮০–১০০ = A+ (5.00), ৭০–৭৯ = A (4.00), ৬০–৬৯ = A− (3.50), ৫০–৫৯ = B (3.00), ৪০–৪৯ = C (2.00), ৩৩–৩৯ = D (1.00), ০–৩২ = F (0.00)। ঐচ্ছিক বিষয়ে 2.00-এর বেশি পয়েন্ট অতিরিক্ত হিসেবে যোগ হয়, সর্বোচ্চ GPA 5.00।</p>
+</section>
+<section class="panel hidden" id="uniPanel">
+<h2>University Credit-based GPA</h2><p class="hint">প্রতি কোর্সের Credit ও Grade Point দিন। GPA = (Credit × Grade Point)-এর যোগফল ÷ মোট Credit।</p>
+<div id="uniSubjects" class="subjects"></div>
+<div class="actions"><button class="secondary" id="addUni">+ কোর্স যোগ করুন</button><button id="calcUni">Semester GPA হিসাব করুন</button><button class="secondary" id="resetUni">Reset</button></div>
+<p id="uniResult" aria-live="polite"></p>
+<div class="divider"></div><h2>CGPA Calculator</h2><p class="hint">প্রতিটি সেমিস্টারের GPA ও মোট Credit যোগ করুন। একাধিক সেমিস্টারের weighted CGPA বের হবে।</p>
+<div id="semesters"></div><div class="actions"><button class="secondary" id="addSem">+ Semester যোগ করুন</button><button id="calcCgpa">CGPA হিসাব করুন</button><button class="secondary" id="resetSem">Reset</button></div><p id="cgpaResult" aria-live="polite"></p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+function gradePoint(mark){if(mark>=80)return 5;if(mark>=70)return 4;if(mark>=60)return 3.5;if(mark>=50)return 3;if(mark>=40)return 2;if(mark>=33)return 1;return 0}
+function addSchoolRow(){const d=document.createElement('div');d.className='subject';d.innerHTML='<input type="number" min="0" max="100" step="1" placeholder="প্রাপ্ত নম্বর" class="mark"><select class="optional"><option value="no">সাধারণ বিষয়</option><option value="yes">ঐচ্ছিক / ৪র্থ বিষয়</option></select><button class="danger" type="button" aria-label="বিষয় মুছুন">×</button>';d.querySelector('button').onclick=()=>d.remove();$('schoolSubjects').append(d)}
+function addUniRow(){const d=document.createElement('div');d.className='subject';d.innerHTML='<input type="number" min="0.5" max="10" step="0.5" placeholder="Credit" class="credit"><select class="point"><option value="">Grade Point</option>'+[4,3.75,3.5,3.25,3,2.75,2.5,2.25,2,0].map(v=>'<option value="'+v+'">'+v.toFixed(2)+'</option>').join('')+'</select><button class="danger" type="button" aria-label="কোর্স মুছুন">×</button>';d.querySelector('button').onclick=()=>d.remove();$('uniSubjects').append(d)}
+function addSemester(){const d=document.createElement('div');d.className='semester';d.innerHTML='<div class="row"><div><label>Semester নাম</label><input class="semName" placeholder="যেমন: 1st Semester"></div><div><label>মোট Credit</label><input class="semCredit" type="number" min="0.1" step="0.1" placeholder="যেমন: 18"></div><div><label>Semester GPA</label><input class="semGpa" type="number" min="0" max="4" step="0.01" placeholder="যেমন: 3.50"></div><div style="display:flex;align-items:end"><button class="danger removeSem" type="button">মুছুন</button></div></div>';d.querySelector('button').onclick=()=>d.remove();$('semesters').append(d)}
+function resetSchool(){ $('schoolSubjects').innerHTML='';for(let i=0;i<6;i++)addSchoolRow();$('schoolResult').textContent=''}
+function resetUni(){ $('uniSubjects').innerHTML='';for(let i=0;i<5;i++)addUniRow();$('uniResult').textContent=''}
+function resetSem(){ $('semesters').innerHTML='';addSemester();$('cgpaResult').textContent=''}
+$('scale').onchange=()=>{const school=$('scale').value==='5';$('schoolPanel').classList.toggle('hidden',!school);$('uniPanel').classList.toggle('hidden',school);$('scaleNote').textContent=school?'বাংলাদেশের SSC/HSC গ্রেডিং পদ্ধতি অনুযায়ী।':'University-এর 4.00 scale এবং credit-weighted হিসাব।'};
+$('addSchool').onclick=addSchoolRow;$('addUni').onclick=addUniRow;$('addSem').onclick=addSemester;
+$('resetSchool').onclick=resetSchool;$('resetUni').onclick=resetUni;$('resetSem').onclick=resetSem;
+$('calcSchool').onclick=()=>{const rows=[...document.querySelectorAll('#schoolSubjects .subject')];if(!rows.length)return $('schoolResult').textContent='কমপক্ষে একটি বিষয় যোগ করুন।';let total=0,count=0,bonus=0;for(const r of rows){const raw=r.querySelector('.mark').value;if(raw==='')return $('schoolResult').textContent='সব বিষয়ের নম্বর পূরণ করুন।';const m=Number(raw);if(m<0||m>100)return $('schoolResult').textContent='নম্বর ০ থেকে ১০০-এর মধ্যে দিন।';const p=gradePoint(m);if(r.querySelector('.optional').value==='yes')bonus+=Math.max(0,p-2);else{total+=p;count++}}if(!count)return $('schoolResult').textContent='কমপক্ষে একটি সাধারণ বিষয় দিন।';const g=Math.min(5,(total+bonus)/count);$('schoolResult').innerHTML='আপনার GPA: <span class="result">'+g.toFixed(2)+'</span>'+(g===0?'<br>এক বা একাধিক বিষয়ে F গ্রেড হয়েছে।':'')};
+$('calcUni').onclick=()=>{const rows=[...document.querySelectorAll('#uniSubjects .subject')];let credits=0,weighted=0;for(const r of rows){const c=r.querySelector('.credit').value,p=r.querySelector('.point').value;if(!c||!p)return $('uniResult').textContent='সব কোর্সের Credit ও Grade Point পূরণ করুন।';if(Number(c)<=0)return $('uniResult').textContent='Credit শূন্যের বেশি হতে হবে।';credits+=Number(c);weighted+=Number(c)*Number(p)}if(!credits)return $('uniResult').textContent='কোর্স যোগ করুন।';$('uniResult').innerHTML='Semester GPA: <span class="result">'+(weighted/credits).toFixed(2)+'</span><br>মোট Credit: '+credits.toFixed(2)};
+$('calcCgpa').onclick=()=>{const rows=[...document.querySelectorAll('#semesters .semester')];let credits=0,total=0;for(const r of rows){const c=Number(r.querySelector('.semCredit').value),g=Number(r.querySelector('.semGpa').value);if(!c||r.querySelector('.semGpa').value===''||g<0||g>4)return $('cgpaResult').textContent='প্রতিটি Semester-এর Credit ও GPA (০–৪) পূরণ করুন।';credits+=c;total+=c*g}if(!credits)return $('cgpaResult').textContent='কমপক্ষে একটি Semester যোগ করুন।';$('cgpaResult').innerHTML='আপনার CGPA: <span class="result">'+(total/credits).toFixed(2)+'</span><br>মোট সম্পন্ন Credit: '+credits.toFixed(2)};
+resetSchool();resetUni();resetSem();
+</script></body></html>
