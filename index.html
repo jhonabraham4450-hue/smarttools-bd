@@ -108,6 +108,7 @@
 @media(max-width:900px){.ai-trending-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:420px){.ai-trending-grid{grid-template-columns:1fr}.ai-topic-card{min-height:88px}}
 
+.trend-card{display:block;color:inherit;text-decoration:none;cursor:pointer}.trend-card:focus-visible{outline:3px solid #a78bfa;outline-offset:4px}
 </style>
 
 </head>
@@ -257,33 +258,11 @@
     <section class="trending-section" id="trending">
       <div class="section-heading"><div><div class="eyebrow">WHAT'S POPULAR</div><h2>Trending <em>Zone</em></h2><p>জনপ্রিয় টুলস, নতুন পণ্য, চাকরি ও ক্রিয়েটর আইডিয়া এক জায়গায়।</p></div><span class="trend-badge"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22c4.4 0 7-3.1 7-7.1 0-3.1-1.7-5.6-4.5-8.9.1 2.5-1 3.8-2.1 4.5C12.3 6.8 10.5 3.9 8 2 8.4 6.4 5 9.1 5 14.3 5 18.7 7.8 22 12 22Z"/><path d="M12 22c-1.8-1-2.5-2.5-2.2-4.1.2-1.2 1-2.1 2.2-3.2 1.4 1.4 2.3 2.7 2.3 4.1 0 1.3-.8 2.5-2.3 3.2Z"/></svg> Updated collection</span></div>
       <div class="trend-grid">
-        <div class="trend-card trend-ai"><span><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2L12 2Z" /></svg> AI & TECHNOLOGY</span><h3>All AI Tools & Technology</h3><p>লেখা, ছবি, ভিডিও, অডিও, কোডিং, শিক্ষা, ব্যবসা ও আরও অনেক AI বিভাগ</p><b>Explore all AI categories ↓</b></div>
+<a class="trend-card trend-ai" href="ai-technology.html"><span>✦ AI & TECHNOLOGY</span><h3>All AI Tools & Technology</h3><p>সব AI বিভাগ ও ব্যবহারযোগ্য টুল এক জায়গায়</p><b>ভিতরে প্রবেশ করুন →</b></a>
         <div class="trend-card trend-creator"><span><svg class="ui-icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7V5Z" /></svg> CREATOR TREND</span><h3>Reels & Creator Tools</h3><p>ভিডিও, ক্যাপশন, পোস্টার ও কনটেন্ট</p><b>Explore →</b></div>
         <div class="trend-card trend-career"><span><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2" /><path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2" /></svg> CAREER</span><h3>Jobs & Skills</h3><p>চাকরি, CV ও দক্ষতা উন্নয়ন</p><b>Explore →</b></div>
       </div>
-      <div class="ai-trending-panel" id="ai-trending">
-        <div class="ai-trending-heading"><span>✦ ALL AI TOOLS & TECHNOLOGY</span><h3>Explore All 16 AI Categories</h3><p>লেখা, ছবি, ভিডিও, অডিও, কোডিং, শিক্ষা, ব্যবসা, ক্যারিয়ার, ফাইন্যান্সসহ সব ধরনের AI ব্যবহারের বিভাগ এক জায়গায়। নতুন টুল চালু হলে সংশ্লিষ্ট বিভাগে যুক্ত হবে।</p></div>
-        <div class="ai-trending-grid">
-          <div class="ai-topic-card"><b>✍️ AI Writing & Content</b><small>Article, blog, story, email, grammar, rewrite</small></div>
-          <div class="ai-topic-card"><b>🎨 AI Image & Design</b><small>Image generation, photo editing, logo, poster, background</small></div>
-          <div class="ai-topic-card"><b>🎬 AI Video</b><small>Text-to-video, image-to-video, editing, shorts</small></div>
-          <div class="ai-topic-card"><b>🎙️ AI Audio, Voice & Music</b><small>Text-to-speech, speech-to-text, voice-over, audio cleanup, music</small></div>
-          <div class="ai-topic-card"><b>🤖 AI Chatbots & Assistants</b><small>AI chat, Bangla assistant, research, study and customer support</small></div>
-          <div class="ai-topic-card"><b>💻 AI Coding & Development</b><small>Code generation, debugging, website and app building</small></div>
-          <div class="ai-topic-card"><b>📄 AI PDF & Documents</b><small>PDF summary, translation, OCR, document help</small></div>
-          <div class="ai-topic-card"><b>🎓 AI Education & Learning</b><small>AI tutor, quiz maker, question solving, notes and exam preparation</small></div>
-          <div class="ai-topic-card"><b>📈 AI Business & Marketing</b><small>Ads, SEO, social media and product content</small></div>
-          <div class="ai-topic-card"><b>💼 AI Career & Job</b><small>ATS CV, cover letter, job analysis and interview preparation</small></div>
-          <div class="ai-topic-card"><b>📊 AI Data & Productivity</b><small>Data analysis, Excel formulas, spreadsheet help, meeting notes and automation</small></div>
-          <div class="ai-topic-card"><b>🧊 AI 3D & Animation</b><small>3D models, avatars and animation</small></div>
-          <div class="ai-topic-card"><b>🌐 AI Translation & Language</b><small>Bangla-English translation, multilingual text, subtitles and language practice</small></div>
-          <div class="ai-topic-card"><b>🛡️ AI Security & Detection</b><small>Scam text checks, phishing awareness, AI-content checks and media verification</small></div>
-          <div class="ai-topic-card"><b>📱 AI Social Media & Creator</b><small>Caption, hashtag, reels script, content calendar and post ideas</small></div>
-          <div class="ai-topic-card"><b>💰 AI Finance & Accounting</b><small>Budget planning, expense categorization, invoice and financial reports</small></div>
-        </div>
-        <p class="ai-trending-note">নোট: এখানে ১৬টি AI বিভাগ দেখানো হচ্ছে। যে টুল এখনো তৈরি বা সক্রিয় হয়নি, সেটিকে চালু টুল হিসেবে দেখানো হবে না।</p>
-      </div>
-    </section>
+   </section>
 
 
 
