@@ -308,17 +308,14 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && !backdrop.hidden) closeModal();
 });
 
-$$('.tool-action').forEach((link) => link.addEventListener('click', (event) => {
-  // Poster Maker is a public tool; let its real page link open without the login modal.
-  if (['poster-maker.html', 'typing-test.html', 'qr-code-generator.html'].includes(link.getAttribute('href'))) return;
+$('.tool-action').forEach((link) => link.addEventListener('click', (event) => {
+  // Real tool pages are public: allow their links to open without forcing login.
+  const href = (link.getAttribute('href') || '').trim();
+  if (href && href !== '#') return;
+
+  // Placeholder tools are not available yet; explain that without opening Login.
   event.preventDefault();
-  openModal();
-
-  if (!localStorage.getItem('smarttools_token')) {
-    setAuthMode('login');
-  }
-
-  $('#authMessage').textContent = 'এই Tool-এর কার্যকর ফিচার পরের ধাপে যুক্ত হবে।';
+  alert('এই Toolটি এখনো চালু হয়নি। চালু হলে এখান থেকেই ব্যবহার করতে পারবেন।');
 }));
 
 
