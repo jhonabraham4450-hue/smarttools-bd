@@ -758,15 +758,22 @@ async function handle(request, env) {
         max_tokens:1200,
         temperature:0.75
       });
-      const raw = String(result?.response || "").trim().replace(/^\`\`\`(?:json)?\s*/i,"").replace(/\s*\`\`\`$/,"");
-      let parsed;
+      const raw = String(result?.response || result?.output || result?.text || "").trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"");
+      let parsed = null;
       try { parsed = JSON.parse(raw); } catch (_) {
         const match = raw.match(/\{[\s\S]*\}/);
-        if (match) parsed = JSON.parse(match[0]);
+        if (match) { try { parsed = JSON.parse(match[0]); } catch (_) {} }
       }
-      const captions = Array.isArray(parsed?.captions)
+      let captions = Array.isArray(parsed?.captions)
         ? parsed.captions.map(x => String(x || "").trim()).filter(Boolean).slice(0,3)
         : [];
+      // Some model responses contain clean text rather than JSON; accept three separated options too.
+      if (captions.length !== 3 && raw) {
+        captions = raw.split(/\n\s*(?:\d+[.)]|[-•])\s*|\n{2,}/)
+          .map(x => x.replace(/^["'`\s]+|["'`\s]+$/g,"").trim())
+          .filter(x => x.length > 12 && !/^\{/.test(x))
+          .slice(0,3);
+      }
       if (captions.length !== 3) throw new Error("AI response format was invalid");
       return json({ success:true, captions, remaining:Math.max(0,5-Number(usage.request_count||1)) });
     } catch (error) {
