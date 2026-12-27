@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QR Code Generator | SmartTools BD</title>
+<style>
+:root{--blue:#1769e0;--ink:#17243a;--muted:#64748b;--line:#dce5f0;--bg:#f4f7fb}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,"Noto Sans Bengali",sans-serif;color:var(--ink)}
+header{background:#fff;border-bottom:1px solid var(--line);padding:15px max(18px,calc((100% - 1050px)/2));display:flex;justify-content:space-between;align-items:center}header a{color:var(--blue);text-decoration:none;font-weight:700}
+.wrap{max-width:1000px;margin:28px auto;padding:0 16px}h1{font-size:clamp(28px,5vw,38px);margin:0 0 8px;color:#123b79}.sub{color:var(--muted);margin:0 0 22px}
+.layout{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:18px}.panel{background:white;border:1px solid var(--line);border-radius:16px;padding:20px;box-shadow:0 5px 18px #18365a0a}
+label{display:block;font-weight:700;margin:13px 0 7px}input,textarea,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:15px;background:#fff;color:var(--ink)}textarea{min-height:105px;resize:vertical}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 16px}.tab{background:#edf3fc;color:#28538e;padding:10px 13px}.tab.active{background:var(--blue);color:white}
+button{border:0;border-radius:9px;padding:12px 16px;font-size:15px;font-weight:700;cursor:pointer;background:var(--blue);color:white}.secondary{background:#e8f0ff;color:#174c9c}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.fieldgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.preview{text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:390px}.qrbox{background:#fff;border:1px dashed #b9c9dc;border-radius:14px;padding:16px;min-width:240px;min-height:240px;display:grid;place-items:center;margin:12px 0}.qrbox canvas,.qrbox img{max-width:100%;height:auto}.hint{font-size:13px;color:var(--muted);line-height:1.5}.hidden{display:none!important}.error{color:#b42318;font-size:14px}.success{color:#087443;font-size:14px}
+@media(max-width:720px){.layout{grid-template-columns:1fr}.preview{min-height:320px}.fieldgrid{grid-template-columns:1fr}}
+</style></head>
+<body><header><strong>SmartTools BD</strong><a href="index.html">← Home Page</a></header>
+<main class="wrap"><h1>QR Code Generator</h1><p class="sub">লিংক, লেখা ও Contact Details থেকে নিজের QR Code তৈরি করুন।</p>
+<div class="layout"><section class="panel">
+<strong>১. QR Code-এর ধরন বেছে নিন</strong>
+<div class="tabs"><button class="tab active" data-type="url">Website / Link</button><button class="tab" data-type="text">Text</button><button class="tab" data-type="contact">Contact Card</button></div>
+<div id="urlFields"><label for="urlInput">Website URL</label><input id="urlInput" type="url" placeholder="https://example.com"></div>
+<div id="textFields" class="hidden"><label for="textInput">আপনার Text লিখুন</label><textarea id="textInput" placeholder="এখানে আপনার লেখা লিখুন..."></textarea></div>
+<div id="contactFields" class="hidden">
+<div class="fieldgrid"><div><label for="fullName">নাম / Name</label><input id="fullName" placeholder="Your name"></div><div><label for="phone">Phone</label><input id="phone" type="tel" placeholder="+8801XXXXXXXXX"></div><div><label for="email">Email</label><input id="email" type="email" placeholder="name@example.com"></div><div><label for="website">Website</label><input id="website" placeholder="https://example.com"></div></div>
+<label for="organization">Organization (Optional)</label><input id="organization" placeholder="Company / Organization">
+</div>
+<hr style="border:0;border-top:1px solid #e5eaf1;margin:20px 0">
+<strong>২. Design Customize করুন</strong>
+<div class="fieldgrid"><div><label for="size">QR Size</label><select id="size"><option value="200">200 × 200</option><option value="256" selected>256 × 256</option><option value="320">320 × 320</option><option value="400">400 × 400</option></select></div><div><label for="dark">QR Color</label><input id="dark" type="color" value="#17243a"></div><div><label for="light">Background Color</label><input id="light" type="color" value="#ffffff"></div><div><label for="margin">Quiet Zone</label><select id="margin"><option value="2">Small</option><option value="4" selected>Normal</option><option value="8">Large</option></select></div></div>
+<div class="actions"><button id="generate">Generate QR Code</button><button class="secondary" id="reset">Reset</button></div><p class="hint">আপনার দেওয়া তথ্য এই পেজেই QR Code-এ রূপান্তরিত হয়; কোনো অ্যাকাউন্ট প্রয়োজন নেই।</p><p id="message" aria-live="polite"></p>
+</section>
+<aside class="panel preview"><h2 style="margin:0">আপনার QR Code</h2><p class="hint">Generate চাপলে এখানে QR Code দেখা যাবে।</p><div class="qrbox" id="qrOutput"><span class="hint">QR Code Preview</span></div><p class="hint" id="qrInfo">PNG image হিসেবে ডাউনলোড করতে পারবেন।</p><div class="actions" style="justify-content:center"><button id="download" disabled>Download PNG</button></div></aside>
+</div></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);let type='url',ready=false;
+function setType(next){type=next;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.type===next));$('urlFields').classList.toggle('hidden',next!=='url');$('textFields').classList.toggle('hidden',next!=='text');$('contactFields').classList.toggle('hidden',next!=='contact');$('message').textContent='';}
+document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setType(b.dataset.type)));
+function getPayload(){if(type==='url'){let v=$('urlInput').value.trim();if(!v)return {error:'Website URL লিখুন।'};if(!/^https?:\/\//i.test(v))v='https://'+v;try{new URL(v)}catch(e){return {error:'সঠিক Website URL দিন।'}}return {value:v}}
+if(type==='text'){let v=$('textInput').value.trim();return v?{value:v}:{error:'Text লিখুন।'}}
+const name=$('fullName').value.trim(),phone=$('phone').value.trim(),email=$('email').value.trim(),website=$('website').value.trim(),org=$('organization').value.trim();if(!name&&!phone&&!email)return {error:'Contact Card-এর জন্য অন্তত নাম, Phone বা Email দিন.'};const lines=['BEGIN:VCARD','VERSION:3.0'];if(name)lines.push('FN:'+name);if(org)lines.push('ORG:'+org);if(phone)lines.push('TEL;TYPE=CELL:'+phone);if(email)lines.push('EMAIL:'+email);if(website)lines.push('URL:'+(/^https?:\/\//i.test(website)?website:'https://'+website));lines.push('END:VCARD');return {value:lines.join('\n')};}
+function generate(){const data=getPayload();if(data.error){$('message').className='error';$('message').textContent=data.error;return}if(typeof QRCode==='undefined'){$('message').className='error';$('message').textContent='QR library load হয়নি। Internet connection পরীক্ষা করে আবার চেষ্টা করুন।';return}
+const size=Number($('size').value),dark=$('dark').value,light=$('light').value,margin=Number($('margin').value);$('qrOutput').innerHTML='';const padded=document.createElement('div');padded.style.cssText='padding:'+margin*2+'px;background:'+light+';display:inline-block';$('qrOutput').append(padded);try{new QRCode(padded,{text:data.value,width:size,height:size,colorDark:dark,colorLight:light,correctLevel:QRCode.CorrectLevel.H});ready=true;$('download').disabled=false;$('qrInfo').textContent=size+' × '+size+' px • PNG';$('message').className='success';$('message').textContent='আপনার QR Code তৈরি হয়েছে!'}catch(e){ready=false;$('message').className='error';$('message').textContent='QR Code তৈরি করা যায়নি। তথ্য সংক্ষিপ্ত করে আবার চেষ্টা করুন।'}}
+$('generate').onclick=generate;
+$('download').onclick=()=>{if(!ready)return;const canvas=$('qrOutput').querySelector('canvas');const img=$('qrOutput').querySelector('img');let source=canvas?canvas.toDataURL('image/png'):img?.src;if(!source){$('message').className='error';$('message').textContent='Download-এর জন্য QR image পাওয়া যায়নি।';return}const a=document.createElement('a');a.href=source;a.download='smarttools-bd-qr-code.png';document.body.appendChild(a);a.click();a.remove()};
+$('reset').onclick=()=>{['urlInput','textInput','fullName','phone','email','website','organization'].forEach(id=>$(id).value='');$('size').value='256';$('dark').value='#17243a';$('light').value='#ffffff';$('margin').value='4';$('qrOutput').innerHTML='<span class="hint">QR Code Preview</span>';$('qrInfo').textContent='PNG image হিসেবে ডাউনলোড করতে পারবেন।';$('message').textContent='';$('download').disabled=true;ready=false;setType('url')};
+</script></body></html>
