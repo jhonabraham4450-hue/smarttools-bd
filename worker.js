@@ -799,7 +799,7 @@ async function handle(request, env) {
     const body = await readJson(request);
     const topic = String(body?.topic || "").trim().slice(0,3000);
     const type = String(body?.type || "article").slice(0,50);
-    const mode = ["generate","rewrite","proofread","summarize","translate","outline","seo"].includes(body?.mode) ? body.mode : "generate";
+    const mode = ["generate","rewrite","proofread","summarize","translate","outline","seo","email_reply","business_names","tone_change"].includes(body?.mode) ? body.mode : "generate";
     const language = ["bn","en","mix"].includes(body?.language) ? body.language : "bn";
     const tone = String(body?.tone || "professional").slice(0,50);
     const length = String(body?.length || "medium").slice(0,30);
@@ -807,7 +807,7 @@ async function handle(request, env) {
     const keywords = String(body?.keywords || "").slice(0,250);
     if (topic.length < 8) return json({ success:false, message:"কমপক্ষে ৮ অক্ষরে বিষয় বা লেখা দিন।" },400);
     // Writing Studio has no daily per-user/IP request quota. Caption Generator keeps its own separate quota.
-    const types = { article:"blog post or article", email:"email", application:"formal application or letter", product:"product description", ad:"advertisement copy", cv:"ATS-friendly CV or resume section", cover:"job cover letter", report:"professional report", proposal:"business proposal", script:"video or YouTube script", social:"social media post", seo:"SEO title, meta description and keyword suggestions", press:"press release", minutes:"meeting minutes", academic:"academic explanation or assignment draft" };
+    const types = { article:"blog post or article", email:"email", application:"formal application or letter", product:"product description", ad:"advertisement copy", cv:"ATS-friendly CV or resume section", cover:"job cover letter", report:"professional report", proposal:"business proposal", script:"video or YouTube script", social:"social media post", seo:"SEO title, meta description and keyword suggestions", press:"press release", minutes:"meeting minutes", academic:"academic explanation or assignment draft", business:"business name and brand slogan package" };
     const lang = language === "bn" ? "Bangla" : language === "en" ? "English" : "natural Bangla-English mix";
     const modes = {
       generate:"Create THREE distinct, polished and complete versions of the requested content.",
@@ -816,7 +816,10 @@ async function handle(request, env) {
       summarize:"Summarize the supplied material accurately in three formats: brief summary, detailed summary, and key takeaways. Do not add information.",
       translate:"Translate the supplied text naturally and accurately into the selected output language. Return three alternatives: faithful, natural, and polished. Preserve names, figures and meaning.",
       outline:"Create three useful content outlines with logical headings, subheadings and key points. Do not invent research or citations.",
-      seo:"Create three SEO content packages with a search-friendly title, meta description, suggested URL slug, primary keyword and related keywords. Avoid keyword stuffing and unsupported claims."
+      seo:"Create three SEO content packages with a search-friendly title, meta description, suggested URL slug, primary keyword and related keywords. Avoid keyword stuffing and unsupported claims.",
+      email_reply:"The user has supplied an email or message and wants a reply. Create THREE distinct ready-to-send reply options. Each should directly address the sender's points, use an appropriate greeting and closing, and never invent promises, dates, attachments or facts. If the original email is missing key context, use [placeholders].",
+      business_names:"Generate THREE distinct business naming packages. Each package must include 5 original name ideas, a short slogan for each, a one-line brand positioning note, and a practical checklist reminding the user to verify domain, trademark and local business-name availability. Do not claim any name is legally available.",
+      tone_change:"Rewrite the supplied text into THREE versions with clearly different tones while preserving meaning, facts, names, figures and intent. Follow the requested tone exactly; do not add claims."
     };
     const prompt = [
       "You are a senior professional writing, editing and content strategy assistant for Bangladesh and international users.",
