@@ -2,23 +2,87 @@
 <html lang="bn">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10152d">
-<title>PDF to Word & PDF Mini Tools | SmartTools BD</title>
+<title>PDF Workspace | SmartTools BD</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#17213b;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:1080px;margin:auto;padding:22px 16px 56px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}.brand{font-weight:850;color:#24345d;text-decoration:none}.back{color:#44557b;text-decoration:none;font-size:14px}.hero{background:linear-gradient(125deg,#17244b,#344f91);color:white;padding:clamp(24px,5vw,42px);border-radius:24px;box-shadow:0 16px 38px #1c2e5b22}.eyebrow{font-size:12px;letter-spacing:1.5px;color:#8de9df;font-weight:800}.hero h1{font-size:clamp(28px,5vw,42px);margin:9px 0}.hero p{color:#d5def7;line-height:1.7;max-width:680px}.upload{margin-top:22px;background:#fff;color:#17213b;border:2px dashed #aab8d5;border-radius:17px;padding:25px;text-align:center}.upload strong{display:block;font-size:18px;margin:8px}.upload input{max-width:100%;margin-top:12px}.section{margin-top:30px}.section h2{font-size:22px;margin:0 0 6px}.sub{color:#687590;margin:0 0 16px;font-size:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px}.tool{display:flex;align-items:center;gap:12px;text-align:left;padding:15px;background:white;border:1px solid #e1e7f1;border-radius:15px;min-height:82px;cursor:pointer;color:#17213b;box-shadow:0 4px 14px #1a2c4a08}.tool:hover{border-color:#8299d0;transform:translateY(-1px)}.ico{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:12px;background:#edf1ff;color:#405ca8;font-size:20px}.tool b{display:block;font-size:14px}.tool small{display:block;color:#8490a7;margin-top:4px;font-size:11px}.notice{margin-top:22px;background:#fff8e8;border:1px solid #f1dfb6;padding:14px 16px;border-radius:13px;color:#765b24;font-size:13px;line-height:1.6}.modal{display:none;position:fixed;inset:0;background:#10182c99;z-index:5;place-items:center;padding:18px}.modal.show{display:grid}.dialog{max-width:420px;width:100%;background:white;border-radius:18px;padding:23px}.dialog button{border:0;background:#243b76;color:white;padding:10px 16px;border-radius:10px;font-weight:700}.status{font-size:13px;color:#5d6d8a;margin-top:10px}
-</style></head>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#17213b;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{max-width:1080px;margin:auto;padding:22px 16px 56px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:22px}.brand{font-weight:850;color:#24345d;text-decoration:none}.back{color:#44557b;text-decoration:none;font-size:14px}.hero{background:linear-gradient(125deg,#17244b,#344f91);color:white;padding:clamp(24px,5vw,42px);border-radius:24px;box-shadow:0 16px 38px #1c2e5b22}.eyebrow{font-size:12px;letter-spacing:1.5px;color:#8de9df;font-weight:800}.hero h1{font-size:clamp(28px,5vw,42px);margin:9px 0}.hero p{color:#d5def7;line-height:1.7;max-width:680px}.upload{margin-top:22px;background:#fff;color:#17213b;border:2px dashed #aab8d5;border-radius:17px;padding:22px;text-align:center}.upload strong{display:block;font-size:18px;margin:8px}.upload input{max-width:100%;margin-top:12px}.section{margin-top:30px}.section h2{font-size:22px;margin:0 0 6px}.sub{color:#687590;margin:0 0 16px;font-size:14px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:13px}.tool{display:flex;align-items:center;gap:12px;text-align:left;padding:15px;background:white;border:1px solid #e1e7f1;border-radius:15px;min-height:82px;cursor:pointer;color:#17213b;box-shadow:0 4px 14px #1a2c4a08}.tool:hover{border-color:#8299d0;transform:translateY(-1px)}.tool:disabled{opacity:.48;cursor:not-allowed}.ico{width:42px;height:42px;flex:0 0 42px;display:grid;place-items:center;border-radius:12px;background:#edf1ff;color:#405ca8;font-size:20px}.tool b{display:block;font-size:14px}.tool small{display:block;color:#8490a7;margin-top:4px;font-size:11px}.notice{margin-top:22px;background:#fff8e8;border:1px solid #f1dfb6;padding:14px 16px;border-radius:13px;color:#765b24;font-size:13px;line-height:1.6}.modal{display:none;position:fixed;inset:0;background:#10182c99;z-index:5;place-items:center;padding:12px}.modal.show{display:grid}.dialog{max-width:520px;width:100%;max-height:92vh;overflow:auto;background:white;border-radius:18px;padding:22px}.dialog h3{margin:0 0 8px}.dialog p{color:#687590;line-height:1.6}.dialog label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}.dialog input,.dialog textarea,.dialog select{width:100%;padding:11px;border:1px solid #cbd4e4;border-radius:9px;background:white}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:18px}.actions button{border:0;background:#243b76;color:white;padding:11px 15px;border-radius:10px;font-weight:700}.actions .secondary{background:#e9edf6;color:#293b61}.status{font-size:13px;color:#5d6d8a;margin-top:10px;white-space:pre-wrap}.status.error{color:#b42318}.status.ok{color:#087443}.tiny{font-size:12px;color:#73809a}.hidden{display:none!important}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf-lib/1.17.1/pdf-lib.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/docx/8.5.0/docx.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
 <body><main class="wrap">
 <nav class="top"><a class="brand" href="index.html">SMARTTOOLS BD</a><a class="back" href="index.html#tools">← Explore Tools</a></nav>
-<header class="hero"><div class="eyebrow">PDF WORKSPACE</div><h1>PDF to Word</h1><p>PDF থেকে editable Word document তৈরির জন্য একটি জায়গা। পাশাপাশি প্রয়োজনীয় PDF Mini Tools-ও একই পেজে সাজানো হয়েছে।</p>
-<div class="upload"><div style="font-size:30px">📄</div><strong>Choose a PDF file</strong><span style="color:#75819a;font-size:13px">আপনার PDF ফাইল নির্বাচন করুন</span><br><input id="pdfFile" type="file" accept="application/pdf"><div id="fileStatus" class="status">এটি আপাতত Preview layout — conversion engine এখনো সংযুক্ত নয়।</div></div>
-</header>
-<section class="section"><h2>PDF Mini Tools</h2><p class="sub">সব PDF-এর প্রয়োজনীয় টুল একই জায়গায়। যেকোনো কার্ডে চাপ দিয়ে তার অবস্থা দেখুন।</p><div class="grid" id="tools"></div></section>
-<div class="notice"><b>Preview note:</b> এই ধাপে টুলগুলোর জায়গা ও ডিজাইন দেখানো হচ্ছে। যেসব টুলের conversion/editing engine এখনো যুক্ত হয়নি, সেগুলোকে কার্যকর বলে দেখানো হচ্ছে না। পরের ধাপে একে একে ফ্রি সমাধান দিয়ে চালু করা হবে।</div>
-</main><div class="modal" id="modal"><div class="dialog"><h3 id="modalTitle">Tool</h3><p id="modalText" style="color:#687590;line-height:1.6">এই টুলটি পরবর্তী ধাপে চালু করা হবে।</p><button id="closeModal">ঠিক আছে</button></div></div>
+<header class="hero"><div class="eyebrow">PDF WORKSPACE</div><h1>PDF to Word</h1><p>একই জায়গায় PDF conversion, page management এবং প্রয়োজনীয় PDF Mini Tools। ফাইল আপনার ব্রাউজারেই প্রসেস হবে—কোনো paid API লাগবে না।</p>
+<div class="upload"><div style="font-size:30px">📄</div><strong>Choose a PDF file</strong><span style="color:#75819a;font-size:13px">প্রথমে PDF নির্বাচন করুন, তারপর নিচের Mini Tool বেছে নিন।</span><br><input id="pdfFile" type="file" accept="application/pdf"><div id="fileStatus" class="status">এখনো কোনো PDF নির্বাচন করা হয়নি।</div></div></header>
+<section class="section"><h2>PDF Mini Tools</h2><p class="sub">যে টুল চালু আছে, সেটিতে চাপ দিয়ে ফাইল প্রসেস করুন।</p><div class="grid" id="tools"></div></section>
+<div class="notice"><b>গুরুত্বপূর্ণ:</b> Merge, Split, Compress, Rotate, Organize, Delete Pages, Extract Pages, Crop, Watermark, Page Numbers, PDF to JPG, JPG to PDF এবং PDF to Word (text-based) এই সংস্করণে ব্রাউজারেই কাজ করবে। OCR, password protection/unlock, PDF translation, AI summary, PDF-to-Excel এবং advanced editing-এর জন্য আলাদা engine দরকার—সেগুলোকে এখনো চালু দেখানো হয়নি। স্ক্যান করা PDF থেকে Word-এ লেখা পেতে OCR প্রয়োজন।</div>
+</main>
+<div class="modal" id="modal"><div class="dialog"><h3 id="modalTitle">PDF Tool</h3><p id="modalDesc"></p><div id="formArea"></div><div class="status" id="toolStatus"></div><div class="actions"><button id="runTool">চালু করুন</button><button class="secondary" id="closeModal">বন্ধ</button></div></div></div>
 <script>
-const items=[["PDF to Word","📝","Main converter"],["Merge PDF","➕","একাধিক PDF যুক্ত করুন"],["Split PDF","✂️","PDF ভাগ করুন"],["Compress PDF","📦","ফাইল সাইজ কমান"],["Edit PDF","✏️","PDF সম্পাদনা"],["Rotate PDF","🔄","পৃষ্ঠা ঘোরান"],["Crop PDF","▣","পৃষ্ঠা Crop করুন"],["Organize PDF","📑","পৃষ্ঠা সাজান"],["Delete PDF Pages","🗑️","পৃষ্ঠা মুছুন"],["Extract PDF Pages","📤","পৃষ্ঠা আলাদা করুন"],["Protect PDF","🔒","Password দিন"],["Unlock PDF","🔓","অনুমোদিত Unlock"],["OCR PDF","🔎","স্ক্যান থেকে লেখা"],["Add Watermark","💧","Watermark যোগ"],["Add Page Numbers","🔢","পৃষ্ঠা নম্বর"],["Extract Images","🖼️","ছবি বের করুন"],["PDF to JPG","🌄","JPG-তে রূপান্তর"],["JPG to PDF","📄","PDF তৈরি"],["PDF to Excel","📊","Excel-এ রূপান্তর"],["PDF Translate","🌐","অনুবাদ"],["AI PDF Summary","✨","AI সারাংশ"],["Compare PDF","⚖️","দুটি PDF তুলনা"]];
-const root=document.getElementById("tools");
-items.forEach(([name,icon,desc])=>{const b=document.createElement("button");b.className="tool";b.type="button";b.innerHTML='<span class="ico" aria-hidden="true">'+icon+'</span><span><b></b><small></small></span>';b.querySelector("b").textContent=name;b.querySelector("small").textContent=desc;b.addEventListener("click",()=>{document.getElementById("modalTitle").textContent=name;document.getElementById("modalText").textContent=name==="PDF to Word"?"মূল PDF to Word conversion engine যুক্ত করার কাজ বাকি।":"এই Mini Tool-এর কার্যকর engine পরবর্তী ধাপে যুক্ত করা হবে।";document.getElementById("modal").classList.add("show")});root.appendChild(b)});
-document.getElementById("closeModal").addEventListener("click",()=>document.getElementById("modal").classList.remove("show"));
-document.getElementById("modal").addEventListener("click",e=>{if(e.target.id==="modal")e.currentTarget.classList.remove("show")});
-document.getElementById("pdfFile").addEventListener("change",e=>{const f=e.target.files[0];document.getElementById("fileStatus").textContent=f?"Selected: "+f.name+" — conversion engine এখনো সংযুক্ত নয়।":"এটি আপাতত Preview layout — conversion engine এখনো সংযুক্ত নয়।"});
+(()=> {
+'use strict';
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const $=id=>document.getElementById(id), items=[
+['PDF to Word','📝','PDF-এর selectable text Word ফাইলে নিন','word',true],
+['Merge PDF','➕','একাধিক PDF এক ফাইলে যুক্ত করুন','merge',true],
+['Split PDF','✂️','নির্বাচিত পৃষ্ঠা আলাদা PDF করুন','split',true],
+['Compress PDF','📦','PDF পুনরায় save করে ফাইল optimize করুন','compress',true],
+['Edit PDF','✏️','PDF-এ text watermark/নোট যোগ করুন','watermark',true],
+['Rotate PDF','🔄','সব পৃষ্ঠা ঘোরান','rotate',true],
+['Crop PDF','▣','সব পৃষ্ঠার চারপাশ crop করুন','crop',true],
+['Organize PDF','📑','পৃষ্ঠার ক্রম পরিবর্তন করুন','organize',true],
+['Delete PDF Pages','🗑️','নির্বাচিত পৃষ্ঠা মুছুন','delete',true],
+['Extract PDF Pages','📤','নির্বাচিত পৃষ্ঠা নতুন PDF করুন','split',true],
+['Protect PDF','🔒','Password protection','protect',false],
+['Unlock PDF','🔓','Password-protected PDF unlock','unlock',false],
+['OCR PDF','🔎','স্ক্যান PDF থেকে লেখা শনাক্ত','ocr',false],
+['Add Watermark','💧','সব পৃষ্ঠায় text watermark যোগ','watermark',true],
+['Add Page Numbers','🔢','প্রতিটি পৃষ্ঠায় নম্বর যোগ','numbers',true],
+['Extract Images','🖼️','PDF-এর embedded image বের করুন','images',false],
+['PDF to JPG','🌄','প্রতিটি পৃষ্ঠা JPG হিসেবে ডাউনলোড','jpg',true],
+['JPG to PDF','📄','এক বা একাধিক ছবি PDF করুন','imagepdf',true],
+['PDF to Excel','📊','টেবিল শনাক্ত করে Excel তৈরি','excel',false],
+['PDF Translate','🌐','PDF অনুবাদ','translate',false],
+['AI PDF Summary','✨','AI দিয়ে সারাংশ','summary',false],
+['Compare PDF','⚖️','দুটি PDF-এর text তুলনা','compare',false]
+];
+let active=null,selected=null;
+const root=$('tools');
+items.forEach(([name,ico,desc,action,enabled])=>{const b=document.createElement('button');b.type='button';b.className='tool';b.disabled=!enabled;b.innerHTML='<span class="ico">'+ico+'</span><span><b></b><small></small></span>';b.querySelector('b').textContent=name;b.querySelector('small').textContent=enabled?desc:'পরবর্তী ধাপে যুক্ত হবে';b.addEventListener('click',()=>openTool({name,desc,action}));root.appendChild(b)});
+$('pdfFile').addEventListener('change',e=>{selected=e.target.files[0]||null;$('fileStatus').textContent=selected?'নির্বাচিত: '+selected.name+' ('+(selected.size/1024/1024).toFixed(2)+' MB)':'এখনো কোনো PDF নির্বাচন করা হয়নি।';$('fileStatus').className='status '+(selected?'ok':'')});
+function openTool(tool){active=tool;$('modalTitle').textContent=tool.name;$('modalDesc').textContent=tool.desc;$('toolStatus').textContent='';$('toolStatus').className='status';$('formArea').innerHTML='';const a=tool.action;
+if(a==='merge')field('আরও PDF নির্বাচন করুন','extra','file','',true,'application/pdf',true);
+if(a==='split'||a==='delete'||a==='organize')field(a==='organize'?'নতুন পৃষ্ঠার ক্রম (যেমন 3,1,2)':'পৃষ্ঠা নম্বর (যেমন 1,3-5)','pages','text',a==='organize'?'3,1,2':'1,3-5');
+if(a==='rotate')field('কত ডিগ্রি ঘোরাবেন','degrees','select','90',false,'',[{value:'90',label:'90°'},{value:'180',label:'180°'},{value:'270',label:'270°'}]);
+if(a==='crop'){field('চারপাশ থেকে কত পয়েন্ট কাটবেন','crop','number','25');}
+if(a==='watermark')field('Watermark / নোটের লেখা','watermarkText','text','SmartTools BD');
+if(a==='numbers')field('নম্বরের শুরু','startNumber','number','1');
+if(a==='jpg')field('JPG quality (1-100)','quality','number','85');
+if(a==='imagepdf')field('ছবি নির্বাচন করুন','imagesInput','file','',true,'image/*',true);
+if(a==='word')$('formArea').innerHTML='<p class="tiny">শুধু selectable text-যুক্ত PDF থেকে লেখা নিয়ে editable DOCX তৈরি হবে। scanned PDF-এর জন্য OCR প্রয়োজন।</p>';
+$('modal').classList.add('show');}
+function field(label,id,type,value='',multiple=false,accept='',required=false,options=null){const l=document.createElement('label');l.textContent=label;$('formArea').appendChild(l);let el;if(type==='select'){el=document.createElement('select');options.forEach(o=>{const op=document.createElement('option');op.value=o.value;op.textContent=o.label;el.appendChild(op)});}else{el=document.createElement('input');el.type=type;if(type!=='file')el.value=value;if(accept)el.accept=accept;if(multiple)el.multiple=true;}el.id=id;el.required=required;$('formArea').appendChild(el);}
+$('closeModal').onclick=()=>$('modal').classList.remove('show');
+$('modal').addEventListener('click',e=>{if(e.target===$('modal'))$('modal').classList.remove('show')});
+$('runTool').onclick=async()=>{const status=$('toolStatus');status.className='status';status.textContent='প্রসেস হচ্ছে…';$('runTool').disabled=true;try{await run(active);status.className='status ok';status.textContent='সম্পন্ন! ফাইল ডাউনলোড শুরু হয়েছে।'}catch(e){status.className='status error';status.textContent=e.message||'কাজটি সম্পন্ন করা যায়নি।'}finally{$('runTool').disabled=false}};
+function needPdf(){if(!selected)throw Error('আগে একটি PDF ফাইল নির্বাচন করুন।');return selected}
+function parsePages(str,count){const out=[];str.split(',').map(x=>x.trim()).filter(Boolean).forEach(part=>{if(part.includes('-')){let [a,b]=part.split('-').map(Number);if(!Number.isInteger(a)||!Number.isInteger(b)||a<1||b<a||b>count)throw Error('পৃষ্ঠা নম্বর সঠিক নয়।');for(let n=a;n<=b;n++)out.push(n-1)}else{let n=Number(part);if(!Number.isInteger(n)||n<1||n>count)throw Error('পৃষ্ঠা নম্বর 1 থেকে '+count+'-এর মধ্যে দিন।');out.push(n-1)}});return out}
+async function loadPdf(file){return PDFLib.PDFDocument.load(await file.arrayBuffer())}
+function saveBlob(bytes,name,type='application/pdf'){const blob=new Blob([bytes],{type}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1500)}
+async function run(t){const a=t.action;
+if(a==='imagepdf'){const files=[...$('imagesInput').files];if(!files.length)throw Error('JPG/PNG ছবি নির্বাচন করুন।');const doc=await PDFLib.PDFDocument.create();for(const f of files){const buf=await f.arrayBuffer(),img=f.type==='image/png'?await doc.embedPng(buf):await doc.embedJpg(buf),page=doc.addPage([img.width,img.height]);page.drawImage(img,{x:0,y:0,width:img.width,height:img.height})}return saveBlob(await doc.save(), 'images-to-pdf.pdf')}
+if(a==='merge'){const files=[needPdf(),...$('extra').files];if(files.length<2)throw Error('কমপক্ষে ২টি PDF নির্বাচন করুন।');const out=await PDFLib.PDFDocument.create();for(const f of files){const src=await loadPdf(f),pages=await out.copyPages(src,src.getPageIndices());pages.forEach(p=>out.addPage(p))}return saveBlob(await out.save(),'merged.pdf')}
+const file=needPdf(),doc=await loadPdf(file),count=doc.getPageCount();
+if(a==='word'){const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise,paras=[];for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i),tc=await page.getTextContent();paras.push(new docx.Paragraph({children:[new docx.TextRun({text:tc.items.map(x=>x.str).join(' ')})],spacing:{after:180}}))}const d=new docx.Document({sections:[{children:paras}]});const blob=await docx.Packer.toBlob(d);return saveBlob(await blob.arrayBuffer(),file.name.replace(/\.pdf$/i,'')+'.docx','application/vnd.openxmlformats-officedocument.wordprocessingml.document')}
+if(a==='split'||a==='delete'||a==='organize'){const nums=parsePages($('pages').value,count);if(!nums.length)throw Error('পৃষ্ঠা নম্বর দিন।');let keep;if(a==='delete'){const remove=new Set(nums);keep=doc.getPageIndices().filter(i=>!remove.has(i));if(!keep.length)throw Error('সব পৃষ্ঠা মুছে ফেলা যাবে না।')}else keep=nums;const out=await PDFLib.PDFDocument.create(),copied=await out.copyPages(doc,keep);copied.forEach(p=>out.addPage(p));return saveBlob(await out.save(),a==='delete'?'pages-removed.pdf':a==='organize'?'pages-organized.pdf':'extracted-pages.pdf')}
+if(a==='rotate'){const deg=Number($('degrees').value);doc.getPages().forEach(p=>p.setRotation(PDFLib.degrees((p.getRotation().angle+deg)%360)));return saveBlob(await doc.save(),'rotated.pdf')}
+if(a==='compress'){return saveBlob(await doc.save({useObjectStreams:true,addDefaultPage:false}), 'optimized.pdf')}
+if(a==='crop'){const n=Number($('crop').value);if(!Number.isFinite(n)||n<0)throw Error('সঠিক crop মান দিন।');doc.getPages().forEach(p=>{const {width,height}=p.getSize();if(n*2>=width||n*2>=height)throw Error('Crop মান বেশি হয়েছে।');p.setCropBox(n,n,width-2*n,height-2*n)});return saveBlob(await doc.save(),'cropped.pdf')}
+if(a==='watermark'){const txt=$('watermarkText').value.trim();if(!txt)throw Error('Watermark লেখা দিন।');const font=await doc.embedFont(PDFLib.StandardFonts.Helvetica);doc.getPages().forEach(p=>{const {width,height}=p.getSize();p.drawText(txt,{x:35,y:height/2,size:24,font,color:PDFLib.rgb(.72,.74,.78),opacity:.35,rotate:PDFLib.degrees(-30)})});return saveBlob(await doc.save(),'watermarked.pdf')}
+if(a==='numbers'){const font=await doc.embedFont(PDFLib.StandardFonts.Helvetica),start=Math.max(1,Number($('startNumber').value)||1);doc.getPages().forEach((p,i)=>{const {width}=p.getSize();p.drawText(String(start+i),{x:width/2-8,y:18,size:10,font,color:PDFLib.rgb(.25,.25,.25)})});return saveBlob(await doc.save(),'numbered.pdf')}
+if(a==='jpg'){const pdf=await pdfjsLib.getDocument({data:await file.arrayBuffer()}).promise;for(let i=1;i<=pdf.numPages;i++){const page=await pdf.getPage(i),vp=page.getViewport({scale:1.6}),canvas=document.createElement('canvas'),ctx=canvas.getContext('2d');canvas.width=vp.width;canvas.height=vp.height;await page.render({canvasContext:ctx,viewport:vp}).promise;const blob=await new Promise(r=>canvas.toBlob(r,'image/jpeg',Math.max(.1,Math.min(1,Number($('quality').value)/100||.85))));saveBlob(await blob.arrayBuffer(), 'page-'+i+'.jpg','image/jpeg')}return}
+throw Error('এই টুলের engine এখনো যুক্ত হয়নি।');
+}
+})();
 </script></body></html>
