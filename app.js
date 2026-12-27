@@ -321,18 +321,6 @@ $('.tool-action').forEach((link) => link.addEventListener('click', (event) => {
 /* Public marketplace: only ads approved by the admin are returned by the API. */
 let activeMarketCategory = "";
 let currentMarketAds = [];
-const PREVIEW_DEMO_ADS = [{
-  id: "preview-demo-earbuds",
-  is_demo: true,
-  title: "DEMO PRODUCT — Wireless Earbuds",
-  category: "মোবাইল ও ইলেকট্রনিক্স",
-  description: "এটি SmartTools BD Marketplace-এর পরীক্ষামূলক পণ্য। Product Card, Details, Wishlist ও Cart পরীক্ষা করার জন্য দেখানো হচ্ছে। এটি আসল বিক্রির বিজ্ঞাপন নয়।",
-  price: 1500,
-  location: "Preview Demo",
-  seller_name: "SmartTools BD Demo",
-  created_at: "2099-01-01T00:00:00.000Z",
-  images: [{ image_url: "https://images.pexels.com/photos/30608591/pexels-photo-30608591/free-photo-of-modern-wireless-earbuds-on-white-background.jpeg?auto=compress&dpr=1&h=750&w=1260" }]
-}];
 const isPreviewDeployment = location.hostname !== "smarttools-bd-1nk.pages.dev" &&
   location.hostname.endsWith(".smarttools-bd-1nk.pages.dev");
 const MARKET_WISHLIST_KEY = "smarttools_market_wishlist";
@@ -649,26 +637,37 @@ async function loadMarketplaceAds() {
   grid.replaceChildren(marketElement("p", "market-loading", "অনুমোদিত বিজ্ঞাপন লোড হচ্ছে..."));
 
   if (isPreviewDeployment) {
-    // Preview must read only from its own Worker. Waiting on the Production Worker
-    // can leave the Marketplace stuck on its loading message.
-    try {
-      const response = await fetch(API_BASE + "/api/ads", {
+    // Preview reads approved ads from both databases: its isolated Preview D1
+    // and the existing public Production ads. Both requests are read-only.
+    const sources = [
+      API_BASE,
+      "https://smarttools-bd.jhonabraham4450.workers.dev"
+    ];
+    const results = await Promise.allSettled(sources.map(async (base) => {
+      const response = await fetch(base + "/api/ads", {
         method: "GET",
         headers: { "Accept": "application/json" },
         cache: "no-store"
       });
       const data = await response.json();
-      if (!response.ok || !data.success) throw new Error(data.message || "Ads unavailable");
-      currentMarketAds = [
-        ...(Array.isArray(data.ads) ? data.ads : []),
-        ...PREVIEW_DEMO_ADS
-      ];
-      renderMarketplaceAds(currentMarketAds);
-      updateMarketCounts();
-    } catch (error) {
-      console.warn("Preview Marketplace source unavailable:", error);
-      grid.replaceChildren(marketElement("p", "market-error", "Marketplace লোড করা যায়নি: " + (error.message || "Network error")));
+      if (!response.ok || !data.success) {
+        throw new Error(data.message || "Ads unavailable");
+      }
+      return Array.isArray(data.ads) ? data.ads : [];
+    }));
+    const successful = results.filter(item => item.status === "fulfilled");
+    if (!successful.length) {
+      const reason = results.find(item => item.status === "rejected")?.reason;
+      grid.replaceChildren(marketElement("p", "market-error",
+        "Marketplace লোড করা যায়নি: " + (reason?.message || "Network error")));
+      return;
     }
+    const merged = successful.flatMap(item => item.value);
+    const unique = new Map();
+    merged.forEach(ad => unique.set(marketAdKey(ad), ad));
+    currentMarketAds = [...unique.values()];
+    renderMarketplaceAds(currentMarketAds);
+    updateMarketCounts();
     return;
   }
 
