@@ -4100,16 +4100,17 @@ export default {
 
     try {
 
-      if (!env.JWT_SECRET) {
+      const requestUrl = new URL(request.url);
+      const isPublicAiWriting = request.method === "OPTIONS" ||
+        (request.method === "POST" && requestUrl.pathname === "/api/writing/generate");
 
+      // AI writing is a public, stateless tool and does not issue or verify user JWTs.
+      // Keep JWT_SECRET mandatory for all other API routes.
+      if (!env.JWT_SECRET && !isPublicAiWriting) {
         return json({
-
           success: false,
-
           message: "Configuration missing: JWT_SECRET"
-
         }, 500);
-
       }
 
 
