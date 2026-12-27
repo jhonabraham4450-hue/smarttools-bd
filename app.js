@@ -646,18 +646,28 @@ async function loadMarketplaceAds() {
     : [{ label: "প্রকাশিত বিজ্ঞাপন", url: API_BASE }];
 
   const results = await Promise.allSettled(sources.map(async (source) => {
-    const response = await fetch(source.url + "/api/ads?marketplace_refresh=20261227", {
-      method: "GET",
-      headers: { "Accept": "application/json" },
-      cache: "no-store",
-      mode: "cors",
-      credentials: "omit"
-    });
-    const data = await response.json();
-    if (!response.ok || !data || data.success !== true || !Array.isArray(data.ads)) {
-      throw new Error(data?.message || ("HTTP " + response.status));
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 10000);
+    try {
+      const response = await fetch(source.url + "/api/ads?marketplace_refresh=20261227", {
+        method: "GET",
+        headers: { "Accept": "application/json" },
+        cache: "no-store",
+        mode: "cors",
+        credentials: "omit",
+        signal: controller.signal
+      });
+      const data = await response.json();
+      if (!response.ok || !data || data.success !== true || !Array.isArray(data.ads)) {
+        throw new Error(data?.message || ("HTTP " + response.status));
+      }
+      return { label: source.label, ads: data.ads };
+    } catch (error) {
+      if (error?.name === "AbortError") throw new Error(source.label + ": সার্ভার ১০ সেকেন্ডের মধ্যে উত্তর দেয়নি");
+      throw error;
+    } finally {
+      clearTimeout(timeoutId);
     }
-    return { label: source.label, ads: data.ads };
   }));
 
   const successful = results
