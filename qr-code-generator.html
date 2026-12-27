@@ -17,7 +17,7 @@ button{border:0;border-radius:9px;padding:12px 16px;font-size:17px;font-weight:7
 <main class="wrap"><h1>QR Code Generator</h1><p class="sub">লিংক, লেখা ও Contact Details থেকে নিজের QR Code তৈরি করুন।</p>
 <div class="layout"><section class="panel">
 <strong>১. QR Code-এর ধরন বেছে নিন</strong>
-<div class="tabs"><button class="tab active" data-type="url">Website / Link</button><button class="tab" data-type="text">Text</button><button class="tab" data-type="contact">Contact Card</button></div>
+<div class="tabs" id="qrTypeTabs"><button type="button" class="tab active" data-type="url" aria-pressed="true">Website / Link</button><button type="button" class="tab" data-type="text" aria-pressed="false">Text</button><button type="button" class="tab" data-type="contact" aria-pressed="false">Contact Card</button></div>
 <div id="urlFields"><label for="urlInput">Website URL</label><input id="urlInput" type="url" placeholder="https://example.com"></div>
 <div id="textFields" class="hidden"><label for="textInput">আপনার Text লিখুন</label><textarea id="textInput" placeholder="এখানে আপনার লেখা লিখুন..."></textarea></div>
 <div id="contactFields" class="hidden">
@@ -34,8 +34,8 @@ button{border:0;border-radius:9px;padding:12px 16px;font-size:17px;font-weight:7
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);let type='url',ready=false,logoImage=null;
-function setType(next){type=next;document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('active',b.dataset.type===next));$('urlFields').classList.toggle('hidden',next!=='url');$('textFields').classList.toggle('hidden',next!=='text');$('contactFields').classList.toggle('hidden',next!=='contact');$('message').textContent='';}
-document.querySelectorAll('.tab').forEach(b=>b.addEventListener('click',()=>setType(b.dataset.type)));
+function setType(next){if(!['url','text','contact'].includes(next))return;type=next;document.querySelectorAll('#qrTypeTabs .tab').forEach(b=>{const active=b.dataset.type===next;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active));});$('urlFields').classList.toggle('hidden',next!=='url');$('textFields').classList.toggle('hidden',next!=='text');$('contactFields').classList.toggle('hidden',next!=='contact');$('message').textContent='';}
+$('qrTypeTabs').addEventListener('click',event=>{const button=event.target.closest('button[data-type]');if(button)setType(button.dataset.type);});
 function getPayload(){if(type==='url'){let v=$('urlInput').value.trim();if(!v)return {error:'Website URL লিখুন।'};if(!/^https?:\/\//i.test(v))v='https://'+v;try{new URL(v)}catch(e){return {error:'সঠিক Website URL দিন।'}}return {value:v}}
 if(type==='text'){let v=$('textInput').value.trim();return v?{value:v}:{error:'Text লিখুন।'}}
 const name=$('fullName').value.trim(),phone=$('phone').value.trim(),email=$('email').value.trim(),website=$('website').value.trim(),org=$('organization').value.trim();if(!name&&!phone&&!email)return {error:'Contact Card-এর জন্য অন্তত নাম, Phone বা Email দিন.'};const lines=['BEGIN:VCARD','VERSION:3.0'];if(name)lines.push('FN:'+name);if(org)lines.push('ORG:'+org);if(phone)lines.push('TEL;TYPE=CELL:'+phone);if(email)lines.push('EMAIL:'+email);if(website)lines.push('URL:'+(/^https?:\/\//i.test(website)?website:'https://'+website));lines.push('END:VCARD');return {value:lines.join('\n')};}
