@@ -758,23 +758,43 @@ async function handle(request, env) {
         max_tokens:1200,
         temperature:0.75
       });
-      const raw = String(result?.response || result?.output || result?.text || "").trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"");
+      // Workers AI model responses can be strings, objects, or wrapped text.
+      const responseValue = result?.response ?? result?.output ?? result?.text ?? result;
+      const raw = (typeof responseValue === "string"
+        ? responseValue
+        : responseValue && typeof responseValue === "object"
+          ? String(responseValue.text ?? responseValue.content ?? responseValue.response ?? JSON.stringify(responseValue))
+          : String(responseValue ?? ""))
+        .trim()
+        .replace(/^```(?:json|text)?\s*/i, "")
+        .replace(/\s*```$/, "");
       let parsed = null;
-      try { parsed = JSON.parse(raw); } catch (_) {
-        const match = raw.match(/\{[\s\S]*\}/);
-        if (match) { try { parsed = JSON.parse(match[0]); } catch (_) {} }
+      const jsonCandidates = [raw];
+      const objectMatch = raw.match(/\{[\s\S]*\}/);
+      const arrayMatch = raw.match(/\[[\s\S]*\]/);
+      if (objectMatch) jsonCandidates.push(objectMatch[0]);
+      if (arrayMatch) jsonCandidates.push(arrayMatch[0]);
+      for (const candidate of jsonCandidates) {
+        try { parsed = JSON.parse(candidate); break; } catch (_) {}
       }
-      let captions = Array.isArray(parsed?.captions)
-        ? parsed.captions.map(x => String(x || "").trim()).filter(Boolean).slice(0,3)
-        : [];
-      // Some model responses contain clean text rather than JSON; accept three separated options too.
+      const clean = value => String(value ?? "").replace(/^\s*(?:caption\s*)?\d+\s*[.):\-]\s*/i, "").replace(/^["'`\s]+|["'`\s]+$/g, "").trim();
+      let sourceCaptions = Array.isArray(parsed) ? parsed : Array.isArray(parsed?.captions) ? parsed.captions : [];
+      let captions = sourceCaptions.map(clean).filter(x => x.length > 8).slice(0, 3);
+      // Accept numbered lists, bullets, or separate paragraphs if the model ignores JSON.
       if (captions.length !== 3 && raw) {
-        captions = raw.split(/\n\s*(?:\d+[.)]|[-•])\s*|\n{2,}/)
-          .map(x => x.replace(/^["'`\s]+|["'`\s]+$/g,"").trim())
-          .filter(x => x.length > 12 && !/^\{/.test(x))
-          .slice(0,3);
+        const numbered = raw.split(/\n(?=\s*(?:(?:caption\s*)?\d+\s*[.):\-]|[-•*])\s*)/i)
+          .map(clean).filter(x => x.length > 8 && !/^\{/.test(x));
+        if (numbered.length >= 3) captions = numbered.slice(0, 3);
       }
-      if (captions.length !== 3) throw new Error("AI response format was invalid");
+      if (captions.length !== 3 && raw) {
+        const paragraphs = raw.split(/\n\s*\n+/)
+          .map(clean).filter(x => x.length > 8 && !/^\{/.test(x) && !/^captions?\s*:?$/i.test(x));
+        if (paragraphs.length >= 3) captions = paragraphs.slice(0, 3);
+      }
+      if (captions.length !== 3) {
+        console.error("Caption AI unparsed response:", raw.slice(0, 1200));
+        throw new Error("AI তিনটি আলাদা ক্যাপশন দিতে পারেনি। আবার Generate চাপুন।");
+      }
       return json({ success:true, captions, remaining:Math.max(0,5-Number(usage.request_count||1)) });
     } catch (error) {
       console.error("Caption AI error:", String(error.message || error));
