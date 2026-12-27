@@ -636,51 +636,55 @@ async function loadMarketplaceAds() {
   if (!grid) return;
   grid.replaceChildren(marketElement("p", "market-loading", "অনুমোদিত বিজ্ঞাপন লোড হচ্ছে..."));
 
-  if (isPreviewDeployment) {
-    // Preview reads approved ads from both databases: its isolated Preview D1
-    // and the existing public Production ads. Both requests are read-only.
-    const sources = [
-      API_BASE,
-      "https://smarttools-bd.jhonabraham4450.workers.dev"
-    ];
-    const results = await Promise.allSettled(sources.map(async (base) => {
-      const response = await fetch(base + "/api/ads", {
-        method: "GET",
-        headers: { "Accept": "application/json" },
-        cache: "no-store"
-      });
-      const data = await response.json();
-      if (!response.ok || !data.success) {
-        throw new Error(data.message || "Ads unavailable");
-      }
-      return Array.isArray(data.ads) ? data.ads : [];
-    }));
-    const successful = results.filter(item => item.status === "fulfilled");
-    if (!successful.length) {
-      const reason = results.find(item => item.status === "rejected")?.reason;
-      grid.replaceChildren(marketElement("p", "market-error",
-        "Marketplace লোড করা যায়নি: " + (reason?.message || "Network error")));
-      return;
+  // Preview shows already-published Production ads as well as any Preview ads.
+  // Both endpoints are read-only; never copy, alter, or delete ad records.
+  const sources = isPreviewDeployment
+    ? [
+        { label: "প্রকাশিত বিজ্ঞাপন", url: "https://smarttools-bd.jhonabraham4450.workers.dev" },
+        { label: "Preview বিজ্ঞাপন", url: API_BASE }
+      ]
+    : [{ label: "প্রকাশিত বিজ্ঞাপন", url: API_BASE }];
+
+  const results = await Promise.allSettled(sources.map(async (source) => {
+    const response = await fetch(source.url + "/api/ads?marketplace_refresh=20261227", {
+      method: "GET",
+      headers: { "Accept": "application/json" },
+      cache: "no-store",
+      mode: "cors",
+      credentials: "omit"
+    });
+    const data = await response.json();
+    if (!response.ok || !data || data.success !== true || !Array.isArray(data.ads)) {
+      throw new Error(data?.message || ("HTTP " + response.status));
     }
-    const merged = successful.flatMap(item => item.value);
-    const unique = new Map();
-    merged.forEach(ad => unique.set(marketAdKey(ad), ad));
-    currentMarketAds = [...unique.values()];
-    renderMarketplaceAds(currentMarketAds);
-    updateMarketCounts();
+    return { label: source.label, ads: data.ads };
+  }));
+
+  const successful = results
+    .filter(item => item.status === "fulfilled")
+    .map(item => item.value);
+  const failed = results
+    .map((item, index) => item.status === "rejected"
+      ? sources[index].label + ": " + (item.reason?.message || "Network error")
+      : null)
+    .filter(Boolean);
+
+  const merged = successful.flatMap(item => item.ads);
+  const unique = new Map();
+  merged.forEach(ad => unique.set(marketAdKey(ad), ad));
+  currentMarketAds = [...unique.values()];
+
+  if (!currentMarketAds.length && failed.length) {
+    grid.replaceChildren(marketElement("p", "market-error",
+      "Marketplace-এর বিজ্ঞাপন সার্ভার থেকে তথ্য পাওয়া যায়নি। " + failed.join(" | ") +
+      " — রিফ্রেশ চাপুন।"));
+    const count = document.getElementById("marketResultCount");
+    if (count) count.textContent = "বিজ্ঞাপন লোড হয়নি";
     return;
   }
 
-  try {
-    const response = await fetch(API_BASE + "/api/ads", { method: "GET", headers: { "Accept": "application/json" }, cache: "no-store" });
-    const data = await response.json();
-    if (!response.ok || !data.success) throw new Error(data.message || "বিজ্ঞাপন লোড করা যায়নি।");
-    currentMarketAds = Array.isArray(data.ads) ? data.ads : [];
-    renderMarketplaceAds(currentMarketAds);
-    updateMarketCounts();
-  } catch (error) {
-    grid.replaceChildren(marketElement("p", "market-error", "Marketplace লোড করা যায়নি: " + (error.message || "Network error")));
-  }
+  renderMarketplaceAds(currentMarketAds);
+  updateMarketCounts();
 }
 
 const marketCategories = $(".market-cats");
