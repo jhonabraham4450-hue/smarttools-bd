@@ -99,5 +99,5 @@ $("generate").addEventListener("click",async()=>{
  finally{btn.disabled=false;btn.textContent="✦ AI দিয়ে কাজ শুরু করুন";}
 });
 function downloadFile(content,name,type){const blob=new Blob([content],{type});const url=URL.createObjectURL(blob);const a=document.createElement("a");a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)}
-$("savedSearch").addEventListener("input",renderSaved);$("savedFilter").addEventListener("change",renderSaved);renderSaved();
+$("savedSearch").addEventListener("input",renderSaved);$("savedFilter").addEventListener("change",renderSaved);const queryParams=new URLSearchParams(window.location.search);const requestedTemplate=queryParams.get("template");const requestedMode=queryParams.get("mode");if(requestedTemplate&&templates[requestedTemplate]){$("template").value=requestedTemplate;$("template").dispatchEvent(new Event("change"));}else if(requestedMode&&Array.from($("mode").options).some(o=>o.value===requestedMode)){$("mode").value=requestedMode;if(["summarize","proofread","translate","rewrite","tone_change"].includes(requestedMode))$("topic").placeholder="আপনার মূল লেখা এখানে পেস্ট করুন…";}renderSaved();
 </script></body></html>
