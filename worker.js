@@ -749,7 +749,7 @@ async function handle(request, env) {
       "Platform: " + platform + ". Language: " + langLabel + ". Tone: " + tone + ".",
       "Emoji: " + (emoji ? "use naturally and strategically" : "do not use") + ". Hashtags: " + (hashtags ? "include relevant product/category and audience hashtags with each caption" : "do not include hashtags") + ".",
       cta ? "Call to action: " + cta : mode === "product" ? "End each caption with a natural buying CTA such as inbox/message/order, without inventing contact details." : "Do not add an invented call to action.",
-      "Return ONLY valid JSON in this exact shape: {\\"captions\\":[\\"...\\",\\"...\\",\\"...\\"]}.",
+      "Return ONLY valid JSON in this exact shape: {\"captions\":[\"...\",\"...\",\"...\"]}.",
       "User input / product details: " + topic
     ].filter(Boolean).join("\\n");
     try {
