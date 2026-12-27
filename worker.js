@@ -819,7 +819,7 @@ async function handle(request, env) {
       seo:"Create three SEO content packages with a search-friendly title, meta description, suggested URL slug, primary keyword and related keywords. Avoid keyword stuffing and unsupported claims.",
       email_reply:"The user has supplied an email or message and wants a reply. Create THREE distinct ready-to-send reply options. Each should directly address the sender's points, use an appropriate greeting and closing, and never invent promises, dates, attachments or facts. If the original email is missing key context, use [placeholders].",
       business_names:"Generate THREE distinct business naming packages. Each package must include 3 original name ideas with a short slogan for each, a one-line brand positioning note, and a reminder to verify domain, trademark and local business-name availability. Do not claim any name is legally available.",
-      tone_change:"Rewrite the supplied text into THREE versions with clearly different tones while preserving meaning, facts, names, figures and intent. Follow the requested tone exactly; do not add claims."
+      tone_change:"Rewrite the supplied text into THREE alternative versions that all match the requested target tone. Vary wording and sentence structure while preserving meaning, facts, names, figures and intent. Do not add claims."
     };
     const prompt = [
       "You are a senior professional writing, editing and content strategy assistant for Bangladesh and international users.",
