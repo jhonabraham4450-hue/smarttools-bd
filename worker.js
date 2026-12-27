@@ -822,18 +822,7 @@ async function handle(request, env) {
     const audience = String(body?.audience || "").slice(0,180);
     const keywords = String(body?.keywords || "").slice(0,250);
     if (topic.length < 8) return json({ success:false, message:"কমপক্ষে ৮ অক্ষরে বিষয় বা লেখা দিন।" },400);
-    const clientIp = request.headers.get("CF-Connecting-IP") || "";
-    if (!clientIp) return json({ success:false, message:"আপনার অনুরোধ যাচাই করা যায়নি। পরে আবার চেষ্টা করুন।" },503);
-    const digest = await crypto.subtle.digest("SHA-256", encoder.encode(clientIp));
-    const ipHash = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,"0")).join("");
-    let usage;
-    try {
-      usage = await env.DB.prepare("INSERT INTO caption_ai_usage (ip_hash, usage_date, request_count) VALUES (?, date('now','+6 hours'), 1) ON CONFLICT(ip_hash, usage_date) DO UPDATE SET request_count = request_count + 1 WHERE request_count < 5 RETURNING request_count").bind(ipHash).first();
-      if (!usage) return json({ success:false, message:"আজকের ৫টি ফ্রি AI request শেষ হয়েছে। আগামীকাল আবার চেষ্টা করুন।" },429);
-    } catch (error) {
-      console.error("Writing AI quota:", String(error.message || error));
-      return json({ success:false, message:"AI usage limit system প্রস্তুত নয়। কিছুক্ষণ পর চেষ্টা করুন।" },503);
-    }
+    // Writing Studio has no daily per-user/IP request quota. Caption Generator keeps its own separate quota.
     const types = { article:"blog post or article", email:"email", application:"formal application or letter", product:"product description", ad:"advertisement copy", cv:"ATS-friendly CV or resume section", cover:"job cover letter", report:"professional report", proposal:"business proposal", script:"video or YouTube script", social:"social media post", seo:"SEO title, meta description and keyword suggestions", press:"press release", minutes:"meeting minutes", academic:"academic explanation or assignment draft" };
     const lang = language === "bn" ? "Bangla" : language === "en" ? "English" : "natural Bangla-English mix";
     const modes = {
@@ -900,10 +889,9 @@ async function handle(request, env) {
         if (paragraphs.length >= 3) drafts = paragraphs.slice(0, 3);
       }
       if(drafts.length!==3) throw new Error("AI তিনটি আলাদা লেখা তৈরি করতে পারেনি। আবার চেষ্টা করুন।");
-      return json({success:true,drafts,remaining:Math.max(0,5-Number(usage.request_count||1))});
+      return json({success:true,drafts});
     } catch(error) {
       console.error("Writing AI error:",String(error.message||error));
-      try { await env.DB.prepare("UPDATE caption_ai_usage SET request_count = CASE WHEN request_count > 0 THEN request_count - 1 ELSE 0 END WHERE ip_hash = ? AND usage_date = date('now','+6 hours')").bind(ipHash).run(); } catch (_) {}
       return json({success:false,message:"AI error: "+String(error?.message||error||"Unknown error").slice(0,180)},502);
     }
   }
