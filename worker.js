@@ -2176,6 +2176,18 @@ if(d.success)document.getElementById('f').reset();
   if (method === "GET" && path === "/api/ads") {
 
     try {
+      // Ensure the optional expiry table exists in the isolated Preview D1.
+      // Older Preview databases may have the base schema but not this later migration.
+      await env.DB.prepare(`
+        CREATE TABLE IF NOT EXISTS marketplace_ad_durations (
+          ad_id INTEGER PRIMARY KEY REFERENCES ads(id) ON DELETE CASCADE,
+          duration_days INTEGER NOT NULL CHECK (duration_days IN (7,15,30,60)),
+          expires_at TEXT,
+          created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )
+      `).run();
+      await env.DB.prepare("CREATE INDEX IF NOT EXISTS idx_marketplace_ad_durations_expiry ON marketplace_ad_durations(expires_at)").run();
 
       const result = await env.DB.prepare(
 
