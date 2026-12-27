@@ -27,7 +27,7 @@ main.wrap>h1,.top>h1,.hero h1,.pm-intro h1{display:block;width:100%;text-align:c
 <div class="layout">
 <section class="panel">
 <h2>আপনার কনটেন্ট সম্পর্কে বলুন</h2>
-<div class="field"><label for="topic">পোস্টের বিষয় / কী নিয়ে পোস্ট করবেন? *</label><textarea id="topic" placeholder="যেমন: নতুন কালেকশনের কটন পাঞ্জাবি, ঈদের অফার ২০% ছাড়..." maxlength="500"></textarea></div>
+<div class="field"><label for="mode">কী করতে চান?</label><select id="mode"><option value="generate">AI দিয়ে নতুন Caption তৈরি</option><option value="rewrite">আমার লেখা Caption AI দিয়ে উন্নত করুন</option></select></div><div class="field"><label for="topic">পোস্টের বিষয় / আপনার Caption *</label><textarea id="topic" placeholder="যেমন: নতুন কালেকশনের কটন পাঞ্জাবি, ঈদের অফার ২০% ছাড়..." maxlength="700"></textarea></div>
 <div class="two">
 <div class="field"><label for="platform">Platform</label><select id="platform"><option value="Facebook">Facebook</option><option value="Instagram">Instagram</option><option value="TikTok">TikTok</option><option value="YouTube Shorts">YouTube Shorts</option><option value="LinkedIn">LinkedIn</option></select></div>
 <div class="field"><label for="language">Caption Language</label><select id="language"><option value="bn">বাংলা</option><option value="en">English</option><option value="mix">বাংলা + English</option></select></div>
@@ -53,44 +53,26 @@ main.wrap>h1,.top>h1,.hero h1,.pm-intro h1{display:block;width:100%;text-align:c
 (function(){
 const $=id=>document.getElementById(id);let tone='friendly';
 $('tones').addEventListener('click',e=>{const b=e.target.closest('[data-tone]');if(!b)return;tone=b.dataset.tone;$('tones').querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));});
-function clean(s){return s.trim().replace(/[.!?。！؟]+$/,'');}
-function build(topic,lang,style,cta,emoji,platform){
-const bn=lang==='bn',mix=lang==='mix',e=emoji?['✨','💫','🌟','💖','🚀','🎯']:['','',''];
-const lead={
-friendly:bn?['আপনাদের জন্য নিয়ে এলাম','ছোট্ট একটি আপডেট আপনাদের সঙ্গে শেয়ার করি','ভালো লাগার মতো একটি বিষয়']:['Sharing something special with you','Here is a little update you’ll love','A fresh update for your day'],
-professional:bn?['বিশ্বস্ততা ও মানের সঙ্গে','আপনাদের প্রয়োজনকে গুরুত্ব দিয়ে','নতুন এই উদ্যোগের মূল লক্ষ্য']:['Quality and care come first','Designed with your needs in mind','Our latest update is focused on'],
-fun:bn?['মুডটা একটু ভালো করা যাক','আজকের মজার আপডেট','স্ক্রল থামান, এটা দেখুন']:['A little fun for your feed','Stop scrolling—this is for you','Good vibes and something new'],
-sales:bn?['দারুণ সুযোগ মিস করবেন না','আপনার পছন্দের জন্য বিশেষ আয়োজন','এখনই দেখে নিন']:['Don’t miss this special opportunity','Something special is waiting for you','Your next favorite is here'],
-emotional:bn?['প্রতিটি ছোট মুহূর্তের আলাদা গল্প আছে','ভালো লাগা থেকেই শুরু','আপনাদের ভালোবাসাই আমাদের অনুপ্রেরণা']:['Every little moment has a story','Made with care, shared with love','Your support means everything'],
-short:bn?['নতুন কিছু, নতুন অনুভূতি','আপনার পছন্দের মুহূর্ত','চোখ রাখুন এই আয়োজনে']:['New vibes. New moments.','Made for your feed.','Something worth sharing.']
-};
-const tail=cta?cta:(bn?'আপনার মতামত কমেন্টে জানান।': 'Tell us what you think in the comments.');
-const starts=lead[style]||lead.friendly;
-return [0,1,2].map((n)=>{
-let intro=starts[n%starts.length], subject=topic;
-let line;
-if(bn) line=n===0?intro+'— '+subject+'।':n===1?subject+' নিয়ে আমাদের নতুন আয়োজন। '+intro+'!':intro+'! '+subject+'।';
-else if(mix) line=n===0?intro+' — '+subject+'।':n===1?subject+' নিয়ে something special! '+intro+'.':intro+'! '+subject+'.';
-else line=n===0?intro+' — '+subject+'.':n===1?'Discover '+subject+'. '+intro+'.':intro+'! '+subject+'.';
-if(platform==='LinkedIn'&&style==='fun')line='একটি নতুন আপডেট: '+subject+'. '+(bn?'আপনার মতামত জানাতে পারেন।':'Would love to hear your thoughts.');
-return (emoji?e[n]+' ':'')+line+' '+tail+(emoji?' '+e[(n+1)%e.length]:'');
-});
-}
-function makeTags(topic,platform){
-const words=topic.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(w=>w.length>2);
-const unique=[...new Set(words)].slice(0,4).map(w=>'#'+w.replace(/\s/g,''));
-const base=platform==='Instagram'?['#Instagram','#ContentCreator','#ExplorePage']:platform==='TikTok'?['#TikTok','#ForYou','#Trending']:platform==='YouTube Shorts'?['#Shorts','#YouTubeShorts','#Subscribe']:platform==='LinkedIn'?['#ProfessionalGrowth','#Networking','#Business']:['#Facebook','#Bangladesh','#NewPost'];
-return [...new Set([...unique,...base])].slice(0,8).join(' ');
-}
+
 function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-$('generate').addEventListener('click',()=>{
-const topic=clean($('topic').value);if(!topic){$('status').textContent='আগে পোস্টের বিষয় লিখুন।';$('topic').focus();return;}
-const caps=build(topic,$('language').value,tone,$('cta').value.trim(),$('emoji').checked,$('platform').value);
-const tags=$('hashtags').checked?makeTags(topic,$('platform').value):'';
-$('results').innerHTML=caps.map((cap,i)=>'<article class="result"><div class="result-head"><span>CAPTION '+(i+1)+'</span><span>'+escapeHtml($('platform').value)+'</span></div><p>'+escapeHtml(cap+(tags?'\n\n'+tags:''))+'</p><button class="btn secondary copy" type="button">Copy caption</button></article>').join('');
-$('status').textContent='৩টি ক্যাপশন তৈরি হয়েছে। পছন্দেরটি Copy করুন।';
+$('generate').addEventListener('click',async()=>{
+ const topic=$('topic').value.trim();
+ if(topic.length<4){$('status').textContent='আগে অন্তত ৪ অক্ষরের বিষয় বা Caption লিখুন।';$('topic').focus();return;}
+ const btn=$('generate');btn.disabled=true;btn.textContent='✦ AI কাজ করছে...';$('status').textContent='AI আপনার জন্য ৩টি Caption তৈরি করছে...';
+ try{
+  const response=await fetch('https://smarttools-bd-cms-preview.jhonabraham4450.workers.dev/api/caption/generate',{
+   method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({topic,mode:$('mode').value,platform:$('platform').value,language:$('language').value,tone,cta:$('cta').value.trim(),emoji:$('emoji').checked,hashtags:$('hashtags').checked})
+  });
+  const data=await response.json();
+  if(!response.ok||!data.success)throw new Error(data.message||'AI request failed');
+  $('results').innerHTML=data.captions.map((cap,i)=>'<article class="result"><div class="result-head"><span>AI CAPTION '+(i+1)+'</span><span>'+escapeHtml($('platform').value)+'</span></div><p>'+escapeHtml(cap)+'</p><button class="btn secondary copy" type="button">Copy caption</button></article>').join('');
+  $('status').textContent='AI দিয়ে ৩টি Caption তৈরি হয়েছে। বাকি ফ্রি request: '+data.remaining;
+ }catch(err){$('status').textContent=err.message||'AI কাজ করছে না। একটু পরে চেষ্টা করুন।';}
+ finally{btn.disabled=false;btn.textContent='✦ Generate Captions';}
 });
 $('results').addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;const text=b.closest('.result').querySelector('p').textContent;try{await navigator.clipboard.writeText(text);b.textContent='Copied ✓';$('status').textContent='ক্যাপশন কপি হয়েছে।';setTimeout(()=>b.textContent='Copy caption',1600);}catch(err){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();b.textContent='Copied ✓';$('status').textContent='ক্যাপশন কপি হয়েছে।';}});
+
 })();
 </script>
 </body></html>
