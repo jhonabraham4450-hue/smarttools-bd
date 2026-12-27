@@ -307,7 +307,7 @@ document.addEventListener('keydown', (event) => {
   if (event.key === 'Escape' && !backdrop.hidden) closeModal();
 });
 
-$('.tool-action').forEach((link) => link.addEventListener('click', (event) => {
+$$('.tool-action').forEach((link) => link.addEventListener('click', (event) => {
   // Real tool pages are public: allow their links to open without forcing login.
   const href = (link.getAttribute('href') || '').trim();
   if (href && href !== '#') return;
