@@ -1044,6 +1044,9 @@ async function logout(){
 document.getElementById("durationDays")?.addEventListener("change",loadPostingFeeSettings);
 loadProfile();
 loadPostingFeeSettings();
+if (new URLSearchParams(location.search).get("open") === "post") {
+  showPage("post");
+}
 if(document.getElementById("payments")) loadPayments();
 </script>
 </body>
