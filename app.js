@@ -281,10 +281,9 @@ $('#postAdBtn').addEventListener('click', () => {
     openModal();
     setAuthMode('register');
     $('#authMessage').textContent = 'বিজ্ঞাপন দিতে আগে একটি account তৈরি করুন।';
-  } else {
-    openModal();
-    $('#authMessage').textContent = 'আপনি লগইন করেছেন। বিজ্ঞাপন জমা দেওয়ার ফিচার পরের ধাপে যুক্ত হবে।';
+    return;
   }
+  location.href = 'dashboard.html?open=post';
 });
 
 $('#loginTab').addEventListener('click', () => setAuthMode('login'));
