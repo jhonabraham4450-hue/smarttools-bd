@@ -23,12 +23,56 @@
 <button class="category" data-category="security"><b><span class="cat-icon" role="img" aria-label="Security and detection">🛡️</span><span class="cat-title">🛡️ AI Security & Detection</span></b><small>Scam checks and media verification</small></button>
 <button class="category" data-category="social"><b><span class="cat-icon" role="img" aria-label="Social media creator">📱</span><span class="cat-title">📱 AI Social Media & Creator</span></b><small>Caption, hashtags and reels scripts</small></button>
 <button class="category" data-category="finance"><b><span class="cat-icon" role="img" aria-label="Finance and accounting">💰</span><span class="cat-title">💰 AI Finance & Accounting</span></b><small>Budget, invoice and reports</small></button></div>
-<h2 id="toolsHeading">AI Tools</h2><div class="tools" id="toolList">
-<article class="tool" data-category="writing"><span class="status">Available</span><h3>AI Writing Studio</h3><p>বাংলা ও English-এ লেখা তৈরি, rewrite, grammar, summary ও content সহায়তা।</p><a class="open" href="ai-writing-assistant.html">Open tool →</a></article>
-<article class="tool" data-category="social"><span class="status">Available</span><h3>Caption Generator</h3><p>Social media post, reels ও shorts-এর জন্য caption idea তৈরি করুন।</p><a class="open" href="caption-generator.html">Open tool →</a></article>
-<article class="tool" data-category="career"><span class="status">Available</span><h3>AI Career Objective Writer</h3><p>চাকরির ধরন ও নিজের তথ্য দিয়ে professional career objective তৈরি করুন।</p><a class="open" href="career-objective-writer.html">Open tool →</a></article>
-<article class="tool" data-category="pdf"><span class="status">Available</span><h3>AI PDF Workspace</h3><p>PDF workspace-এর AI Summary ও Translation সুবিধা ব্যবহার করুন।</p><a class="open" href="pdf-to-word.html">Open PDF tools →</a></article></div>
+<h2 id="toolsHeading">AI Tools</h2><div class="tools" id="toolList"></div>
 <p class="note">যে ক্যাটাগরিতে এখনো ব্যবহারযোগ্য টুল তৈরি হয়নি, সেখানে স্পষ্টভাবে জানানো হবে। নতুন টুল তৈরি ও পরীক্ষা হলে সংশ্লিষ্ট বিভাগে যুক্ত করা হবে।</p></main>
 <script>
-(()=>{const buttons=[...document.querySelectorAll('.category')],cards=[...document.querySelectorAll('.tool')],search=document.getElementById('aiSearch'),heading=document.getElementById('toolsHeading');let active='all';function render(){const q=search.value.trim().toLowerCase();let shown=0;cards.forEach(card=>{const match=(active==='all'||card.dataset.category===active)&&card.innerText.toLowerCase().includes(q);card.hidden=!match;if(match)shown++});let empty=document.getElementById('aiEmpty');if(!empty){empty=document.createElement('div');empty.id='aiEmpty';empty.className='empty';document.getElementById('toolList').after(empty)}empty.hidden=shown>0;empty.textContent=shown?'':'এই বিভাগে এখনো কোনো ব্যবহারযোগ্য টুল যোগ করা হয়নি। অন্য বিভাগ দেখুন অথবা পরে আবার আসুন।';heading.textContent=active==='all'?'AI Tools':'Selected AI Category · Tools'}buttons.forEach(btn=>btn.addEventListener('click',()=>{active=btn.dataset.category;buttons.forEach(b=>b.classList.toggle('active',b===btn));render();heading.scrollIntoView({behavior:'smooth',block:'start'})}));search.addEventListener('input',render);render()})();
+(()=> {
+const catalog = [
+["writing","AI Writing & Content","✍️",[
+["Article","generate","article"],["Blog","generate","article"],["Essay","generate","academic"],["Story","generate","article"],["Email","generate","email"],["CV","generate","cv"],["Cover Letter","generate","cover"],["Career Objective","page","career-objective-writer.html"],["Grammar Checker","proofread","article"],["Rewriter","rewrite","article"],["Summarizer","summarize","article"]
+]],
+["image","AI Image & Design","🎨",[
+["Text to Image"],["Image Enhancer"],["Background Remover","page","background-remover.html"],["Photo Restoration"],["Logo Maker"],["Poster"],["Thumbnail"],["Image Editing","page","photo-editor.html"]
+]],
+["video","AI Video & Animation","🎬",[["Text to Video"],["Image to Video"],["Video Script","generate","script"],["Subtitle Generator"],["Video Summarizer","summarize","article"],["Animation"],["Reels Ideas","generate","script"]]],
+["audio","AI Audio, Voice & Music","🎙️",[["Text to Speech"],["Speech to Text"],["Voice Over"],["Audio Cleanup"],["Music Ideas"],["Podcast Assistant","generate","script"],["Transcription"]]],
+["chat","AI Chatbots & Assistants","🤖",[["AI Chat"],["Bangla Assistant"],["Study Assistant"],["Research Assistant"],["Customer Support Bot"],["Document Q&A"]]],
+["coding","AI Coding & Development","💻",[["Code Generator"],["Bug Fixer"],["Code Explainer"],["HTML/CSS/JS Assistant"],["SQL Helper"],["Website Builder"],["API Helper"]]],
+["education","AI Education & Learning","🎓",[["Math Solver"],["Quiz Maker","generate","academic"],["Question Generator","generate","academic"],["Notes Maker","summarize","academic"],["Flashcards","generate","academic"],["Language Learning"],["Exam Preparation","generate","academic"]]],
+["business","AI Business & Marketing","📈",[["Business Plan","generate","proposal"],["Marketing Copy","generate","ad"],["Product Description","generate","product"],["Ad Copy","generate","ad"],["SEO Assistant","seo","seo"],["Market Research","generate","report"],["Business Name Generator","business_names","business"]]],
+["career","AI Career & Job","💼",[["ATS CV Checker"],["CV Builder","generate","cv"],["Interview Practice"],["Job Description Analyzer"],["Cover Letter","generate","cover"],["LinkedIn Profile Assistant","generate","cv"]]],
+["data","AI Data & Productivity","📊",[["Data Analyzer"],["Excel Formula Helper"],["Spreadsheet Assistant"],["Meeting Notes","summarize","minutes"],["Task Planner","generate","report"],["Report Generator","generate","report"]]],
+["3d","AI 3D & Creative Design","🧊",[["3D Concept"],["Character Ideas"],["3D Model Assistant"],["Interior Design Ideas"],["Animation Planning"]]],
+["language","AI Translation & Language","🌐",[["Bangla-English Translator","translate","article"],["Multilingual Translation","translate","article"],["Grammar","proofread","article"],["Pronunciation"],["Paraphrasing","rewrite","article"],["Language Practice"]]],
+["security","AI Security & Detection","🛡️",[["Scam Text Checker"],["Phishing Awareness"],["Suspicious Link Analysis"],["AI Text Detection"],["Image Authenticity Guidance"]]],
+["pdf","AI PDF & Document","📄",[["PDF Summary","page","pdf-to-word.html"],["PDF Q&A"],["Document Translation","translate","article"],["OCR","page","pdf-to-word.html"],["Document Comparison","page","pdf-to-word.html"],["Report Assistant","generate","report"]]],
+["social","AI Social Media & Creator","📱",[["Caption Generator","page","caption-generator.html"],["Hashtag Generator"],["Reels Script","generate","script"],["Content Calendar","generate","report"],["Post Ideas","generate","social"],["YouTube Title & Description","generate","script"]]],
+["finance","AI Finance & Accounting","💰",[["Budget Planner"],["Expense Categorizer"],["Invoice Assistant"],["Financial Report Helper","generate","report"],["Business Calculation Assistant"]]]
+];
+const $=id=>document.getElementById(id), buttons=[...document.querySelectorAll(".category")];
+let active="all";
+function toolUrl(mode,type){return "ai-writing-assistant.html?mode="+encodeURIComponent(mode)+"&type="+encodeURIComponent(type)}
+function render(){
+ const q=$("aiSearch").value.trim().toLowerCase(), cards=[];
+ catalog.forEach(([id,name,icon,tools])=>{
+  if(active!=="all"&&active!==id)return;
+  tools.forEach(([label,mode,type])=>{
+   if(q&&!((name+" "+label).toLowerCase().includes(q)))return;
+   let url="",ready=false;
+   if(mode==="page"){url=type;ready=true}
+   else if(mode){url=toolUrl(mode,type);ready=true}
+   cards.push('<article class="tool"><span class="status">'+(ready?"Available":"Coming Soon")+'</span><h3>'+icon+' '+label+'</h3><p>'+name+' বিভাগে '+label+' ব্যবহার করুন। '+(ready?"এই টুলের বিদ্যমান সুবিধা খুলুন।":"এই টুলের কার্যকর সংস্করণ তৈরি ও পরীক্ষা চলছে।")+'</p>'+(ready?'<a class="open" href="'+url+'">Open tool →</a>':'<span class="open" style="opacity:.65">Coming Soon</span>')+'</article>');
+  });
+ });
+ $("toolList").innerHTML=cards.join("");
+ let empty=$("aiEmpty");
+ if(!empty){empty=document.createElement("div");empty.id="aiEmpty";empty.className="empty";$("toolList").after(empty)}
+ empty.hidden=cards.length>0;
+ empty.textContent=q?"আপনার খোঁজের সঙ্গে মেলে এমন টুল পাওয়া যায়নি।":"এই বিভাগে এখনো টুলের তালিকা নেই।";
+ $("toolsHeading").textContent=active==="all"?"All AI Tools & Technology":(catalog.find(x=>x[0]===active)?.[1]||"Selected AI Category")+" · Tools";
+}
+buttons.forEach(btn=>btn.addEventListener("click",()=>{active=btn.dataset.category;buttons.forEach(b=>b.classList.toggle("active",b===btn));render();$("toolsHeading").scrollIntoView({behavior:"smooth",block:"start"})}));
+$("aiSearch").addEventListener("input",render);
+render();
+})();
 </script></body></html>
