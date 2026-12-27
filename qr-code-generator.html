@@ -38,8 +38,61 @@ const $=id=>document.getElementById(id);let ready=false,logoImage=null;
 function getPayload(){const type=document.querySelector('input[name="qrType"]:checked')?.value||'url';$('message').textContent='';if(type==='url'){let v=$('urlInput').value.trim();if(!v)return {error:'Website URL লিখুন।'};if(!/^https?:\/\//i.test(v))v='https://'+v;try{new URL(v)}catch(e){return {error:'সঠিক Website URL দিন।'}}return {value:v}}
 if(type==='text'){let v=$('textInput').value.trim();return v?{value:v}:{error:'Text লিখুন।'}}
 const name=$('fullName').value.trim(),phone=$('phone').value.trim(),email=$('email').value.trim(),website=$('website').value.trim(),org=$('organization').value.trim();if(!name&&!phone&&!email)return {error:'Contact Card-এর জন্য অন্তত নাম, Phone বা Email দিন.'};const lines=['BEGIN:VCARD','VERSION:3.0'];if(name)lines.push('FN:'+name);if(org)lines.push('ORG:'+org);if(phone)lines.push('TEL;TYPE=CELL:'+phone);if(email)lines.push('EMAIL:'+email);if(website)lines.push('URL:'+(/^https?:\/\//i.test(website)?website:'https://'+website));lines.push('END:VCARD');return {value:lines.join('\n')};}
-async function generate(){const data=getPayload();if(data.error){$('message').className='error';$('message').textContent=data.error;return}try{if(typeof QRCode==='undefined'){ $('message').className='hint';$('message').textContent='QR Generator চালু হচ্ছে...';await loadQRCodeLibrary();}}catch(e){$('message').className='error';$('message').textContent='QR তৈরি করার লাইব্রেরি লোড হয়নি। Internet চালু করে আবার চেষ্টা করুন।';return}
-const size=Number($('size').value),dark=$('dark').value,light=$('light').value,margin=Number($('margin').value);$('qrOutput').innerHTML='';const padded=document.createElement('div');padded.className='qr-stage';padded.style.cssText='padding:'+margin*2+'px;background:'+light+';display:inline-grid;position:relative';$('qrOutput').append(padded);try{new QRCode(padded,{text:data.value,width:size,height:size,colorDark:dark,colorLight:light,correctLevel:QRCode.CorrectLevel.M});if(logoImage){const logo=document.createElement('img');logo.className='qr-logo';logo.src=logoImage;logo.style.display='block';padded.append(logo)}ready=true;$('download').disabled=false;$('qrInfo').textContent=size+' × '+size+' px • PNG / JPG';$('message').className='success';$('message').textContent='আপনার QR Code তৈরি হয়েছে!'}catch(e){ready=false;$('download').disabled=true;$('message').className='error';$('message').textContent='QR Code তৈরি করা যায়নি: '+(e&&e.message?e.message:'অজানা সমস্যা')+'। তথ্য ছোট করে আবার চেষ্টা করুন।}}
+async function generate(){
+  const data=getPayload();
+  if(data.error){
+    $('message').className='error';
+    $('message').textContent=data.error;
+    return;
+  }
+  try{
+    if(typeof QRCode==='undefined'){
+      $('message').className='hint';
+      $('message').textContent='QR Generator চালু হচ্ছে...';
+      await loadQRCodeLibrary();
+    }
+  }catch(error){
+    $('message').className='error';
+    $('message').textContent='QR তৈরি করার লাইব্রেরি লোড হয়নি। Internet চালু করে আবার চেষ্টা করুন।';
+    return;
+  }
+  const size=Number($('size').value);
+  const dark=$('dark').value;
+  const light=$('light').value;
+  const margin=Number($('margin').value);
+  $('qrOutput').innerHTML='';
+  const padded=document.createElement('div');
+  padded.className='qr-stage';
+  padded.style.cssText='padding:'+(margin*2)+'px;background:'+light+';display:inline-grid;position:relative';
+  $('qrOutput').append(padded);
+  try{
+    new QRCode(padded,{
+      text:data.value,
+      width:size,
+      height:size,
+      colorDark:dark,
+      colorLight:light,
+      correctLevel:QRCode.CorrectLevel.M
+    });
+    if(logoImage){
+      const logo=document.createElement('img');
+      logo.className='qr-logo';
+      logo.src=logoImage;
+      logo.style.display='block';
+      padded.append(logo);
+    }
+    ready=true;
+    $('download').disabled=false;
+    $('qrInfo').textContent=size+' × '+size+' px • PNG / JPG';
+    $('message').className='success';
+    $('message').textContent='আপনার QR Code তৈরি হয়েছে!';
+  }catch(error){
+    ready=false;
+    $('download').disabled=true;
+    $('message').className='error';
+    $('message').textContent='QR Code তৈরি করা যায়নি: '+(error&&error.message?error.message:'অজানা সমস্যা')+'। তথ্য ছোট করে আবার চেষ্টা করুন।';
+  }
+}
 $('generate').addEventListener('click',()=>{generate().catch(e=>{$('message').className='error';$('message').textContent='QR তৈরি করতে সমস্যা হয়েছে: '+(e&&e.message?e.message:'আবার চেষ্টা করুন।')})});
 $('download').onclick=()=>{if(!ready)return;const format=$('format').value,canvas=$('qrOutput').querySelector('canvas'),img=$('qrOutput').querySelector('img');let exportCanvas=canvas;if(!exportCanvas&&img){exportCanvas=document.createElement('canvas');exportCanvas.width=img.naturalWidth||img.width;exportCanvas.height=img.naturalHeight||img.height;const ctx=exportCanvas.getContext('2d');ctx.fillStyle=$('light').value;ctx.fillRect(0,0,exportCanvas.width,exportCanvas.height);ctx.drawImage(img,0,0)}if(!exportCanvas){$('message').className='error';$('message').textContent='Download-এর জন্য QR image পাওয়া যায়নি।';return}if(logoImage){const logo=new Image();logo.onload=()=>{const out=document.createElement('canvas');out.width=exportCanvas.width;out.height=exportCanvas.height;const ctx=out.getContext('2d');ctx.drawImage(exportCanvas,0,0);const w=out.width*.18,h=out.height*.18,x=(out.width-w)/2,y=(out.height-h)/2;ctx.fillStyle='#fff';ctx.fillRect(x-5,y-5,w+10,h+10);ctx.drawImage(logo,x,y,w,h);saveCanvas(out,format);};logo.src=logoImage;return}saveCanvas(exportCanvas,format)};
 function saveCanvas(exportCanvas,format){const mime=format==='jpg'?'image/jpeg':'image/png';const source=exportCanvas.toDataURL(mime,0.95);const a=document.createElement('a');a.href=source;a.download='smarttools-bd-qr-code.'+(format==='jpg'?'jpg':'png');document.body.appendChild(a);a.click();a.remove()}
