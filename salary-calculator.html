@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f4f7fb">
+<title>Salary Calculator | SmartTools BD</title>
+<style>
+:root{--blue:#1769e0;--ink:#17243a;--muted:#64748b;--line:#dce5f0;--bg:#f4f7fb;--green:#087443}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:Arial,"Noto Sans Bengali",sans-serif;color:var(--ink);font-size:16px;line-height:1.55}
+header{background:#fff;border-bottom:1px solid var(--line);padding:15px max(18px,calc((100% - 1000px)/2));display:flex;justify-content:space-between;align-items:center;gap:12px}header strong{font-size:22px;font-weight:900;background:linear-gradient(100deg,#1256c4,#713bd6,#08a6a0);-webkit-background-clip:text;background-clip:text;color:transparent}header a{color:var(--blue);text-decoration:none;font-weight:700;white-space:nowrap}
+.wrap{max-width:1000px;margin:28px auto;padding:0 16px}h1{font-size:clamp(28px,5vw,40px);margin:0 0 7px;color:#123b79}.sub{color:var(--muted);margin:0 0 22px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:20px;margin:16px 0;box-shadow:0 5px 18px #18365a0a}.panel h2{font-size:21px;margin:0 0 6px}.hint{font-size:13px;color:var(--muted);line-height:1.5;margin:5px 0 14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.field{min-width:0}label{display:block;font-weight:700;margin:0 0 7px}input,select{width:100%;padding:12px;border:1px solid #cbd5e1;border-radius:9px;font-size:16px;background:#fff;color:var(--ink)}input:focus,select:focus{outline:2px solid #93c5fd;border-color:var(--blue)}
+button{border:0;border-radius:9px;padding:12px 17px;font-size:15px;font-weight:800;cursor:pointer;background:var(--blue);color:#fff}.secondary{background:#e8f0ff;color:#174c9c}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.result-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.stat{border-radius:13px;padding:15px;background:#f0f6ff;border:1px solid #d8e7ff}.stat small{display:block;color:#52657d;font-weight:700}.stat strong{display:block;font-size:clamp(20px,3vw,27px);color:#1458b5;margin-top:5px;overflow-wrap:anywhere}.stat.net{background:#ecfdf3;border-color:#b7ebcd}.stat.net strong{color:var(--green)}
+.breakdown{width:100%;border-collapse:collapse;margin-top:10px}.breakdown td{padding:10px 4px;border-bottom:1px solid #edf1f6}.breakdown td:last-child{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}.breakdown tr.total td{border-top:2px solid var(--line);border-bottom:0;font-weight:900}
+.note{background:#fff8e7;border:1px solid #f4dfad;color:#76530b;padding:12px;border-radius:10px;font-size:13px;margin-top:14px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}.result-grid{grid-template-columns:1fr}.panel{padding:15px}header{padding:13px 15px}header strong{font-size:19px}}
+</style>
+</head>
+<body>
+<header><strong>SmartTools BD</strong><a href="index.html">← Home Page</a></header>
+<main class="wrap">
+<h1>Salary Calculator</h1>
+<p class="sub">মাসিক বেতন, Allowance, Deduction ও হাতে পাওয়া Net Salary সহজে হিসাব করুন।</p>
+<section class="panel">
+<h2>১. Salary Information</h2>
+<p class="hint">আপনার মাসিক Gross Salary লিখুন। নিচের বেতন কাঠামোর শতাংশ নিজের প্রতিষ্ঠানের নিয়ম অনুযায়ী পরিবর্তন করতে পারবেন।</p>
+<div class="grid">
+<div class="field"><label for="gross">মাসিক Gross Salary (৳)</label><input id="gross" type="number" min="0" step="0.01" value="30000" inputmode="decimal"></div>
+<div class="field"><label for="currency">Currency</label><select id="currency"><option value="৳">BDT — বাংলাদেশি টাকা (৳)</option><option value="$">USD ($)</option><option value="₹">INR (₹)</option></select></div>
+</div>
+</section>
+<section class="panel">
+<h2>২. Salary Breakdown (%)</h2>
+<p class="hint">সব শতাংশ Gross Salary-এর উপর হিসাব হবে। মোট ১০০% হওয়া বাধ্যতামূলক নয়—অবশিষ্ট অংশ Other Allowance-এ যোগ হবে না, বরং আলাদা দেখানো হবে।</p>
+<div class="grid">
+<div class="field"><label for="basicPct">Basic Salary (%)</label><input id="basicPct" type="number" min="0" max="100" step="0.1" value="50"></div>
+<div class="field"><label for="housePct">House Rent (%)</label><input id="housePct" type="number" min="0" max="100" step="0.1" value="25"></div>
+<div class="field"><label for="medicalPct">Medical Allowance (%)</label><input id="medicalPct" type="number" min="0" max="100" step="0.1" value="10"></div>
+<div class="field"><label for="transportPct">Conveyance (%)</label><input id="transportPct" type="number" min="0" max="100" step="0.1" value="5"></div>
+<div class="field"><label for="otherPct">Other Allowance (%)</label><input id="otherPct" type="number" min="0" max="100" step="0.1" value="10"></div>
+<div class="field"><label for="bonus">Annual Bonus (৳)</label><input id="bonus" type="number" min="0" step="0.01" value="0" inputmode="decimal"></div>
+</div>
+</section>
+<section class="panel">
+<h2>৩. Monthly Deductions</h2>
+<p class="hint">যে Deduction প্রযোজ্য নয়, সেটি ০ রাখুন। Tax এখানে ম্যানুয়ালি দিতে হবে; এটি স্বয়ংক্রিয় আয়কর নির্ধারণ করে না।</p>
+<div class="grid">
+<div class="field"><label for="pfPct">Provident Fund (% of Basic)</label><input id="pfPct" type="number" min="0" max="100" step="0.1" value="0"></div>
+<div class="field"><label for="tax">Monthly Tax / TDS (৳)</label><input id="tax" type="number" min="0" step="0.01" value="0"></div>
+<div class="field"><label for="loan">Loan / Advance Deduction (৳)</label><input id="loan" type="number" min="0" step="0.01" value="0"></div>
+<div class="field"><label for="otherDeduction">Other Deduction (৳)</label><input id="otherDeduction" type="number" min="0" step="0.01" value="0"></div>
+</div>
+<div class="actions"><button id="calculate" type="button">Calculate Salary</button><button id="reset" class="secondary" type="button">Reset</button></div>
+<p id="message" class="hint" aria-live="polite"></p>
+</section>
+<section class="panel" id="result" aria-live="polite">
+<h2>আপনার Salary Result</h2>
+<p class="hint">Calculate Salary চাপলে এখানে বিস্তারিত হিসাব দেখাবে।</p>
+<div class="result-grid">
+<div class="stat"><small>Gross Salary / Month</small><strong id="grossResult">৳0.00</strong></div>
+<div class="stat"><small>Total Deduction / Month</small><strong id="deductionResult">৳0.00</strong></div>
+<div class="stat net"><small>Net Salary / Month</small><strong id="netResult">৳0.00</strong></div>
+</div>
+<table class="breakdown"><tbody id="breakdownBody"><tr><td>বিস্তারিত ফলাফল</td><td>হিসাবের অপেক্ষায়</td></tr></tbody></table>
+<div class="result-grid" style="margin-top:14px">
+<div class="stat"><small>Estimated Annual Gross</small><strong id="annualGross">৳0.00</strong></div>
+<div class="stat"><small>Annual Bonus</small><strong id="annualBonus">৳0.00</strong></div>
+<div class="stat net"><small>Estimated Annual Net</small><strong id="annualNet">৳0.00</strong></div>
+</div>
+<div class="actions"><button id="print" class="secondary" type="button">Print / Save PDF</button></div>
+<p class="note">নোট: এটি একটি সাধারণ Salary Estimator। প্রতিষ্ঠানের HR policy, প্রকৃত payroll rules, ভাতা ও করের নিয়ম অনুযায়ী ফলাফল ভিন্ন হতে পারে।</p>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const numeric=id=>{const value=$(id).value.trim();return value===''?NaN:Number(value)};
+const money=value=>$( 'currency').value+Number(value).toLocaleString('en-BD',{minimumFractionDigits:2,maximumFractionDigits:2});
+const fields=['gross','basicPct','housePct','medicalPct','transportPct','otherPct','bonus','pfPct','tax','loan','otherDeduction'];
+function calculate(){
+ const v={};for(const id of fields){v[id]=numeric(id);if(!Number.isFinite(v[id])||v[id]<0){$('message').textContent='সব ঘরে শূন্য বা তার বেশি সঠিক সংখ্যা দিন।';return}}
+ for(const id of ['basicPct','housePct','medicalPct','transportPct','otherPct','pfPct']){if(v[id]>100){$('message').textContent='শতাংশ ০ থেকে ১০০-এর মধ্যে হতে হবে।';return}}
+ const pctSum=v.basicPct+v.housePct+v.medicalPct+v.transportPct+v.otherPct;
+ if(pctSum>100.0001){$('message').textContent='Salary Breakdown-এর মোট শতাংশ ১০০%-এর বেশি হয়েছে। শতাংশ ঠিক করুন।';return}
+ const basic=v.gross*v.basicPct/100,house=v.gross*v.housePct/100,medical=v.gross*v.medicalPct/100,transport=v.gross*v.transportPct/100,other=v.gross*v.otherPct/100,unallocated=v.gross*(100-pctSum)/100;
+ const pf=basic*v.pfPct/100,totalDeduction=pf+v.tax+v.loan+v.otherDeduction,net=v.gross-totalDeduction;
+ $('grossResult').textContent=money(v.gross);$('deductionResult').textContent=money(totalDeduction);$('netResult').textContent=money(net);
+ const rows=[['Basic Salary',basic],['House Rent Allowance',house],['Medical Allowance',medical],['Conveyance Allowance',transport],['Other Allowance',other],['Unallocated Gross (if any)',unallocated],['Gross Salary',v.gross],['Provident Fund',-pf],['Tax / TDS',-v.tax],['Loan / Advance',-v.loan],['Other Deduction',-v.otherDeduction],['Total Deduction',-totalDeduction],['Net Take-home Salary',net]];
+ $('breakdownBody').innerHTML=rows.map((r,i)=>'<tr'+([6,11,12].includes(i)?' class="total"':'')+'><td>'+r[0]+'</td><td>'+ (r[1]<0?'- ':'')+money(Math.abs(r[1]))+'</td></tr>').join('');
+ $('annualGross').textContent=money(v.gross*12);$('annualBonus').textContent=money(v.bonus);$('annualNet').textContent=money(net*12+v.bonus);
+ $('message').textContent=net<0?'সতর্কতা: Deduction Gross Salary-এর চেয়ে বেশি। ইনপুট যাচাই করুন।':'হিসাব সম্পন্ন হয়েছে।';$('message').style.color=net<0?'#b42318':'#087443';
+}
+$('calculate').addEventListener('click',calculate);
+$('reset').addEventListener('click',()=>{const defaults={gross:30000,basicPct:50,housePct:25,medicalPct:10,transportPct:5,otherPct:10,bonus:0,pfPct:0,tax:0,loan:0,otherDeduction:0};for(const [id,value] of Object.entries(defaults))$(id).value=value;$('currency').value='৳';$('message').textContent='';calculate()});
+$('currency').addEventListener('change',calculate);
+$('print').addEventListener('click',()=>window.print());
+calculate();
+</script>
+</body>
+</html>
