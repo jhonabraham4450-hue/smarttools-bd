@@ -336,7 +336,10 @@ function saveMarketList(key, values) {
   try { localStorage.setItem(key, JSON.stringify([...new Set(values.map(String))])); } catch (_) {}
 }
 function marketAdKey(ad) {
-  return String(ad.id ?? ad.ad_id ?? ad.slug ?? (String(ad.title || "product") + "|" + String(ad.created_at || "")));
+  const id = String(ad.id ?? ad.ad_id ?? ad.slug ?? (String(ad.title || "product") + "|" + String(ad.created_at || "")));
+  // Preview and Production use separate databases; their numeric IDs can overlap.
+  // Keep those records distinct so one approved ad cannot hide another.
+  return ad._marketSource ? String(ad._marketSource) + ":" + id : id;
 }
 function marketPrice(ad) {
   return ad.price === null || ad.price === undefined || ad.price === ""
@@ -640,10 +643,10 @@ async function loadMarketplaceAds() {
   // Both endpoints are read-only; never copy, alter, or delete ad records.
   const sources = isPreviewDeployment
     ? [
-        { label: "প্রকাশিত বিজ্ঞাপন", url: "https://smarttools-bd.jhonabraham4450.workers.dev" },
-        { label: "Preview বিজ্ঞাপন", url: API_BASE }
+        { key: "production", label: "প্রকাশিত বিজ্ঞাপন", url: "https://smarttools-bd.jhonabraham4450.workers.dev" },
+        { key: "preview", label: "Preview বিজ্ঞাপন", url: API_BASE }
       ]
-    : [{ label: "প্রকাশিত বিজ্ঞাপন", url: API_BASE }];
+    : [{ key: "production", label: "প্রকাশিত বিজ্ঞাপন", url: API_BASE }];
 
   const results = await Promise.allSettled(sources.map(async (source) => {
     const controller = new AbortController();
@@ -679,7 +682,10 @@ async function loadMarketplaceAds() {
       : null)
     .filter(Boolean);
 
-  const merged = successful.flatMap(item => item.ads);
+  const merged = successful.flatMap(item => {
+    const source = sources.find(entry => entry.label === item.label);
+    return item.ads.map(ad => ({ ...ad, _marketSource: source?.key || "production" }));
+  });
   const unique = new Map();
   merged.forEach(ad => unique.set(marketAdKey(ad), ad));
   currentMarketAds = [...unique.values()];
