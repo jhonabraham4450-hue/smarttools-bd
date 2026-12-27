@@ -310,7 +310,7 @@ document.addEventListener('keydown', (event) => {
 
 $$('.tool-action').forEach((link) => link.addEventListener('click', (event) => {
   // Poster Maker is a public tool; let its real page link open without the login modal.
-  if (link.getAttribute('href') === 'poster-maker.html') return;
+  if (['poster-maker.html', 'typing-test.html'].includes(link.getAttribute('href'))) return;
   event.preventDefault();
   openModal();
 
