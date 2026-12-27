@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#10152d">
+<title>Caption Generator | SmartTools BD</title>
+<style>
+:root{color-scheme:dark;--bg:#0c1228;--panel:#151e3b;--line:#2b385d;--muted:#aab6d4;--text:#f5f7ff;--a:#9b8cff;--b:#38d9c4}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 15% 0,#30245c 0,transparent 38%),radial-gradient(ellipse at 95% 20%,#123d50 0,transparent 32%),var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,"Segoe UI",sans-serif}
+a{color:inherit;text-decoration:none}.top{max-width:1120px;margin:auto;padding:20px 18px}.back{color:#c5cce4;font-weight:650}.brand{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font-weight:850;font-size:14px;letter-spacing:.12em;color:#c7c5ff}.brand i{display:grid;place-items:center;width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#8b5cf6,#22c8bd);font-style:normal;color:white;font-size:20px}
+h1{font-size:clamp(30px,6vw,52px);line-height:1.08;margin:10px 0;background:linear-gradient(90deg,#fff,#b9aaff 55%,#69e6d4);color:transparent;background-clip:text} .intro{color:var(--muted);max-width:720px;margin:12px 0 26px}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}.panel{background:#141d38eF;border:1px solid var(--line);border-radius:22px;padding:22px;box-shadow:0 18px 55px #0003}.panel h2{font-size:19px;margin:0 0 16px}.field{margin:14px 0}.field label{display:block;font-size:13px;color:#d5def8;font-weight:700;margin-bottom:7px}input,select,textarea{width:100%;border:1px solid #39486e;border-radius:12px;background:#0d1530;color:white;padding:12px 13px;font:inherit;outline:none}textarea{min-height:112px;resize:vertical}input:focus,select:focus,textarea:focus{border-color:#9b8cff;box-shadow:0 0 0 3px #9b8cff22}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.chips{display:flex;gap:8px;flex-wrap:wrap}.chip{border:1px solid #46547a;color:#dce4ff;background:#202b4b;border-radius:999px;padding:8px 12px;font:inherit;font-size:13px;cursor:pointer}.chip.active{background:linear-gradient(100deg,#765be7,#158e91);border-color:transparent;color:white}.checkrow{display:flex;gap:9px;align-items:center;color:#d7def4;font-size:13px}.checkrow input{width:auto;accent-color:#9b8cff}.btn{border:0;border-radius:12px;padding:12px 16px;font:inherit;font-weight:800;cursor:pointer}.primary{background:linear-gradient(100deg,#8a63ef,#17bcae);color:#fff;width:100%;margin-top:8px}.secondary{background:#263354;color:white;border:1px solid #46547a}.results{display:grid;gap:12px}.result{border:1px solid #334263;background:#0d1630;border-radius:15px;padding:15px}.result-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:9px;color:#aebbe0;font-size:12px;font-weight:800}.result p{white-space:pre-wrap;margin:0 0 12px;line-height:1.65}.result button{padding:8px 11px;font-size:12px}.empty{border:1px dashed #46547a;border-radius:15px;padding:28px 16px;text-align:center;color:#9eaccd}.hint{font-size:12px;color:#93a1c6;margin-top:12px}.status{min-height:22px;color:#75e2c9;font-size:13px;margin-top:8px}.foot{text-align:center;color:#8795b8;font-size:12px;padding:26px 12px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.panel{padding:17px}.top{padding:16px 13px}.two{grid-template-columns:1fr 1fr}}
+@media(max-width:390px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="top">
+<a class="back" href="index.html">← SmartTools BD Home</a>
+<div class="brand"><i>✦</i> SMARTTOOLS BD · CREATOR ZONE</div>
+<h1>Caption Generator</h1>
+<p class="intro">আপনার পোস্ট, Facebook, Instagram, TikTok ও YouTube Shorts-এর জন্য সহজেই আকর্ষণীয় ক্যাপশন ও হ্যাশট্যাগ তৈরি করুন। বাংলা ও English—দুই ভাষাতেই।</p>
+<div class="layout">
+<section class="panel">
+<h2>আপনার কনটেন্ট সম্পর্কে বলুন</h2>
+<div class="field"><label for="topic">পোস্টের বিষয় / কী নিয়ে পোস্ট করবেন? *</label><textarea id="topic" placeholder="যেমন: নতুন কালেকশনের কটন পাঞ্জাবি, ঈদের অফার ২০% ছাড়..." maxlength="500"></textarea></div>
+<div class="two">
+<div class="field"><label for="platform">Platform</label><select id="platform"><option value="Facebook">Facebook</option><option value="Instagram">Instagram</option><option value="TikTok">TikTok</option><option value="YouTube Shorts">YouTube Shorts</option><option value="LinkedIn">LinkedIn</option></select></div>
+<div class="field"><label for="language">Caption Language</label><select id="language"><option value="bn">বাংলা</option><option value="en">English</option><option value="mix">বাংলা + English</option></select></div>
+</div>
+<div class="field"><label>Caption Style</label><div class="chips" id="tones"><button class="chip active" data-tone="friendly">Friendly</button><button class="chip" data-tone="professional">Professional</button><button class="chip" data-tone="fun">Funny / Fun</button><button class="chip" data-tone="sales">Promotional</button><button class="chip" data-tone="emotional">Emotional</button><button class="chip" data-tone="short">Short & Catchy</button></div></div>
+<div class="field"><label for="cta">Call to Action (optional)</label><input id="cta" maxlength="120" placeholder="যেমন: অর্ডার করতে ইনবক্স করুন"></div>
+<div class="two">
+<label class="checkrow"><input id="emoji" type="checkbox" checked> Emoji ব্যবহার করুন</label>
+<label class="checkrow"><input id="hashtags" type="checkbox" checked> Hashtag যোগ করুন</label>
+</div>
+<button class="btn primary" id="generate">✦ Generate Captions</button>
+<p class="hint">টিপস: বিষয়টি যত পরিষ্কারভাবে লিখবেন, ক্যাপশন তত প্রাসঙ্গিক হবে।</p>
+</section>
+<section class="panel">
+<h2>আপনার তৈরি ক্যাপশন</h2>
+<div id="results" class="results"><div class="empty">আপনার বিষয় লিখে Generate Captions চাপুন। এখানে ৩টি আলাদা ক্যাপশন দেখাবে।</div></div>
+<div class="status" id="status" aria-live="polite"></div>
+</section>
+</div>
+<div class="foot">© 2026 SmartTools BD · Creator Zone</div>
+</div>
+<script>
+(function(){
+const $=id=>document.getElementById(id);let tone='friendly';
+$('tones').addEventListener('click',e=>{const b=e.target.closest('[data-tone]');if(!b)return;tone=b.dataset.tone;$('tones').querySelectorAll('.chip').forEach(x=>x.classList.toggle('active',x===b));});
+function clean(s){return s.trim().replace(/[.!?。！؟]+$/,'');}
+function build(topic,lang,style,cta,emoji,platform){
+const bn=lang==='bn',mix=lang==='mix',e=emoji?['✨','💫','🌟','💖','🚀','🎯']:['','',''];
+const lead={
+friendly:bn?['আপনাদের জন্য নিয়ে এলাম','ছোট্ট একটি আপডেট আপনাদের সঙ্গে শেয়ার করি','ভালো লাগার মতো একটি বিষয়']:['Sharing something special with you','Here is a little update you’ll love','A fresh update for your day'],
+professional:bn?['বিশ্বস্ততা ও মানের সঙ্গে','আপনাদের প্রয়োজনকে গুরুত্ব দিয়ে','নতুন এই উদ্যোগের মূল লক্ষ্য']:['Quality and care come first','Designed with your needs in mind','Our latest update is focused on'],
+fun:bn?['মুডটা একটু ভালো করা যাক','আজকের মজার আপডেট','স্ক্রল থামান, এটা দেখুন']:['A little fun for your feed','Stop scrolling—this is for you','Good vibes and something new'],
+sales:bn?['দারুণ সুযোগ মিস করবেন না','আপনার পছন্দের জন্য বিশেষ আয়োজন','এখনই দেখে নিন']:['Don’t miss this special opportunity','Something special is waiting for you','Your next favorite is here'],
+emotional:bn?['প্রতিটি ছোট মুহূর্তের আলাদা গল্প আছে','ভালো লাগা থেকেই শুরু','আপনাদের ভালোবাসাই আমাদের অনুপ্রেরণা']:['Every little moment has a story','Made with care, shared with love','Your support means everything'],
+short:bn?['নতুন কিছু, নতুন অনুভূতি','আপনার পছন্দের মুহূর্ত','চোখ রাখুন এই আয়োজনে']:['New vibes. New moments.','Made for your feed.','Something worth sharing.']
+};
+const tail=cta?cta:(bn?'আপনার মতামত কমেন্টে জানান।': 'Tell us what you think in the comments.');
+const starts=lead[style]||lead.friendly;
+return [0,1,2].map((n)=>{
+let intro=starts[n%starts.length], subject=topic;
+let line;
+if(bn) line=n===0?intro+'— '+subject+'।':n===1?subject+' নিয়ে আমাদের নতুন আয়োজন। '+intro+'!':intro+'! '+subject+'।';
+else if(mix) line=n===0?intro+' — '+subject+'।':n===1?subject+' নিয়ে something special! '+intro+'.':intro+'! '+subject+'.';
+else line=n===0?intro+' — '+subject+'.':n===1?'Discover '+subject+'. '+intro+'.':intro+'! '+subject+'.';
+if(platform==='LinkedIn'&&style==='fun')line='একটি নতুন আপডেট: '+subject+'. '+(bn?'আপনার মতামত জানাতে পারেন।':'Would love to hear your thoughts.');
+return (emoji?e[n]+' ':'')+line+' '+tail+(emoji?' '+e[(n+1)%e.length]:'');
+});
+}
+function makeTags(topic,platform){
+const words=topic.toLowerCase().replace(/[^\p{L}\p{N}\s]/gu,' ').split(/\s+/).filter(w=>w.length>2);
+const unique=[...new Set(words)].slice(0,4).map(w=>'#'+w.replace(/\s/g,''));
+const base=platform==='Instagram'?['#Instagram','#ContentCreator','#ExplorePage']:platform==='TikTok'?['#TikTok','#ForYou','#Trending']:platform==='YouTube Shorts'?['#Shorts','#YouTubeShorts','#Subscribe']:platform==='LinkedIn'?['#ProfessionalGrowth','#Networking','#Business']:['#Facebook','#Bangladesh','#NewPost'];
+return [...new Set([...unique,...base])].slice(0,8).join(' ');
+}
+function escapeHtml(s){return s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+$('generate').addEventListener('click',()=>{
+const topic=clean($('topic').value);if(!topic){$('status').textContent='আগে পোস্টের বিষয় লিখুন।';$('topic').focus();return;}
+const caps=build(topic,$('language').value,tone,$('cta').value.trim(),$('emoji').checked,$('platform').value);
+const tags=$('hashtags').checked?makeTags(topic,$('platform').value):'';
+$('results').innerHTML=caps.map((cap,i)=>'<article class="result"><div class="result-head"><span>CAPTION '+(i+1)+'</span><span>'+escapeHtml($('platform').value)+'</span></div><p>'+escapeHtml(cap+(tags?'\n\n'+tags:''))+'</p><button class="btn secondary copy" type="button">Copy caption</button></article>').join('');
+$('status').textContent='৩টি ক্যাপশন তৈরি হয়েছে। পছন্দেরটি Copy করুন।';
+});
+$('results').addEventListener('click',async e=>{const b=e.target.closest('.copy');if(!b)return;const text=b.closest('.result').querySelector('p').textContent;try{await navigator.clipboard.writeText(text);b.textContent='Copied ✓';$('status').textContent='ক্যাপশন কপি হয়েছে।';setTimeout(()=>b.textContent='Copy caption',1600);}catch(err){const t=document.createElement('textarea');t.value=text;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove();b.textContent='Copied ✓';$('status').textContent='ক্যাপশন কপি হয়েছে।';}});
+})();
+</script>
+</body></html>
