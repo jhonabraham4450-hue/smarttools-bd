@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#10152d">
+<title>Passport Photo Maker | SmartTools BD</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1125;color:#f4f7ff;font-family:system-ui,-apple-system,"Segoe UI",sans-serif}.wrap{width:min(1120px,100%);margin:auto;padding:18px}.top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.top a{color:#9fe9e0;text-decoration:none}.hero{padding:22px 0}.eyebrow{color:#55ddc9;font-size:12px;font-weight:800;letter-spacing:1.5px}h1{font-size:clamp(27px,5vw,42px);margin:8px 0}p{color:#aebbd8;line-height:1.65}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,.8fr);gap:18px}.panel{background:#151e38;border:1px solid #344363;border-radius:18px;padding:18px;min-width:0}.panel h2{font-size:19px;margin:0 0 14px}.field{margin:12px 0}.field label{display:block;font-size:13px;color:#cbd6ef;margin-bottom:7px}select,input[type=file],input[type=range]{width:100%}select,input[type=file],button{font:inherit}select{padding:11px;background:#0d1630;color:#fff;border:1px solid #405174;border-radius:10px}input[type=file]{padding:10px;background:#0d1630;border:1px dashed #52668f;border-radius:10px;color:#cbd6ef}button,.btn{border:0;border-radius:10px;padding:11px 14px;background:linear-gradient(110deg,#9b8cff,#38d9c4);color:#10152d;font-weight:800;cursor:pointer;text-decoration:none;display:inline-block}button.secondary,.btn.secondary{background:#253454;color:#e8eeff;border:1px solid #43577d}button:disabled{opacity:.45;cursor:not-allowed}.actions{display:flex;gap:8px;flex-wrap:wrap}.preview{background:#091126;border:1px solid #354566;border-radius:14px;padding:12px;display:grid;place-items:center;min-height:280px}.preview canvas{max-width:100%;height:auto;max-height:470px;background:#fff;border-radius:4px}.hint{font-size:12px;color:#8fa1c5}.outfit{border:1px solid #725fa9;background:#211b3d;border-radius:13px;padding:14px;margin-top:14px}.outfit strong{color:#d8caff}.outfit button{margin-top:9px}.status{min-height:22px;color:#6ee7ce;font-size:13px}.sheet{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.sheet canvas{width:100%;height:auto;border:1px solid #405174;background:#fff}.disclaimer{font-size:12px;border-left:3px solid #e5b65e;padding:9px 12px;background:#29243a;color:#e7d9b6;border-radius:6px;margin-top:14px}
+@media(max-width:760px){.layout{grid-template-columns:1fr}.wrap{padding:14px}.panel{padding:14px}}
+</style>
+</head>
+<body><div class="wrap">
+<div class="top"><a href="index.html#tools">← SmartTools BD</a><span class="hint">PHOTO STUDIO · BETA</span></div>
+<header class="hero"><div class="eyebrow">PASSPORT · VISA · ID · CV</div><h1>Passport Photo Maker</h1><p>ছবি আপলোড বা ক্যামেরা দিয়ে তুলুন, প্রয়োজনীয় সাইজ বাছুন, ফ্রেম ঠিক করুন এবং প্রিন্টের জন্য প্রস্তুত করুন।</p></header>
+<div class="layout">
+<section class="panel"><h2>১. ছবি ও সেটিংস</h2>
+<div class="field"><label for="photo">ছবি আপলোড করুন</label><input id="photo" type="file" accept="image/*"></div>
+<div class="actions"><button id="cameraBtn" class="secondary">ক্যামেরা চালু</button><button id="captureBtn" class="secondary" disabled>ছবি তুলুন</button><button id="stopBtn" class="secondary" disabled>ক্যামেরা বন্ধ</button></div><video id="video" autoplay playsinline hidden style="width:100%;margin-top:10px;border-radius:12px"></video>
+<div class="field"><label for="preset">ছবির ধরন ও সাইজ</label><select id="preset">
+<optgroup label="Bangladesh"><option value="35x45">বাংলাদেশ Passport / Visa — 35 × 45 mm</option><option value="45x55">বাংলাদেশ NID / পরিচয়পত্র — 45 × 55 mm (সাধারণ প্রিসেট)</option></optgroup>
+<optgroup label="International"><option value="2x2">US Visa / Passport — 2 × 2 inch</option><option value="35x45">Schengen / অনেক দেশের Visa — 35 × 45 mm</option><option value="33x48">India Passport — 33 × 48 mm (সাধারণ প্রিসেট)</option><option value="50x70">UK Visa — 35 × 45 mm (সাধারণ প্রিসেট)</option></optgroup>
+<optgroup label="Other ID"><option value="30x40">ID / Student Card — 30 × 40 mm</option><option value="25x35">Small ID Photo — 25 × 35 mm</option></optgroup>
+</select></div>
+<div class="field"><label for="bg">ব্যাকগ্রাউন্ড কালার (স্বচ্ছ ছবি হলে)</label><select id="bg"><option value="#ffffff">সাদা</option><option value="#dcecff">হালকা নীল</option><option value="#d9f4e4">হালকা সবুজ</option><option value="#e8e8e8">হালকা ধূসর</option></select></div>
+<div class="field"><label for="zoom">Zoom / Crop</label><input id="zoom" type="range" min="1" max="2.5" step=".05" value="1"></div>
+<div class="field"><label for="brightness">Brightness</label><input id="brightness" type="range" min="60" max="150" value="100"></div>
+<div class="field"><label for="copies">প্রিন্ট শিটে ছবির সংখ্যা</label><select id="copies"><option>4</option><option selected>8</option><option>12</option><option>16</option></select></div>
+<div class="actions"><button id="downloadJpg">JPG ডাউনলোড</button><button id="downloadPng" class="secondary">PNG ডাউনলোড</button><button id="downloadSheet" class="secondary">Photo Sheet PNG</button><button id="print" class="secondary">Print / PDF</button></div><p class="status" id="status" role="status"></p>
+<div class="disclaimer">গুরুত্বপূর্ণ: দেশের দূতাবাস/পাসপোর্ট অফিসভেদে মাপ, ব্যাকগ্রাউন্ড ও মুখের অবস্থানের নিয়ম বদলাতে পারে। জমা দেওয়ার আগে সংশ্লিষ্ট কর্তৃপক্ষের নির্দেশনা যাচাই করুন। এখানে ব্যাকগ্রাউন্ড কালার কেবল স্বচ্ছ ছবির পেছনে কাজ করে; স্বয়ংক্রিয় background removal এখনো যুক্ত হয়নি।</div>
+</section>
+<section class="panel"><h2>২. প্রিভিউ</h2><div class="preview"><canvas id="canvas" width="413" height="531"></canvas></div><p class="hint">ছবির মাঝখানে মুখ রেখে আপলোড করুন। Zoom দিয়ে ফ্রেমের ভেতরে অবস্থান ঠিক করুন।</p>
+<div class="outfit"><strong>✦ AI Suit & Tie Studio</strong><p>বিভিন্ন রঙ ও ডিজাইনের কোট, ব্লেজার, শার্ট ও টাই দিয়ে ছবিকে ফরমাল লুকে রূপান্তরের অপশন রাখা হয়েছে।</p><button id="outfitBtn" class="secondary">AI Outfit অপশন</button><p class="hint" id="outfitNote">AI image-editing provider/API যুক্ত না হওয়া পর্যন্ত এই ফিচারটি চালু নয়। কোনো AI edit হয়েছে বলে দাবি করা হচ্ছে না।</p></div>
+<h2 style="margin-top:20px">৩. প্রিন্ট শিট প্রিভিউ</h2><div id="sheet" class="sheet"></div></section>
+</div></div>
+<script>
+(()=>{
+const $=id=>document.getElementById(id), canvas=$('canvas'),ctx=canvas.getContext('2d'),sheet=$('sheet'),status=$('status');
+let img=null,stream=null;
+const presets={ '35x45':[35,45], '45x55':[45,55], '2x2':[50.8,50.8], '33x48':[33,48], '50x70':[35,45], '30x40':[30,40], '25x35':[25,35] };
+function dims(){const [w,h]=presets[$('preset').value];return [Math.round(w/25.4*300),Math.round(h/25.4*300)]}
+function draw(){const [w,h]=dims();canvas.width=w;canvas.height=h;ctx.fillStyle=$('bg').value;ctx.fillRect(0,0,w,h);if(img){const scale=Math.max(w/img.width,h/img.height)*Number($('zoom').value),dw=img.width*scale,dh=img.height*scale;ctx.filter='brightness('+Number($('brightness').value)+'%)';ctx.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);ctx.filter='none'}renderSheet()}
+function renderSheet(){sheet.innerHTML='';if(!img)return;const count=Number($('copies').value);for(let i=0;i<Math.min(count,8);i++){const c=document.createElement('canvas');c.width=canvas.width;c.height=canvas.height;c.getContext('2d').drawImage(canvas,0,0);sheet.append(c)}}
+$('photo').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!f.type.startsWith('image/')){status.textContent='সঠিক image file নির্বাচন করুন।';return}const url=URL.createObjectURL(f);const im=new Image();im.onload=()=>{img=im;$('zoom').value=1;draw();status.textContent='ছবি প্রস্তুত। এখন ফ্রেম ও সাইজ ঠিক করুন।';URL.revokeObjectURL(url)};im.onerror=()=>status.textContent='ছবি খোলা যায়নি। অন্য ছবি দিন।';im.src=url});
+['preset','bg','zoom','brightness','copies'].forEach(id=>$(id).addEventListener('input',draw));
+$('cameraBtn').onclick=async()=>{try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user'},audio:false});$('video').srcObject=stream;$('video').hidden=false;$('captureBtn').disabled=false;$('stopBtn').disabled=false;status.textContent='ক্যামেরা চালু হয়েছে।'}catch(e){status.textContent='ক্যামেরা চালু করা যায়নি। Browser permission দিন অথবা ছবি আপলোড করুন।'}};
+$('captureBtn').onclick=()=>{const v=$('video');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const im=new Image();im.onload=()=>{img=im;draw();status.textContent='ক্যামেরার ছবি নেওয়া হয়েছে।'};im.src=c.toDataURL('image/png')};
+function stop(){if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;$('video').hidden=true;$('captureBtn').disabled=true;$('stopBtn').disabled=true}
+$('stopBtn').onclick=stop;window.addEventListener('pagehide',stop);
+function save(data,name){const a=document.createElement('a');a.href=data;a.download=name;a.click()}
+$('downloadJpg').onclick=()=>{if(!img){status.textContent='আগে একটি ছবি আপলোড বা তুলুন।';return}save(canvas.toDataURL('image/jpeg',.94),'smarttools-passport-photo.jpg')};
+$('downloadPng').onclick=()=>{if(!img){status.textContent='আগে একটি ছবি আপলোড বা তুলুন।';return}save(canvas.toDataURL('image/png'),'smarttools-passport-photo.png')};
+$('downloadSheet').onclick=()=>{if(!img){status.textContent='আগে একটি ছবি আপলোড বা তুলুন।';return}const count=Number($('copies').value),cols=4,gap=24,rows=Math.ceil(count/cols),c=document.createElement('canvas');c.width=cols*canvas.width+(cols+1)*gap;c.height=rows*canvas.height+(rows+1)*gap;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);for(let i=0;i<count;i++)x.drawImage(canvas,gap+(i%cols)*(canvas.width+gap),gap+Math.floor(i/cols)*(canvas.height+gap));save(c.toDataURL('image/png'),'smarttools-photo-print-sheet.png')};
+$('print').onclick=()=>{if(!img){status.textContent='আগে একটি ছবি আপলোড বা তুলুন।';return}const count=Number($('copies').value),cols=4,gap=8,rows=Math.ceil(count/cols),w=canvas.width,h=canvas.height;const c=document.createElement('canvas');c.width=cols*w+(cols+1)*gap;c.height=rows*h+(rows+1)*gap;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);for(let i=0;i<count;i++)x.drawImage(canvas,gap+(i%cols)*(w+gap),gap+Math.floor(i/cols)*(h+gap));const win=window.open('','_blank');if(!win){status.textContent='Print window block হয়েছে। Browser pop-up allow করুন।';return}win.document.write('<html><head><title>Photo Print Sheet</title><style>@page{size:A4;margin:12mm}body{margin:0}img{width:100%;height:auto}</style></head><body><img src="'+c.toDataURL('image/png')+'" onload="window.print()"></body></html>');win.document.close()};
+$('outfitBtn').onclick=()=>{$('outfitNote').textContent='AI Outfit এখনো সক্রিয় নয়: বাস্তব AI suit/tie পরিবর্তনের জন্য image-editing API ও নিরাপদ backend integration প্রয়োজন।';};
+draw();
+})();
+</script></body></html>
