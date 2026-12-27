@@ -712,7 +712,7 @@ async function handle(request, env) {
     }
     const body = await readJson(request);
     const topic = String(body?.topic || "").trim();
-    const mode = body?.mode === "rewrite" ? "rewrite" : "generate";
+    const mode = ["rewrite","product"].includes(body?.mode) ? body.mode : "generate";
     const platform = String(body?.platform || "Facebook").slice(0,40);
     const language = ["bn","en","mix"].includes(body?.language) ? body.language : "bn";
     const tone = String(body?.tone || "friendly").slice(0,40);
@@ -739,16 +739,19 @@ async function handle(request, env) {
     const langLabel = language === "bn" ? "Bangla" : language === "en" ? "English" : "natural Bangla-English mix";
     const instruction = mode === "rewrite"
       ? "Rewrite the user's existing caption into THREE distinct, polished alternatives. Preserve the original meaning and factual details. Do not invent offers, prices, claims, or facts."
-      : "Create THREE distinct, engaging social media captions based on the user's topic. Do not invent prices, offers, claims, or facts.";
+      : mode === "product"
+        ? "Act as an expert e-commerce and social-commerce sales copywriter. Create THREE highly attractive product promotional captions that make the target customer stop scrolling and feel interested in the product. Make each version distinct: (1) a powerful attention-grabbing opening plus the strongest real benefit, (2) a customer-problem/solution angle focused on practical benefits, (3) a persuasive sales angle with a clear next step. Use natural, emotionally engaging Bangladesh-market language, concise punchy lines, and customer-focused benefits rather than generic praise. Highlight product name, features, quality, use cases, and real offer details when supplied. Never invent price, discount, stock scarcity, guarantee, delivery promise, reviews, or product claims. If details are missing, write persuasive but truthful captions based only on the supplied information."
+        : "Create THREE distinct, engaging social media captions based on the user's topic. Do not invent prices, offers, claims, or facts.";
     const prompt = [
-      "You are a professional social media copywriter for a Bangladesh audience.",
+      "You are a senior social media advertising copywriter for Bangladesh customers.",
       instruction,
+      mode === "product" ? "PRODUCT PROMOTION RULES: Start each caption with a strong hook. Explain why the product is useful and what benefit the buyer gets. Use persuasive, natural Bangla sales language, short readable lines, and a clear buying action. Avoid robotic phrases and exaggerated claims. Make the three captions noticeably different." : "",
       "Platform: " + platform + ". Language: " + langLabel + ". Tone: " + tone + ".",
-      "Emoji: " + (emoji ? "use naturally" : "do not use") + ". Hashtags: " + (hashtags ? "include relevant hashtags with each caption" : "do not include hashtags") + ".",
-      cta ? "Optional call to action: " + cta : "Do not add an invented call to action.",
-      "Return ONLY valid JSON in this exact shape: {\"captions\":[\"...\",\"...\",\"...\"]}.",
-      "User input: " + topic
-    ].join("\n");
+      "Emoji: " + (emoji ? "use naturally and strategically" : "do not use") + ". Hashtags: " + (hashtags ? "include relevant product/category and audience hashtags with each caption" : "do not include hashtags") + ".",
+      cta ? "Call to action: " + cta : mode === "product" ? "End each caption with a natural buying CTA such as inbox/message/order, without inventing contact details." : "Do not add an invented call to action.",
+      "Return ONLY valid JSON in this exact shape: {\\"captions\\":[\\"...\\",\\"...\\",\\"...\\"]}.",
+      "User input / product details: " + topic
+    ].filter(Boolean).join("\\n");
     try {
       const result = await env.AI.run("@cf/meta/llama-3.1-8b-instruct-fast", {
         messages: [
