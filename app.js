@@ -639,68 +639,36 @@ async function loadMarketplaceAds() {
   if (!grid) return;
   grid.replaceChildren(marketElement("p", "market-loading", "অনুমোদিত বিজ্ঞাপন লোড হচ্ছে..."));
 
-  // Preview shows already-published Production ads as well as any Preview ads.
-  // Both endpoints are read-only; never copy, alter, or delete ad records.
-  const sources = isPreviewDeployment
-    ? [
-        { key: "production", label: "প্রকাশিত বিজ্ঞাপন", url: "https://smarttools-bd.jhonabraham4450.workers.dev" },
-        { key: "preview", label: "Preview বিজ্ঞাপন", url: API_BASE }
-      ]
-    : [{ key: "production", label: "প্রকাশিত বিজ্ঞাপন", url: API_BASE }];
-
-  const results = await Promise.allSettled(sources.map(async (source) => {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 10000);
-    try {
-      const response = await fetch(source.url + "/api/ads?marketplace_refresh=20261227", {
-        method: "GET",
-        headers: { "Accept": "application/json" },
-        cache: "no-store",
-        mode: "cors",
-        credentials: "omit",
-        signal: controller.signal
-      });
-      const data = await response.json();
-      if (!response.ok || !data || data.success !== true || !Array.isArray(data.ads)) {
-        throw new Error(data?.message || ("HTTP " + response.status));
-      }
-      return { label: source.label, ads: data.ads };
-    } catch (error) {
-      if (error?.name === "AbortError") throw new Error(source.label + ": সার্ভার ১০ সেকেন্ডের মধ্যে উত্তর দেয়নি");
-      throw error;
-    } finally {
-      clearTimeout(timeoutId);
+  // Preview Marketplace reads the Preview Worker directly. The Worker returns
+  // only admin-approved ads; keep this read-only and do not merge other databases.
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 12000);
+  try {
+    const response = await fetch(API_BASE + "/api/ads?marketplace_refresh=20261227-2", {
+      method: "GET",
+      headers: { "Accept": "application/json" },
+      cache: "no-store",
+      mode: "cors",
+      credentials: "omit",
+      signal: controller.signal
+    });
+    const data = await response.json();
+    if (!response.ok || !data || data.success !== true || !Array.isArray(data.ads)) {
+      throw new Error(data?.message || ("HTTP " + response.status));
     }
-  }));
-
-  const successful = results
-    .filter(item => item.status === "fulfilled")
-    .map(item => item.value);
-  const failed = results
-    .map((item, index) => item.status === "rejected"
-      ? sources[index].label + ": " + (item.reason?.message || "Network error")
-      : null)
-    .filter(Boolean);
-
-  const merged = successful.flatMap(item => {
-    const source = sources.find(entry => entry.label === item.label);
-    return item.ads.map(ad => ({ ...ad, _marketSource: source?.key || "production" }));
-  });
-  const unique = new Map();
-  merged.forEach(ad => unique.set(marketAdKey(ad), ad));
-  currentMarketAds = [...unique.values()];
-
-  if (!currentMarketAds.length && failed.length) {
+    currentMarketAds = data.ads.map(ad => ({ ...ad, _marketSource: "preview" }));
+    renderMarketplaceAds(currentMarketAds);
+    updateMarketCounts();
+  } catch (error) {
     grid.replaceChildren(marketElement("p", "market-error",
-      "Marketplace-এর বিজ্ঞাপন সার্ভার থেকে তথ্য পাওয়া যায়নি। " + failed.join(" | ") +
-      " — রিফ্রেশ চাপুন।"));
+      error?.name === "AbortError"
+        ? "বিজ্ঞাপন লোড হতে সময় লাগছে। রিফ্রেশ চাপুন।"
+        : "বিজ্ঞাপন লোড করা যায়নি। ইন্টারনেট সংযোগ দেখে আবার রিফ্রেশ করুন।"));
     const count = document.getElementById("marketResultCount");
     if (count) count.textContent = "বিজ্ঞাপন লোড হয়নি";
-    return;
+  } finally {
+    clearTimeout(timeoutId);
   }
-
-  renderMarketplaceAds(currentMarketAds);
-  updateMarketCounts();
 }
 
 const marketCategories = $(".market-cats");
