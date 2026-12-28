@@ -857,3 +857,31 @@ footer p,footer>small{color:#666!important}
     height:32px!important;
   }
 }
+
+
+/* Explore Tools tool icons: stronger desktop + mobile sizing fix (Preview only). */
+#tools #toolGrid .tool-card > .tool-icon{
+  box-sizing:border-box!important;
+  width:76px!important;
+  min-width:76px!important;
+  height:76px!important;
+  min-height:76px!important;
+  display:grid!important;
+  place-items:center!important;
+  flex:0 0 76px!important;
+}
+#tools #toolGrid .tool-card > .tool-icon > svg.ui-icon{
+  display:block!important;
+  width:48px!important;
+  min-width:48px!important;
+  height:48px!important;
+  min-height:48px!important;
+}
+@media(max-width:760px){
+  #tools #toolGrid .tool-card > .tool-icon{
+    width:68px!important;min-width:68px!important;height:68px!important;min-height:68px!important;flex-basis:68px!important;
+  }
+  #tools #toolGrid .tool-card > .tool-icon > svg.ui-icon{
+    width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important;
+  }
+}
