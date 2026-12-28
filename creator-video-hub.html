@@ -26,7 +26,7 @@ video{display:block;width:100%;aspect-ratio:16/9;background:#050812;object-fit:c
 <div class="controls">
 <input id="search" type="search" placeholder="ভিডিওর নাম লিখে খুঁজুন…">
 <select id="topic"><option value="">সব বিষয়</option><option>Education</option><option>Entertainment</option><option>Technology</option><option>Sports</option><option>Cooking</option><option>Travel</option><option>Motivation</option><option>Music</option></select>
-<select id="sort"><option value="newest">Newest</option><option value="popular">Most Viewed</option><option value="title">নাম অনুযায়ী</option></select>
+<select id="language"><option value="">সব ভাষা</option><option value="বাংলা">বাংলা</option><option value="English">English</option><option value="Hindi">Hindi</option></select><select id="sort"><option value="newest">Newest</option><option value="popular">Most Viewed</option><option value="title">নাম অনুযায়ী</option></select>
 </div>
 <p class="muted" id="count">ভিডিও লোড হচ্ছে…</p>
 <section class="grid" id="videos"></section>
@@ -39,12 +39,13 @@ const $=id=>document.getElementById(id);
 function clean(s){return String(s||'').replace(/[<>]/g,'')}
 function render(){
  const q=$('search').value.trim().toLowerCase(),topic=$('topic').value.toLowerCase(),sort=$('sort').value;
- let rows=allVideos.filter(v=>(!q||v.title.toLowerCase().includes(q))&&(!topic||v.title.toLowerCase().includes(topic)));
+ let rows=allVideos.filter(v=>(!q||v.title.toLowerCase().includes(q))&&(!topic||v.title.toLowerCase().includes(topic))&&(!$('language').value||v.title.toLowerCase().includes('['+$('language').value.toLowerCase()+']')));
  if(sort==='popular')rows.sort((a,b)=>(Number(b.views)||0)-(Number(a.views)||0));
  else if(sort==='title')rows.sort((a,b)=>a.title.localeCompare(b.title));
  else rows.sort((a,b)=>Number(b.id)-Number(a.id));
  $('count').textContent=rows.length+'টি ভিডিও';
- $('videos').innerHTML=rows.map(v=>'<article class="card"><video controls playsinline preload="metadata" src="'+encodeURI(v.media_url)+'"></video><div class="info"><h3>'+clean(v.title)+'</h3><div class="actions"><a class="btn" href="'+encodeURI(v.media_url)+'" download>⬇ Download</a>'+(v.target_url?'<a class="btn secondary" href="'+encodeURI(v.target_url)+'" target="_blank" rel="noopener">বিস্তারিত</a>':'')+'</div></div></article>').join('');
+ $('videos').innerHTML=rows.map(v=>'<article class="card"><video controls playsinline preload="metadata" data-id="'+v.id+'" src="'+encodeURI(v.media_url)+'"></video><div class="info"><h3>'+clean(v.title)+'</h3><p class="muted">▶ '+(Number(v.views)||0)+' views</p><div class="actions"><a class="btn" href="'+encodeURI(v.media_url)+'" download>⬇ Download</a>'+(v.target_url?'<a class="btn secondary" href="'+encodeURI(v.target_url)+'" target="_blank" rel="noopener">বিস্তারিত</a>':'')+'</div></div></article>').join('');
+ $('videos').querySelectorAll('video').forEach(el=>el.addEventListener('play',()=>{if(el.dataset.counted)return;el.dataset.counted='1';fetch(API+'/api/display-ads/event',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({ad_id:Number(el.dataset.id),event_type:'view'})}).catch(()=>{});}));
  $('empty').hidden=rows.length>0;
 }
 async function load(){
@@ -55,6 +56,6 @@ async function load(){
   render();
  }catch(e){$('count').textContent='ভিডিও লোড করা যায়নি';$('empty').hidden=false;$('empty').textContent='ভিডিও সার্ভার থেকে তথ্য পাওয়া যায়নি। Preview Worker ও Display Ads ডেটাবেস পরীক্ষা করুন।'}
 }
-['search','topic','sort'].forEach(id=>$(id).addEventListener('input',render));
+['search','topic','language','sort'].forEach(id=>$(id).addEventListener('input',render));
 load();
 </script></body></html>
