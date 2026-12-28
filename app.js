@@ -627,7 +627,6 @@ function createMarketplaceAdCard(ad) {
   }
 
   const body = marketElement("div", "market-ad-body");
-  body.appendChild(marketElement("div", "market-ad-category", ad.category || "অন্যান্য"));
   body.appendChild(marketElement("h4", "", ad.title || "বিজ্ঞাপন"));
   body.appendChild(marketElement("p", "market-ad-description", ad.description || "বিস্তারিত দেওয়া হয়নি"));
   const price = ad.price === null || ad.price === undefined || ad.price === ""
