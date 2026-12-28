@@ -250,7 +250,7 @@
             <div class="settings-actions"><button type="submit" id="saveMarketplaceCategory">Save Category</button><button type="button" class="refresh-btn" id="cancelMarketplaceCategoryEdit">Clear / New</button><button type="button" class="refresh-btn" id="refreshMarketplaceCategories">Refresh</button></div>
             <p id="marketplaceCategoryMessage" class="message" role="status"></p>
           </form>
-          <div class="table-container"><table><thead><tr><th>Category</th><th>Level</th><th>Parent</th><th>Status</th><th>Order</th><th>Action</th></tr></thead><tbody id="marketplaceCategoriesBody"><tr><td colspan="6">Category load হয়নি।</td></tr></tbody></table></div>
+          <div class="settings-actions" style="margin:12px 0"><button type="button" class="refresh-btn" id="seedMarketplaceCategories">১৩টি Default Main Category + Subcategory যোগ করুন</button></div><div class="table-container"><table><thead><tr><th>Category</th><th>Level</th><th>Parent</th><th>Status</th><th>Order</th><th>Action</th></tr></thead><tbody id="marketplaceCategoriesBody"><tr><td colspan="6">Category load হয়নি।</td></tr></tbody></table></div>
         </section>
 
         <section id="adsPage" class="admin-page" hidden>
@@ -263,12 +263,8 @@
             <form id="adminTestAdForm">
               <div class="form-grid">
                 <label>Category
-                  <select name="category" required>
-                    <option value="মোবাইল ও ইলেকট্রনিক্স">মোবাইল ও ইলেকট্রনিক্স</option>
-                    <option value="পণ্য বিক্রি">পণ্য বিক্রি</option>
-                    <option value="গাড়ি ও মোটরসাইকেল">গাড়ি ও মোটরসাইকেল</option>
-                    <option value="চাকরি ও নিয়োগ">চাকরি ও নিয়োগ</option>
-                    <option value="সার্ভিস ও অন্যান্য">সার্ভিস ও অন্যান্য</option>
+                  <select name="category" id="adminTestAdCategory" required>
+                    <option value="">আগে Category লোড করুন</option>
                   </select>
                 </label>
                 <label>Ad Title<input name="title" maxlength="150" required placeholder="যেমন: Test Wireless Earbuds"></label>
