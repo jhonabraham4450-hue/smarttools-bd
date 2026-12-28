@@ -924,6 +924,99 @@ function initializeCreatorVideos(){
  $('creatorVideosNext')?.addEventListener('click',()=>loadCreatorVideos(creatorVideosPage+1));
 }
 
+
+let careerNewsItems = [];
+
+async function loadCareerNews() {
+  const body = $("careerNewsTableBody");
+  if (body) body.innerHTML = '<tr><td colspan="5">লোড হচ্ছে...</td></tr>';
+  try {
+    const data = await api("/api/admin/career-news");
+    careerNewsItems = Array.isArray(data.news) ? data.news : [];
+    renderCareerNews();
+  } catch (error) {
+    if (body) body.innerHTML = '<tr><td colspan="5">' + safe(error.message) + '</td></tr>';
+    message("careerNewsMessage", error.message || "সংবাদ লোড করা যায়নি।");
+  }
+}
+
+function renderCareerNews() {
+  const body = $("careerNewsTableBody");
+  if (!body) return;
+  const filter = $("careerNewsFilter")?.value || "all";
+  const items = careerNewsItems.filter(item => filter === "all" || item.status === filter);
+  if (!items.length) {
+    body.innerHTML = '<tr><td colspan="5">এই Filter-এ কোনো সংবাদ নেই।</td></tr>';
+    return;
+  }
+  body.innerHTML = items.map(item => {
+    const status = String(item.status || "pending");
+    const statusLabel = status === "published" ? "Published" : status === "hidden" ? "Hidden" : "Pending";
+    return '<tr>' +
+      '<td><strong>' + safe(item.title) + '</strong><br><small>' + safe(item.summary || "") + '</small></td>' +
+      '<td><a href="' + safe(item.source_url) + '" target="_blank" rel="noopener noreferrer">' + safe(item.source_name) + '</a></td>' +
+      '<td>' + safe(item.category) + '</td>' +
+      '<td>' + statusLabel + '</td>' +
+      '<td style="min-width:190px;display:flex;gap:5px;flex-wrap:wrap">' +
+      (status !== "published" ? '<button type="button" data-news-action="published" data-news-id="' + item.id + '">Publish</button>' : '') +
+      (status !== "hidden" ? '<button type="button" data-news-action="hidden" data-news-id="' + item.id + '">Hide</button>' : '') +
+      (status !== "pending" ? '<button type="button" data-news-action="pending" data-news-id="' + item.id + '">Pending</button>' : '') +
+      '<button type="button" data-news-action="delete" data-news-id="' + item.id + '">Delete</button>' +
+      '</td></tr>';
+  }).join("");
+}
+
+function initializeCareerNews() {
+  const form = $("careerNewsForm");
+  if (form) {
+    form.addEventListener("submit", async event => {
+      event.preventDefault();
+      const button = $("careerNewsSaveBtn");
+      const values = Object.fromEntries(new FormData(form).entries());
+      if (button) { button.disabled = true; button.textContent = "Saving..."; }
+      try {
+        const result = await api("/api/admin/career-news", {
+          method: "POST",
+          body: JSON.stringify(values)
+        });
+        message("careerNewsMessage", result.message || "সংবাদ Pending হিসেবে যোগ হয়েছে।", true);
+        form.reset();
+        await loadCareerNews();
+      } catch (error) {
+        message("careerNewsMessage", error.message || "সংবাদ যোগ করা যায়নি।");
+      } finally {
+        if (button) { button.disabled = false; button.textContent = "Add News (Pending)"; }
+      }
+    });
+  }
+  $("refreshCareerNews")?.addEventListener("click", loadCareerNews);
+  $("careerNewsFilter")?.addEventListener("change", renderCareerNews);
+  $("careerNewsTableBody")?.addEventListener("click", async event => {
+    const button = event.target.closest("[data-news-action]");
+    if (!button) return;
+    const id = Number(button.dataset.newsId);
+    const action = button.dataset.newsAction;
+    if (!Number.isInteger(id) || id < 1) return;
+    if (action === "delete" && !confirm("এই সংবাদটি স্থায়ীভাবে Delete করবেন?")) return;
+    button.disabled = true;
+    try {
+      if (action === "delete") {
+        await api("/api/admin/career-news?id=" + id, { method: "DELETE" });
+      } else {
+        await api("/api/admin/career-news/status", {
+          method: "POST",
+          body: JSON.stringify({ id: id, status: action })
+        });
+      }
+      message("careerNewsMessage", action === "delete" ? "সংবাদ Delete হয়েছে।" : "সংবাদের Status পরিবর্তন হয়েছে।", true);
+      await loadCareerNews();
+    } catch (error) {
+      message("careerNewsMessage", error.message || "কাজটি সম্পন্ন হয়নি।");
+      button.disabled = false;
+    }
+  });
+}
+
 function openPage(pageId) {
   document.querySelectorAll(".admin-page").forEach(page => {
     page.hidden = page.id !== pageId;
@@ -965,6 +1058,10 @@ function openPage(pageId) {
 
   if (pageId === "creatorVideosPage") {
     loadCreatorVideos();
+  }
+
+  if (pageId === "careerNewsPage") {
+    loadCareerNews();
   }
 }
 
@@ -1124,6 +1221,7 @@ function initializeAdmin() {
   initializeDisplayAds();
   initializeHomepageCMS();
   initializeCreatorVideos();
+  initializeCareerNews();
   checkSession();
 }
 
