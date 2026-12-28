@@ -73,7 +73,7 @@
       const payload = {
         id: values.id ? Number(values.id) : undefined,
         category_name: values.category_name,
-        parent_id: values.parent_id ? Number(values.parent_id) : null,
+        parent_id: values.parent_id && Number.isInteger(Number(values.parent_id)) && Number(values.parent_id) > 0 ? Number(values.parent_id) : null,
         image_url: values.image_url,
         sort_order: Number(values.sort_order || 0),
         is_active: values.is_active === "1"
