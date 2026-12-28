@@ -31,16 +31,28 @@
           ? '<img class="market-daraz-category-image" src="'+escapeHtml(image)+'" alt="" loading="lazy">'
           : '<span class="market-daraz-category-icon" aria-hidden="true">◇</span>';
       };
+      const categoryPath = item => {
+        const parts = [String(item.category_name || "").trim()];
+        let parentId = Number(item.parent_id || 0);
+        while (parentId) {
+          const parent = rows.find(row => Number(row.id) === parentId);
+          if (!parent) break;
+          parts.unshift(String(parent.category_name || "").trim());
+          parentId = Number(parent.parent_id || 0);
+        }
+        return parts.filter(Boolean).join(" > ");
+      };
       const renderSubcategories = root => {
         const kids = children.get(Number(root.id)) || [];
         if (!kids.length) return '<p class="market-daraz-empty">এই ক্যাটাগরিতে এখনো কোনো Subcategory যোগ করা হয়নি।</p>';
         return '<div class="market-daraz-sub-grid">'+kids.map(child => {
           const grand = children.get(Number(child.id)) || [];
+          const childPath = categoryPath(child);
           return '<section class="market-daraz-subgroup">'+
-            '<button type="button" class="market-daraz-subtitle" data-market-category="'+escapeHtml(child.category_name)+'">'+
+            '<button type="button" class="market-daraz-subtitle" data-market-category="'+escapeHtml(childPath)+'">'+
             categoryVisual(child)+'<b>'+escapeHtml(child.category_name)+'</b></button>'+
             (grand.length ? '<div class="market-daraz-product-links">'+grand.map(last =>
-              '<button type="button" data-market-category="'+escapeHtml(last.category_name)+'">'+escapeHtml(last.category_name)+'</button>'
+              '<button type="button" data-market-category="'+escapeHtml(categoryPath(last))+'">'+escapeHtml(last.category_name)+'</button>'
             ).join("")+'</div>' : '')+
             '</section>';
         }).join("")+'</div>';
