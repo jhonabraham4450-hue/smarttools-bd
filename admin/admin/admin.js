@@ -1262,6 +1262,9 @@ function initializeAdmin() {
   document.querySelectorAll(".nav-btn").forEach(button => {
     button.addEventListener("click", () => {
       openPage(button.dataset.page);
+      if (button.dataset.page === "adsPage") {
+        loadAdminTestAdCategoryOptions();
+      }
     });
   });
 
