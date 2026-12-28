@@ -644,13 +644,21 @@
           <div class="admin-card" style="margin:16px 0;padding:16px;border:1px solid #334155;border-radius:12px">
             <h4>নতুন সংবাদ যোগ করুন</h4>
             <form id="careerNewsForm">
-              <label>সংবাদের শিরোনাম<input name="title" maxlength="200" required placeholder="সংবাদের শিরোনাম"></label>
-              <label>সংক্ষিপ্ত সারাংশ<textarea name="summary" rows="3" maxlength="1200" placeholder="নিজস্ব ভাষায় সংক্ষিপ্ত সারাংশ লিখুন"></textarea></label>
+              <label>সংবাদের শিরোনাম<input name="title" maxlength="200" required placeholder="চাকরির বিজ্ঞপ্তির শিরোনাম"></label>
+              <label>প্রতিষ্ঠানের নাম<input name="organization_name" maxlength="160" placeholder="প্রতিষ্ঠানের নাম"></label>
+              <label>বিস্তারিত বিবরণ<textarea name="details" rows="5" maxlength="5000" placeholder="যোগ্যতা, পদসংখ্যা, বেতন ও আবেদনের নিয়ম লিখুন"></textarea></label>
+              <label>সংক্ষিপ্ত সারাংশ<textarea name="summary" rows="3" maxlength="1200" placeholder="সংক্ষিপ্ত সারাংশ"></textarea></label>
               <div class="form-grid">
-                <label>Source / সংবাদমাধ্যম<input name="source_name" maxlength="100" required placeholder="যেমন: Prothom Alo"></label>
+                <label>চাকরির বিজ্ঞপ্তির ছবি (Gallery থেকে)<input type="file" id="careerNewsImageFile" accept="image/jpeg,image/png,image/webp"><small>JPG, PNG বা WebP; সর্বোচ্চ ১০ MB।</small></label>
+                <label>আবেদনের লিংক<input name="application_url" type="url" maxlength="1000" placeholder="https://..."></label>
+                <label>আবেদনের শেষ তারিখ<input name="deadline" type="date"></label>
+                <label>Source / সংবাদমাধ্যম<input name="source_name" maxlength="100" required placeholder="যেমন: প্রতিষ্ঠানের নাম"></label>
                 <label>Source URL<input name="source_url" type="url" maxlength="1000" required placeholder="https://..."></label>
-                <label>Category<select name="category"><option>জাতীয়</option><option>চাকরি</option><option>শিক্ষা</option><option>প্রযুক্তি</option><option>ব্যবসা</option><option>আন্তর্জাতিক</option><option>অন্যান্য</option></select></label>
+                <label>Category<select name="category"><option>চাকরি</option><option>সরকারি চাকরি</option><option>বেসরকারি চাকরি</option><option>ব্যাংক</option><option>শিক্ষা</option><option>অন্যান্য</option></select></label>
               </div>
+              <input type="hidden" name="image_url">
+              <img id="careerNewsImagePreview" alt="News image preview" hidden style="max-width:220px;max-height:160px;border-radius:10px;margin:8px 0">
+              <p id="careerNewsUploadMessage" class="message" role="status"></p>
               <button type="submit" id="careerNewsSaveBtn">Add News (Pending)</button>
               <p id="careerNewsMessage" class="message" role="status"></p>
             </form>
