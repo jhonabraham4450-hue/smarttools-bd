@@ -18,8 +18,15 @@
         if (!children.has(key)) children.set(key, []);
         children.get(key).push(item);
       });
-      const roots = children.get(0) || [];
+      let roots = children.get(0) || [];
       if (!roots.length) return;
+      // Older setup may have saved the display heading as a category.
+      // Promote its children to top-level navigation without changing stored ads.
+      const headingNode = roots.find(item => String(item.category_name || "").trim().toLowerCase() === "popular categories for you");
+      if (headingNode) {
+        const promoted = children.get(Number(headingNode.id)) || [];
+        if (promoted.length) roots = promoted;
+      }
       let selectedRoot = roots[0];
       const renderDetails = root => {
         const kids = children.get(Number(root.id)) || [];
