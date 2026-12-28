@@ -1125,35 +1125,96 @@ function initializeAdmin() {
   });
 
   async function loadAdminTestAdCategoryOptions() {
-    const select = $("adminTestAdCategory");
-    if (!select) return;
-    select.innerHTML = '<option value="">Category লোড হচ্ছে...</option>';
+    const mainSelect = $("adminTestAdCategory");
+    const subSelect = $("adminTestAdSubCategory");
+    const productSelect = $("adminTestAdProductCategory");
+    const subWrap = $("adminTestAdSubCategoryWrap");
+    const productWrap = $("adminTestAdProductCategoryWrap");
+    const finalCategory = $("adminTestAdFinalCategory");
+    if (!mainSelect || !subSelect || !productSelect || !finalCategory) return;
+
+    const resetSelect = (select, placeholder) => {
+      select.innerHTML = "";
+      const option = document.createElement("option");
+      option.value = "";
+      option.textContent = placeholder;
+      select.appendChild(option);
+      select.value = "";
+    };
+    const addOptions = (select, items) => {
+      items.forEach(item => {
+        const option = document.createElement("option");
+        option.value = String(item.id);
+        option.textContent = String(item.category_name || "");
+        select.appendChild(option);
+      });
+    };
+    const findCategory = id => categoryRows.find(item => Number(item.id) === Number(id));
+    const buildPath = item => {
+      const parts = [String(item.category_name || "")];
+      let parentId = Number(item.parent_id || 0);
+      let guard = 0;
+      while (parentId && guard++ < 3) {
+        const parent = findCategory(parentId);
+        if (!parent) break;
+        parts.unshift(String(parent.category_name || ""));
+        parentId = Number(parent.parent_id || 0);
+      }
+      return parts.join(" > ");
+    };
+    let categoryRows = [];
+    finalCategory.value = "";
+    resetSelect(mainSelect, "Main Category নির্বাচন করুন");
+    resetSelect(subSelect, "আগে Main Category নির্বাচন করুন");
+    resetSelect(productSelect, "আগে Subcategory নির্বাচন করুন");
+    subWrap.hidden = true;
+    productWrap.hidden = true;
+    subSelect.required = false;
+    productSelect.required = false;
+
     try {
       const result = await api("/api/admin/categories");
-      const rows = Array.isArray(result.categories) ? result.categories.filter(item => Number(item.is_active) === 1) : [];
-      const byId = new Map(rows.map(item => [Number(item.id), item]));
-      const parentIds = new Set(rows.filter(item => item.parent_id).map(item => Number(item.parent_id)));
-      const leaves = rows.filter(item => !parentIds.has(Number(item.id)));
-      const pathFor = item => {
-        const parts = [String(item.category_name || "")];
-        let parentId = Number(item.parent_id || 0);
-        let guard = 0;
-        while (parentId && guard++ < 3) {
-          const parent = byId.get(parentId);
-          if (!parent) break;
-          parts.unshift(String(parent.category_name || ""));
-          parentId = Number(parent.parent_id || 0);
-        }
-        return parts.join(" > ");
-      };
-      select.innerHTML = '<option value="">একটি Subcategory / Product Category নির্বাচন করুন</option>' +
-        leaves.map(item => {
-          const path = pathFor(item);
-          return '<option value="'+safe(path)+'">'+safe(path)+'</option>';
-        }).join("");
-      if (!leaves.length) select.innerHTML = '<option value="">আগে Marketplace Categories যোগ করুন</option>';
+      categoryRows = Array.isArray(result.categories)
+        ? result.categories.filter(item => Number(item.is_active) === 1)
+        : [];
+      const mainCategories = categoryRows
+        .filter(item => !item.parent_id)
+        .sort((a,b) => Number(a.sort_order || 0)-Number(b.sort_order || 0) || String(a.category_name || "").localeCompare(String(b.category_name || "")));
+      addOptions(mainSelect, mainCategories);
+      if (!mainCategories.length) {
+        resetSelect(mainSelect, "আগে Marketplace Categories যোগ করুন");
+        return;
+      }
+
+      mainSelect.addEventListener("change", () => {
+        const main = findCategory(mainSelect.value);
+        finalCategory.value = main ? buildPath(main) : "";
+        resetSelect(subSelect, "Subcategory নির্বাচন করুন");
+        resetSelect(productSelect, "আগে Subcategory নির্বাচন করুন");
+        productWrap.hidden = true;
+        productSelect.required = false;
+        const children = main ? categoryRows.filter(item => Number(item.parent_id) === Number(main.id)) : [];
+        subWrap.hidden = !children.length;
+        subSelect.required = Boolean(children.length);
+        addOptions(subSelect, children);
+      });
+
+      subSelect.addEventListener("change", () => {
+        const sub = findCategory(subSelect.value);
+        finalCategory.value = sub ? buildPath(sub) : "";
+        resetSelect(productSelect, "Product Category নির্বাচন করুন");
+        const children = sub ? categoryRows.filter(item => Number(item.parent_id) === Number(sub.id)) : [];
+        productWrap.hidden = !children.length;
+        productSelect.required = Boolean(children.length);
+        addOptions(productSelect, children);
+      });
+
+      productSelect.addEventListener("change", () => {
+        const product = findCategory(productSelect.value);
+        finalCategory.value = product ? buildPath(product) : "";
+      });
     } catch (error) {
-      select.innerHTML = '<option value="">Category লোড হয়নি — Marketplace Categories Refresh করুন</option>';
+      resetSelect(mainSelect, "Category লোড হয়নি — Refresh করুন");
       message("adminTestAdMessage", error.message || "Category লোড করা যায়নি।");
     }
   }
