@@ -1007,3 +1007,12 @@ footer p,footer>small{color:#666!important}
     min-height:36px!important;
   }
 }
+
+
+/* Marketplace: independent product grids for each main category */
+#marketAdGrid.market-ad-grid{display:block;min-height:60px}
+.market-category-section{display:block;width:100%;margin:0 0 28px;padding:0}
+.market-category-title{margin:0 0 12px;padding:0 0 9px;border-bottom:1px solid var(--border);font-size:18px;font-weight:800;color:var(--text)}
+.market-category-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}
+.market-category-empty{grid-column:1/-1;margin:0;padding:14px;font-size:12px}
+@media(max-width:560px){.market-category-section{margin-bottom:22px}.market-category-title{font-size:16px}.market-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
