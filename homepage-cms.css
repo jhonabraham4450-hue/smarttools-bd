@@ -887,3 +887,69 @@
   .home-cms-offers .home-cms-offer .home-cms-offer-details h3{font-size:9px!important}
   .home-cms-offers .home-cms-offer .home-cms-cta{font-size:7px!important}
 }
+
+
+/* Flash Sale mobile: compact text, but keep the full details and Buy Now / View Details action visible */
+@media(max-width:700px){
+  .home-cms-offers .home-cms-offer .home-cms-copy{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    justify-content:flex-start!important;
+    gap:5px!important;
+    width:100%!important;
+    min-width:0!important;
+    padding:7px!important;
+    box-sizing:border-box!important;
+  }
+  .home-cms-offers .home-cms-offer-side{
+    width:100%!important;
+    box-sizing:border-box!important;
+    justify-content:center!important;
+    min-height:0!important;
+    padding:4px 2px!important;
+  }
+  .home-cms-offers .home-cms-offer-details{
+    display:flex!important;
+    flex-direction:column!important;
+    align-items:stretch!important;
+    width:100%!important;
+    min-width:0!important;
+    gap:3px!important;
+  }
+  .home-cms-offers .home-cms-offer .home-cms-offer-details h3{
+    font-size:10px!important;
+    line-height:1.2!important;
+    margin:0 0 2px!important;
+    overflow-wrap:anywhere!important;
+  }
+  .home-cms-offers .home-cms-offer .home-cms-offer-details>p:not(.home-cms-offer-price):not(.home-cms-offer-coupon):not(.home-cms-offer-countdown){
+    display:-webkit-box!important;
+    -webkit-line-clamp:2!important;
+    -webkit-box-orient:vertical!important;
+    overflow:hidden!important;
+    font-size:8px!important;
+    line-height:1.2!important;
+    margin:0 0 2px!important;
+  }
+  .home-cms-offers .home-cms-offer .home-cms-cta{
+    display:flex!important;
+    visibility:visible!important;
+    opacity:1!important;
+    width:100%!important;
+    min-width:0!important;
+    max-width:100%!important;
+    min-height:25px!important;
+    box-sizing:border-box!important;
+    padding:5px 2px!important;
+    margin-top:3px!important;
+    white-space:normal!important;
+    text-align:center!important;
+    font-size:8px!important;
+    line-height:1.15!important;
+  }
+}
+@media(max-width:360px){
+  .home-cms-offers .home-cms-offer .home-cms-copy{padding:5px 3px!important}
+  .home-cms-offers .home-cms-offer .home-cms-cta{font-size:7px!important}
+}
