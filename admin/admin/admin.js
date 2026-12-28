@@ -870,15 +870,23 @@ function initializeDisplayAds(){
 
 
 let creatorVideosData=[];
-async function loadCreatorVideos(){
+let creatorVideosPage=1,creatorVideosTotal=0;
+async function loadCreatorVideos(page=creatorVideosPage){
  try{
-  const result=await api('/api/admin/creator-videos');
+  creatorVideosPage=Math.max(1,Number(page)||1);
+  const result=await api('/api/admin/creator-videos?page='+creatorVideosPage);
   creatorVideosData=result.videos||[];
+  creatorVideosTotal=Number(result.total||0);
   const body=$('creatorVideosTable');
   if(!body)return;
   body.innerHTML=creatorVideosData.length?creatorVideosData.map(v=>'<tr><td>'+safe(v.title)+'<br><small>'+safe(v.description||'')+'</small></td><td>'+safe(v.category)+' / '+safe(v.language)+'</td><td>'+Number(v.views||0)+'</td><td>'+(Number(v.is_active)?'Published':'Unpublished')+'</td><td><button type="button" data-creator-edit="'+v.id+'">Edit</button> <button type="button" data-creator-delete="'+v.id+'">Delete</button></td></tr>').join(''):'<tr><td colspan="5">এখনো কোনো ভিডিও যোগ করা হয়নি।</td></tr>';
   body.querySelectorAll('[data-creator-edit]').forEach(btn=>btn.addEventListener('click',()=>fillCreatorVideo(creatorVideosData.find(v=>Number(v.id)===Number(btn.dataset.creatorEdit)))));
-  body.querySelectorAll('[data-creator-delete]').forEach(btn=>btn.addEventListener('click',async()=>{if(!confirm('এই Creator Video Hub ভিডিওটি Delete করবেন?'))return;try{await api('/api/admin/creator-videos?id='+btn.dataset.creatorDelete,{method:'DELETE'});await loadCreatorVideos();message('creatorVideosMessage','ভিডিও Delete হয়েছে।',true);}catch(e){message('creatorVideosMessage',e.message);}}));
+  body.querySelectorAll('[data-creator-delete]').forEach(btn=>btn.addEventListener('click',async()=>{if(!confirm('এই Creator Video Hub ভিডিওটি Delete করবেন?'))return;try{await api('/api/admin/creator-videos?id='+btn.dataset.creatorDelete,{method:'DELETE'});await loadCreatorVideos(Math.min(creatorVideosPage,Math.max(1,Math.ceil((creatorVideosTotal-1)/30))));message('creatorVideosMessage','ভিডিও Delete হয়েছে।',true);}catch(e){message('creatorVideosMessage',e.message);}}));
+  const pages=Math.ceil(creatorVideosTotal/30);
+  const info=$('creatorVideosPageInfo'),prev=$('creatorVideosPrev'),next=$('creatorVideosNext');
+  if(info)info.textContent='মোট '+creatorVideosTotal+'টি ভিডিও · পৃষ্ঠা '+(pages?creatorVideosPage:0)+' / '+pages;
+  if(prev)prev.disabled=creatorVideosPage<=1;
+  if(next)next.disabled=creatorVideosPage>=pages;
   message('creatorVideosMessage','ভিডিও তালিকা আপডেট হয়েছে।',true);
  }catch(e){message('creatorVideosMessage',e.message);}
 }
@@ -907,11 +915,13 @@ function initializeCreatorVideos(){
   const payload=Object.fromEntries(new FormData(form).entries());
   if(!payload.media_url){message('creatorVideosMessage','আগে ভিডিও Upload করুন।');return;}
   payload.is_active=payload.is_active==='true';
-  try{const result=await api('/api/admin/creator-videos',{method:'POST',body:JSON.stringify(payload)});message('creatorVideosMessage',result.message||'ভিডিও Save হয়েছে।',true);form.reset();form.elements.namedItem('id').value='';form.elements.namedItem('media_url').value='';message('creatorVideoUploadMessage','');await loadCreatorVideos();}
+  try{const result=await api('/api/admin/creator-videos',{method:'POST',body:JSON.stringify(payload)});message('creatorVideosMessage',result.message||'ভিডিও Save হয়েছে।',true);form.reset();form.elements.namedItem('id').value='';form.elements.namedItem('media_url').value='';message('creatorVideoUploadMessage','');await loadCreatorVideos(1);}
   catch(e){message('creatorVideosMessage',e.message);}
  });
  $('resetCreatorVideo')?.addEventListener('click',()=>{form.reset();form.elements.namedItem('id').value='';form.elements.namedItem('media_url').value='';message('creatorVideosMessage','নতুন ভিডিও যোগ করার ফর্ম প্রস্তুত।');});
- $('refreshCreatorVideos')?.addEventListener('click',loadCreatorVideos);
+ $('refreshCreatorVideos')?.addEventListener('click',()=>loadCreatorVideos(creatorVideosPage));
+ $('creatorVideosPrev')?.addEventListener('click',()=>loadCreatorVideos(creatorVideosPage-1));
+ $('creatorVideosNext')?.addEventListener('click',()=>loadCreatorVideos(creatorVideosPage+1));
 }
 
 function openPage(pageId) {
