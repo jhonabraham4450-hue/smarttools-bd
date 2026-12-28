@@ -157,23 +157,23 @@
         if (settings.rocketEnabled && settings.rocketNumber) methods.push({key:"rocket",label:"Rocket"});
         if (settings.bankTransferEnabled && settings.bankTransferInstructions) methods.push({key:"bank",label:"Bank Transfer"});
         if (!methods.length) { alert("এই মুহূর্তে কোনো Payment Method চালু নেই। Admin-এর সঙ্গে যোগাযোগ করুন।"); return; }
-        const choice = prompt("Payment Method বেছে নিন:\\n" + methods.map((m,i)=>(i+1)+". "+m.label).join("\\n") + "\\n\\nনম্বর লিখুন:", "1");
+        const choice = prompt("Payment Method বেছে নিন:\n" + methods.map((m,i)=>(i+1)+". "+m.label).join("\n") + "\n\nনম্বর লিখুন:", "1");
         if (choice === null) return;
         const selected = methods[Number(choice)-1];
         if (!selected) { alert("সঠিক Payment Method নির্বাচন করুন।"); return; }
         const phone = prompt("আপনার যোগাযোগের মোবাইল নম্বর দিন:", "");
         if (phone === null) return;
-        if (!/^[+0-9][0-9\\s-]{6,19}$/.test(phone.trim())) { alert("সঠিক মোবাইল নম্বর দিন।"); return; }
+        if (!/^[+0-9][0-9\s-]{6,19}$/.test(phone.trim())) { alert("সঠিক মোবাইল নম্বর দিন।"); return; }
         const address = prompt("পণ্য পৌঁছে দেওয়ার সম্পূর্ণ ঠিকানা লিখুন:", "");
         if (address === null || !address.trim()) { alert("সঠিক Delivery Address দিন।"); return; }
         const body = {items:[{ad_id:Number(ad.id),quantity:1}],buyer_name:buyerName,buyer_phone:phone.trim(),delivery_address:address.trim(),payment_method:selected.key==="cod"?"cod":"online"};
         if (selected.key !== "cod") {
-          const info = selected.key==="bkash" ? "bKash Number: "+settings.bkashNumber : selected.key==="nagad" ? "Nagad Number: "+settings.nagadNumber : selected.key==="rocket" ? "Rocket Number: "+settings.rocketNumber : "Bank Transfer Instructions:\\n"+settings.bankTransferInstructions;
-          alert("পেমেন্ট সম্পন্ন করে নিচের তথ্য দিন।\\n"+info);
+          const info = selected.key==="bkash" ? "bKash Number: "+settings.bkashNumber : selected.key==="nagad" ? "Nagad Number: "+settings.nagadNumber : selected.key==="rocket" ? "Rocket Number: "+settings.rocketNumber : "Bank Transfer Instructions:\n"+settings.bankTransferInstructions;
+          alert("পেমেন্ট সম্পন্ন করে নিচের তথ্য দিন।\n"+info);
           const payer = prompt("যে নামে পেমেন্ট করেছেন সেই নাম লিখুন:", "");
           if (payer === null || !payer.trim()) return;
           const payerPhone = prompt("যে নম্বর থেকে পেমেন্ট করেছেন:", "");
-          if (payerPhone === null || !/^[+0-9][0-9\\s-]{6,19}$/.test(payerPhone.trim())) { alert("সঠিক Payment Sender Number দিন।"); return; }
+          if (payerPhone === null || !/^[+0-9][0-9\s-]{6,19}$/.test(payerPhone.trim())) { alert("সঠিক Payment Sender Number দিন।"); return; }
           const trx = prompt("Transaction ID লিখুন:", "");
           if (trx === null || !trx.trim()) return;
           body.online_method=selected.key; body.payer_name=payer.trim(); body.payer_phone=payerPhone.trim(); body.transaction_id=trx.trim();
