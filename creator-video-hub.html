@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Creator Video Hub | SmartTools BD</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d33;--line:#293653;--muted:#aab6d0;--accent:#8b5cf6}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 10% 0,#22204a 0,transparent 38%),var(--bg);color:#f7f8ff;font:15px system-ui,Arial,sans-serif}
+header{padding:18px max(18px,calc((100% - 1120px)/2));border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+a{color:#c4b5fd;text-decoration:none}.brand{font-weight:800;color:white;font-size:19px}.wrap{max-width:1120px;margin:auto;padding:26px 16px 60px}
+.hero{padding:26px;border:1px solid #6d5be055;border-radius:22px;background:linear-gradient(120deg,#312e81aa,#172554aa)}h1{font-size:clamp(27px,5vw,42px);margin:0 0 8px}.muted{color:var(--muted);line-height:1.65}
+.controls{display:grid;grid-template-columns:1fr 180px 180px;gap:10px;margin:22px 0}
+input,select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:#111a2e;color:white;font:inherit}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px}
+.card{overflow:hidden;border:1px solid var(--line);border-radius:17px;background:var(--panel)}
+video{display:block;width:100%;aspect-ratio:16/9;background:#050812;object-fit:contain}
+.info{padding:14px}.info h3{margin:0 0 12px;font-size:17px}.actions{display:flex;gap:9px;flex-wrap:wrap}
+.btn{display:inline-flex;justify-content:center;align-items:center;padding:10px 14px;border-radius:10px;background:var(--accent);color:white;font-weight:700;border:0;cursor:pointer}.btn.secondary{background:#273653}
+.empty,.status{padding:22px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);text-align:center}
+@media(max-width:650px){.controls{grid-template-columns:1fr}.hero{padding:20px}}
+</style></head>
+<body>
+<header><a class="brand" href="index.html">SmartTools BD</a><a href="index.html">← হোমপেজ</a></header>
+<main class="wrap">
+<section class="hero"><h1>🎬 Creator Video Hub</h1><p class="muted">আপনার পছন্দের ভিডিও খুঁজুন, সাইটের ভেতরেই দেখুন এবং অনুমোদিত ভিডিও ডাউনলোড করুন। এখানে ব্যবহারকারীরা ভিডিও আপলোড করতে পারবেন না।</p></section>
+<div class="controls">
+<input id="search" type="search" placeholder="ভিডিওর নাম লিখে খুঁজুন…">
+<select id="topic"><option value="">সব বিষয়</option><option>Education</option><option>Entertainment</option><option>Technology</option><option>Sports</option><option>Cooking</option><option>Travel</option><option>Motivation</option><option>Music</option></select>
+<select id="sort"><option value="newest">Newest</option><option value="popular">Most Viewed</option><option value="title">নাম অনুযায়ী</option></select>
+</div>
+<p class="muted" id="count">ভিডিও লোড হচ্ছে…</p>
+<section class="grid" id="videos"></section>
+<div class="empty" id="empty" hidden>এখনো কোনো প্রকাশিত ভিডিও নেই। পরে আবার দেখুন।</div>
+</main>
+<script>
+const API='https://smarttools-bd-cms-preview.jhonabraham4450.workers.dev';
+let allVideos=[];
+const $=id=>document.getElementById(id);
+function clean(s){return String(s||'').replace(/[<>]/g,'')}
+function render(){
+ const q=$('search').value.trim().toLowerCase(),topic=$('topic').value.toLowerCase(),sort=$('sort').value;
+ let rows=allVideos.filter(v=>(!q||v.title.toLowerCase().includes(q))&&(!topic||v.title.toLowerCase().includes(topic)));
+ if(sort==='popular')rows.sort((a,b)=>(Number(b.views)||0)-(Number(a.views)||0));
+ else if(sort==='title')rows.sort((a,b)=>a.title.localeCompare(b.title));
+ else rows.sort((a,b)=>Number(b.id)-Number(a.id));
+ $('count').textContent=rows.length+'টি ভিডিও';
+ $('videos').innerHTML=rows.map(v=>'<article class="card"><video controls playsinline preload="metadata" src="'+encodeURI(v.media_url)+'"></video><div class="info"><h3>'+clean(v.title)+'</h3><div class="actions"><a class="btn" href="'+encodeURI(v.media_url)+'" download>⬇ Download</a>'+(v.target_url?'<a class="btn secondary" href="'+encodeURI(v.target_url)+'" target="_blank" rel="noopener">বিস্তারিত</a>':'')+'</div></div></article>').join('');
+ $('empty').hidden=rows.length>0;
+}
+async function load(){
+ try{
+  const r=await fetch(API+'/api/display-ads');const data=await r.json();
+  if(!r.ok||!data.success)throw new Error(data.message||'ভিডিও লোড করা যায়নি');
+  allVideos=(data.ads||[]).filter(v=>v.ad_type==='video'&&v.media_type==='video'&&v.media_url&&v.is_active!==0);
+  render();
+ }catch(e){$('count').textContent='ভিডিও লোড করা যায়নি';$('empty').hidden=false;$('empty').textContent='ভিডিও সার্ভার থেকে তথ্য পাওয়া যায়নি। Preview Worker ও Display Ads ডেটাবেস পরীক্ষা করুন।'}
+}
+['search','topic','sort'].forEach(id=>$(id).addEventListener('input',render));
+load();
+</script></body></html>
