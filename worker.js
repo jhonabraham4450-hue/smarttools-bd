@@ -2944,6 +2944,20 @@ if(d.success)document.getElementById('f').reset();
     }
   }
 
+
+  // Public Jobs & Skills news feed: only Admin-published, non-expired items.
+  if (method === "GET" && path === "/api/career-news") {
+    try {
+      const result = await env.DB.prepare(
+        "SELECT id,title,summary,source_name,source_url,category,published_at,created_at FROM career_news WHERE status='published' AND (expires_at IS NULL OR expires_at='' OR expires_at>datetime('now','+6 hours')) ORDER BY COALESCE(published_at,created_at) DESC,id DESC LIMIT 50"
+      ).all();
+      return json({ success: true, news: result.results || [] });
+    } catch (error) {
+      console.error("Public career news:", String(error.message || error));
+      return json({ success: false, message: "Jobs & Skills news is not ready yet." }, 503);
+    }
+  }
+
   let adminAuth = null;
 
 
@@ -3008,6 +3022,75 @@ if(d.success)document.getElementById('f').reset();
       const result=await env.DB.prepare("DELETE FROM creator_videos WHERE id=?").bind(id).run();
       return json({success:!!result.meta.changes,message:result.meta.changes?"Creator Video deleted.":"Video not found."},result.meta.changes?200:404);
     } catch(error) { return json({success:false,message:"Creator Video delete হয়নি।"},503); }
+  }
+
+
+  // Admin Jobs & Skills News management (Preview database only).
+  if (method === "GET" && path === "/api/admin/career-news") {
+    try {
+      const result = await env.DB.prepare(
+        "SELECT * FROM career_news ORDER BY id DESC LIMIT 500"
+      ).all();
+      return json({ success: true, news: result.results || [] });
+    } catch (error) {
+      console.error("Admin career news list:", String(error.message || error));
+      return json({ success: false, message: "News table is not ready. Run preview-career-news.sql in Preview D1." }, 503);
+    }
+  }
+  if (method === "POST" && path === "/api/admin/career-news") {
+    const body = await readJson(request);
+    const title = String(body?.title || "").trim();
+    const summary = String(body?.summary || "").trim();
+    const sourceName = String(body?.source_name || "").trim();
+    const sourceUrl = String(body?.source_url || "").trim();
+    const category = String(body?.category || "জাতীয়").trim();
+    let validUrl = false;
+    try {
+      const parsed = new URL(sourceUrl);
+      validUrl = parsed.protocol === "https:";
+    } catch (_) {}
+    if (!title || title.length > 200 || summary.length > 1200 ||
+        !sourceName || sourceName.length > 100 || !validUrl || sourceUrl.length > 1000 ||
+        !category || category.length > 50) {
+      return json({ success: false, message: "শিরোনাম, Source Name এবং সঠিক HTTPS Source URL দিন।" }, 400);
+    }
+    try {
+      const result = await env.DB.prepare(
+        "INSERT INTO career_news (title,summary,source_name,source_url,category,status) VALUES (?,?,?,?,?,'pending')"
+      ).bind(title, summary, sourceName, sourceUrl, category).run();
+      return json({ success: true, message: "সংবাদ Pending হিসেবে যোগ হয়েছে।", id: Number(result.meta.last_row_id) }, 201);
+    } catch (error) {
+      console.error("Admin career news create:", String(error.message || error));
+      return json({ success: false, message: "সংবাদ Save করা যায়নি।" }, 503);
+    }
+  }
+  if (method === "POST" && path === "/api/admin/career-news/status") {
+    const body = await readJson(request);
+    const id = Number(body?.id);
+    const status = String(body?.status || "");
+    if (!Number.isInteger(id) || id < 1 || !["pending","published","hidden"].includes(status)) {
+      return json({ success: false, message: "সঠিক News ID এবং Status দিন।" }, 400);
+    }
+    try {
+      const result = await env.DB.prepare(
+        "UPDATE career_news SET status=?,published_at=CASE WHEN ?='published' THEN COALESCE(published_at,datetime('now','+6 hours')) ELSE published_at END,updated_at=CURRENT_TIMESTAMP WHERE id=?"
+      ).bind(status, status, id).run();
+      return json({ success: !!result.meta.changes, message: result.meta.changes ? "News status updated." : "News not found." }, result.meta.changes ? 200 : 404);
+    } catch (error) {
+      console.error("Admin career news status:", String(error.message || error));
+      return json({ success: false, message: "News status পরিবর্তন করা যায়নি।" }, 503);
+    }
+  }
+  if (method === "DELETE" && path === "/api/admin/career-news") {
+    const id = Number(new URL(request.url).searchParams.get("id"));
+    if (!Number.isInteger(id) || id < 1) return json({ success: false, message: "Valid News ID required." }, 400);
+    try {
+      const result = await env.DB.prepare("DELETE FROM career_news WHERE id=?").bind(id).run();
+      return json({ success: !!result.meta.changes, message: result.meta.changes ? "News deleted." : "News not found." }, result.meta.changes ? 200 : 404);
+    } catch (error) {
+      console.error("Admin career news delete:", String(error.message || error));
+      return json({ success: false, message: "News Delete করা যায়নি।" }, 503);
+    }
   }
 
   // Advertiser package pricing and payment/campaign approvals.
