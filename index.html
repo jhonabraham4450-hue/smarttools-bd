@@ -275,6 +275,16 @@ footer p,footer>small{color:#777!important}.footer-social-links a{color:#f57224!
 .market-category-empty{color:#777;padding:12px}
 @media(max-width:650px){.market-category-browser{grid-template-columns:minmax(112px,38%) minmax(0,1fr);gap:8px;padding:8px}.market-category-main-list{padding-right:7px}.market-category-main-item{font-size:13px;padding:11px 8px}.market-category-sub-panel{padding:6px 4px}.market-category-sub-panel h3{font-size:18px}.market-category-products{margin-left:0}.market-category-products button{font-size:12px;padding:7px 9px}}
 </style>
+<style id="marketplace-category-horizontal-tiles">
+#marketplace .market-cats-dynamic{display:block!important;width:100%}
+.market-category-tile-row{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;padding:5px 2px 14px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.market-category-tile{flex:0 0 150px;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:13px 10px;border:1px solid #e9e9e9;border-radius:12px;background:#fff;color:#333;box-shadow:0 2px 9px #0000000a;cursor:pointer;scroll-snap-align:start}
+.market-category-tile img,.market-category-tile-symbol{width:48px;height:48px;object-fit:cover;border-radius:12px;background:#fff0e7;color:#f57224;display:grid;place-items:center;font-size:27px}
+.market-category-tile b{font-size:14px;line-height:1.3;text-align:center;overflow-wrap:anywhere}
+.market-category-tile.active,.market-category-tile:hover{border:2px solid #f57224;background:#fff7f1;color:#d95d17;padding:12px 9px}
+#marketplace .market-category-sub-panel{margin-top:8px;padding:16px;background:#fff;border:1px solid #eee;border-radius:12px}
+@media(max-width:600px){.market-category-tile{flex-basis:122px;min-height:100px}.market-category-tile img,.market-category-tile-symbol{width:42px;height:42px}}
+</style>
 </head>
 <body>
 
