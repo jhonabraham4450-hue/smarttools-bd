@@ -73,6 +73,7 @@
             categoryVisual(root)+'<b>'+escapeHtml(root.category_name)+'</b></a>'
           ).join("");
           container.classList.add("market-cats-dynamic");
+        if (selectedLeaf) renderCategoryAds(selectedLeaf);
         }
         return;
       }
@@ -90,6 +91,7 @@
       let selectedRoot = rows.find(matchesRequestedCategory) || null;
       let selectedChild = null;
       let selectedProduct = null;
+      let selectedLeaf = null;
       const renderItems = (items, className, dataAttribute, activeId) => items.map(item =>
         '<button type="button" class="'+className+(Number(item.id)===Number(activeId)?' active':'')+'" '+dataAttribute+'="'+Number(item.id)+'">'+
         categoryVisual(item)+'<span>'+escapeHtml(item.category_name)+'</span><b aria-hidden="true">›</b></button>'
@@ -127,12 +129,41 @@
         container.innerHTML = content;
         container.classList.add("market-cats-dynamic");
       };
+      async function renderCategoryAds(category) {
+        let results = document.getElementById("categoryAdResults");
+        if (!results) { results = document.createElement("section"); results.id = "categoryAdResults"; results.className = "category-ad-results"; container.appendChild(results); }
+        results.replaceChildren();
+        const heading = document.createElement("h3"); heading.textContent = category.category_name + " — বিজ্ঞাপন"; results.appendChild(heading);
+        const status = document.createElement("p"); status.textContent = "অনুমোদিত বিজ্ঞাপন লোড হচ্ছে..."; results.appendChild(status);
+        try {
+          const response = await fetch(API_BASE + "/api/ads?marketplace_refresh=20261228-category", {headers:{"Accept":"application/json"},cache:"no-store",mode:"cors",credentials:"omit"});
+          const data = await response.json();
+          if (!response.ok || !data || data.success !== true || !Array.isArray(data.ads)) throw new Error("Ads unavailable");
+          const path = categoryPath(category);
+          const ads = data.ads.filter(ad => { const value = String(ad.category || "").trim(); return value === path || value.startsWith(path + " > "); });
+          results.replaceChildren(heading);
+          if (!ads.length) { const empty = document.createElement("p"); empty.textContent = "এই ক্যাটাগরিতে এখনো কোনো অনুমোদিত ও প্রকাশিত বিজ্ঞাপন নেই।"; results.appendChild(empty); return; }
+          const grid = document.createElement("div"); grid.className = "category-ad-grid";
+          ads.forEach(ad => {
+            const card = document.createElement("article"); card.className = "category-ad-card";
+            const imageUrl = Array.isArray(ad.images) && ad.images.length ? (ad.images[0].image_url || ad.images[0].secure_url || "") : "";
+            if (imageUrl.startsWith("https://res.cloudinary.com/") || imageUrl.startsWith("https://images.pexels.com/")) { const img = document.createElement("img"); img.src = imageUrl; img.alt = ad.title || "বিজ্ঞাপনের ছবি"; img.loading = "lazy"; card.appendChild(img); }
+            const title = document.createElement("h4"); title.textContent = ad.title || "বিজ্ঞাপন";
+            const price = document.createElement("p"); price.className = "category-ad-price"; price.textContent = ad.price === null || ad.price === undefined || ad.price === "" ? "দাম আলোচনা সাপেক্ষে" : "৳" + Number(ad.price).toLocaleString("en-BD");
+            const desc = document.createElement("p"); desc.textContent = ad.description || ""; card.append(title, price, desc);
+            if (ad.location) { const loc = document.createElement("small"); loc.textContent = "📍 " + ad.location; card.appendChild(loc); }
+            grid.appendChild(card);
+          });
+          results.appendChild(grid);
+        } catch (error) { status.textContent = "বিজ্ঞাপন লোড করা যায়নি। আবার চেষ্টা করুন।"; }
+      }
       container.addEventListener("click", event => {
         const main = event.target.closest("[data-main-category]");
         if (main) {
           selectedRoot = roots.find(root => Number(root.id) === Number(main.dataset.mainCategory)) || null;
           selectedChild = null;
           selectedProduct = null;
+          selectedLeaf = null;
           const url = new URL(window.location.href);
           if (selectedRoot) url.searchParams.set("category", String(selectedRoot.id));
           window.history.replaceState({}, "", url);
@@ -154,18 +185,17 @@
           const chosenSubcategory = (children.get(Number(selectedRoot.id)) || []).find(item => Number(item.id) === Number(sub.dataset.subCategory)) || null;
           if (!chosenSubcategory) return;
           const nestedCategories = children.get(Number(chosenSubcategory.id)) || [];
-          if (!nestedCategories.length) {
-            window.location.href = "/?market_category=" + encodeURIComponent(categoryPath(chosenSubcategory)) + "#marketplace";
-            return;
-          }
+          if (!nestedCategories.length) { selectedLeaf = chosenSubcategory; render(); return; }
           selectedChild = chosenSubcategory;
           selectedProduct = null;
+          selectedLeaf = null;
           render();
           return;
         }
         if (event.target.closest("[data-back-sub]")) {
           selectedChild = null;
           selectedProduct = null;
+          selectedLeaf = null;
           render();
           return;
         }
@@ -173,7 +203,9 @@
         if (product) {
           const chosenProductCategory = children.get(Number(selectedChild.id))?.find(item => Number(item.id) === Number(product.dataset.productCategory));
           if (!chosenProductCategory) return;
-          window.location.href = "/?market_category=" + encodeURIComponent(categoryPath(chosenProductCategory)) + "#marketplace";
+          selectedProduct = Number(chosenProductCategory.id);
+          selectedLeaf = chosenProductCategory;
+          render();
         }
       });
       render();
