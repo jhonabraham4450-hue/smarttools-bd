@@ -102,6 +102,15 @@
             '<div class="market-daraz-category-browser market-daraz-level-main">'+
               '<nav class="market-daraz-main-list" aria-label="Main categories">'+roots.map(root => '<a class="market-daraz-main-item" href="/categories.html?category='+encodeURIComponent(String(root.id))+'">'+categoryVisual(root)+'<span>'+escapeHtml(root.category_name)+'</span><b aria-hidden="true">›</b></a>').join("")+'</nav>'+
             '</div>';
+        } else if (selectedLeaf) {
+          content =
+            '<div class="market-daraz-category-browser market-daraz-level-leaf">'+
+              '<section class="market-daraz-sub-panel">'+
+                '<button type="button" class="market-daraz-back" data-back-leaf>← '+escapeHtml(selectedChild ? selectedChild.category_name : selectedRoot.category_name)+'</button>'+
+                '<h3>'+escapeHtml(selectedLeaf.category_name)+'</h3>'+
+                '<p class="market-daraz-empty">এই ক্যাটাগরির অনুমোদিত ও প্রকাশিত বিজ্ঞাপন নিচে দেখানো হবে।</p>'+
+              '</section>'+
+            '</div>';
         } else if (!selectedChild) {
           const kids = rows.filter(item => Number(item.parent_id) === Number(selectedRoot.id));
           content =
@@ -189,6 +198,12 @@
           selectedChild = chosenSubcategory;
           selectedProduct = null;
           selectedLeaf = null;
+          render();
+          return;
+        }
+        if (event.target.closest("[data-back-leaf]")) {
+          selectedLeaf = null;
+          selectedProduct = null;
           render();
           return;
         }
