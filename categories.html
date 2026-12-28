@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Browse all SmartTools BD marketplace categories.">
+  <title>All Categories — SmartTools BD</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body{background:#f5f5f5;color:#222}
+    .categories-page{max-width:1180px;margin:28px auto;padding:0 18px}
+    .categories-top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:18px}
+    .categories-top h1{font-size:clamp(23px,4vw,32px);margin:0;color:#222}
+    .categories-top p{margin:6px 0 0;color:#777;font-size:14px}
+    .categories-back{color:#e96319;text-decoration:none;font-weight:700;white-space:nowrap}
+    #marketplace{background:#fff;border:1px solid #eee;border-radius:14px;padding:20px;box-shadow:0 3px 14px #00000008}
+    #marketplace .market-cats{display:block;width:100%}
+    #marketplace .market-daraz-category-browser{display:grid;grid-template-columns:minmax(235px,29%) minmax(0,1fr);gap:0;min-height:360px;background:#fff;border:1px solid #eee;border-radius:8px;overflow:hidden;box-shadow:0 2px 10px #00000008}
+    #marketplace .market-daraz-main-list{display:flex;flex-direction:column;gap:0;padding:8px 0;background:#fff;border-right:1px solid #eee;max-height:680px;overflow-y:auto}
+    #marketplace .market-daraz-main-item{width:100%;min-height:45px;display:flex;align-items:center;gap:11px;padding:8px 15px;border:0;border-left:3px solid transparent;background:#fff;color:#444;text-align:left;font-size:14px;cursor:pointer}
+    #marketplace .market-daraz-main-item>span:not(.market-daraz-category-icon){flex:1}
+    #marketplace .market-daraz-main-item>b{font-size:22px;font-weight:400;color:#999}
+    #marketplace .market-daraz-main-item:hover,#marketplace .market-daraz-main-item.active{background:#fff6f0;border-left-color:#f57224;color:#f57224}
+    #marketplace .market-daraz-main-item.active>b{color:#f57224}
+    #marketplace .market-daraz-category-image,#marketplace .market-daraz-category-icon{width:32px;height:32px;flex:0 0 32px;object-fit:cover;border-radius:5px}
+    #marketplace .market-daraz-category-icon{display:grid;place-items:center;background:#fff0e7;color:#f57224;font-size:22px}
+    #marketplace .market-daraz-sub-panel{min-width:0;padding:22px 24px;background:#fff}
+    #marketplace .market-daraz-sub-panel>h3{margin:0 0 18px;padding:0 0 12px;border-bottom:1px solid #eee;color:#222;font-size:20px;font-weight:750}
+    #marketplace .market-daraz-sub-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 18px;align-items:start}
+    #marketplace .market-daraz-subgroup{min-width:0}
+    #marketplace .market-daraz-subtitle{display:flex;align-items:center;gap:9px;width:100%;padding:0 0 9px;border:0;background:transparent;color:#222;text-align:left;cursor:pointer}
+    #marketplace .market-daraz-subtitle b{font-size:14px;font-weight:700;overflow-wrap:anywhere}
+    #marketplace .market-daraz-subtitle:hover b,#marketplace .market-daraz-product-links button:hover{color:#f57224}
+    #marketplace .market-daraz-product-links{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-left:41px}
+    #marketplace .market-daraz-product-links button{padding:0;border:0;background:transparent;color:#666;text-align:left;font-size:13px;cursor:pointer}
+    #marketplace .market-daraz-empty{color:#888;font-size:14px}
+    @media(max-width:760px){
+      .categories-page{margin:18px auto;padding:0 10px}
+      #marketplace{padding:10px}
+      #marketplace .market-daraz-category-browser{grid-template-columns:1fr;min-height:0}
+      #marketplace .market-daraz-main-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:320px;overflow-y:auto;border-right:0;border-bottom:1px solid #eee;padding:5px}
+      #marketplace .market-daraz-main-item{min-height:48px;padding:7px 8px;font-size:12px;gap:7px;border-left:0;border-bottom:2px solid transparent}
+      #marketplace .market-daraz-sub-panel{padding:16px 12px}
+      #marketplace .market-daraz-sub-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
+      .categories-top{align-items:flex-start}
+    }
+  </style>
+</head>
+<body>
+  <main class="categories-page">
+    <header class="categories-top">
+      <div><h1>All Marketplace Categories</h1><p>আপনার প্রয়োজনীয় পণ্য বা সার্ভিসের ক্যাটাগরি বেছে নিন।</p></div>
+      <a class="categories-back" href="/">← Homepage</a>
+    </header>
+    <section id="marketplace" aria-label="Marketplace categories">
+      <div class="market-cats" aria-live="polite"><p>ক্যাটাগরি লোড হচ্ছে...</p></div>
+    </section>
+  </main>
+  <script src="marketplace-categories-home.js?v=categories-page-20261228-1"></script>
+</body>
+</html>
