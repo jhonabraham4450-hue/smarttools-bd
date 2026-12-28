@@ -332,6 +332,7 @@
         ? payload.settings.socialLinks : [];
       const byPlatform = {};
       links.forEach(item => {
+        if (item && item.enabled === false) return;
         const url = String(item && item.url || "").trim();
         if (!url) return;
         let host = "";
