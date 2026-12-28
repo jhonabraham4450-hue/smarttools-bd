@@ -686,9 +686,11 @@ function renderMarketplaceAds(ads) {
     else otherAds.push(ad);
   });
 
-  const categoriesToShow = activeMarketCategory
-    ? MARKET_MAIN_CATEGORIES.filter(category => (grouped.get(category) || []).length > 0)
-    : MARKET_MAIN_CATEGORIES;
+  // Show only categories that currently have approved ads.
+  // Empty category buttons remain available in the category filter above.
+  const categoriesToShow = MARKET_MAIN_CATEGORIES.filter(
+    category => (grouped.get(category) || []).length > 0
+  );
 
   categoriesToShow.forEach(category => {
     const section = marketElement("section", "market-category-section");
