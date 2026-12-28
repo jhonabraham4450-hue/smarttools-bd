@@ -738,3 +738,92 @@ footer p,footer>small{color:#aaa!important}
 @media(prefers-reduced-motion:no-preference){
   .btn,.tool-card,.trend-card,.market-cats>div,.ai-topic-card{transition:all .22s ease!important}
 }
+
+
+/* ===== SmartTools BD: white background + black text (Preview only) =====
+   Visual-only override; preserve existing structure and functionality. */
+:root{
+  --bg:#ffffff;
+  --panel:#ffffff;
+  --panel2:#f5f5f5;
+  --text:#111111;
+  --muted:#666666;
+  --purple:#111111;
+  --blue:#333333;
+  --border:rgba(0,0,0,.12);
+  --shadow:0 12px 32px rgba(0,0,0,.08);
+}
+html,body{background:#fff!important;color:#111!important}
+body{background:#fff!important;color:#111!important}
+.topline{background:#f5f5f5!important;color:#555!important}
+.site-header{background:rgba(255,255,255,.98)!important;border-bottom:1px solid #e5e5e5!important}
+.brand b,#mainNav,#mainNav>a:not(.btn),.hero-copy>p,.trust-row,.panel-head,.panel-foot{color:#111!important}
+.brand-mark{color:#fff!important;background:#111!important;box-shadow:none!important}
+#mainNav>a:not(.btn):hover{color:#555!important}
+.btn-primary,.auth-tab.active{background:#111!important;color:#fff!important;border-color:#111!important;box-shadow:none!important}
+.btn-primary:hover{background:#333!important;color:#fff!important}
+.btn-outline{border-color:#222!important;color:#111!important}
+.btn-outline:hover,.btn-glass:hover{border-color:#111!important;background:#f1f1f1!important;color:#111!important}
+.btn-glass{background:#fff!important;border-color:#ccc!important;color:#111!important}
+.menu-toggle{background:#fff!important;color:#111!important;border-color:#ccc!important}
+.hero{background:linear-gradient(120deg,#fff,#f5f5f5)!important;border-color:#e5e5e5!important}
+.eyebrow,.hero h1 em,.section-heading h2 em,.text-link,.tool-tag,.tool-action,.trust-row .ui-icon,.live-dot,.panel-foot strong{color:#111!important}
+.pulse{background:#111!important;box-shadow:none!important}
+.glass-panel{background:#fff!important;border-color:#ddd!important;box-shadow:0 14px 36px #0000000d!important}
+.orb-one,.orb-two{background:radial-gradient(circle,#00000008,transparent 70%)!important}
+.mini-tool,.float-chip{background:#fff!important;border-color:#ddd!important;color:#111!important}
+.mini-tool b,.mini-tool.purple>b,.mini-tool.blue>b,.mini-tool.pink>b,.mini-tool.green>b{color:#fff!important;background:#111!important}
+.float-chip .ui-icon{color:#111!important}
+.search-box,.category-tabs button,.tool-card,.zone-grid>div,.zone-grid>a,.price-card{
+  background:#fff!important;border-color:#e1e1e1!important;color:#111!important;
+}
+.search-box input,.modal input{color:#111!important}
+.search-box input::placeholder,.modal input::placeholder{color:#888!important}
+.quick-tags button{background:#f7f7f7!important;color:#333!important;border-color:#ddd!important}
+.quick-tags button:hover{border-color:#111!important;color:#111!important}
+.section-heading p,.tool-card p,.zone-grid small,.price-card p,.price-card li{color:#666!important}
+.category-tabs button{color:#333!important}
+.category-tabs button:hover,.category-tabs button.active{background:#111!important;color:#fff!important;border-color:#111!important}
+.tool-card{box-shadow:0 5px 18px #0000000a!important}
+.tool-card:hover{border-color:#999!important;box-shadow:0 12px 26px #00000012!important}
+.tool-icon,.tool-card[data-cat] .tool-icon,.tool-card[data-name] .tool-icon{color:#111!important;background:#f1f1f1!important;border:1px solid #e2e2e2!important;box-shadow:none!important;filter:none!important}
+.tool-icon .ui-icon{color:#111!important;filter:none!important}
+.trending-section,.zones{background:#fafafa!important;border-top:1px solid #eee!important;border-bottom:1px solid #eee!important}
+.trend-badge{color:#111!important;border-color:#ddd!important;background:#fff!important}
+.trend-badge .ui-icon{color:#111!important;fill:none!important;stroke:#111!important}
+.trend-card,.trend-ai,.trend-creator,.trend-career{background:#fff!important;border:1px solid #e2e2e2!important;color:#111!important}
+.trend-card>span,.trend-card h3,.trend-card p,.trend-card>b{color:#111!important}
+.trend-card:hover{border-color:#999!important;box-shadow:0 12px 26px #00000012!important}
+.pricing-section{background:#fff!important}
+.price-card.featured{background:#f7f7f7!important;border-color:#aaa!important}
+.price-card>span,.price-card>b{color:#111!important}
+.price-card .btn{background:#111!important;color:#fff!important;border-color:#111!important}
+footer{background:#f7f7f7!important;border-top:1px solid #e5e5e5!important}
+footer p,footer>small{color:#666!important}
+.footer-social-links a{color:#111!important}
+.modal{background:#fff!important;border-color:#ddd!important;color:#111!important}
+.modal label,.auth-tabs .auth-tab{color:#111!important}
+.auth-tab{background:#f5f5f5!important;border-color:#ddd!important}
+.modal input{background:#fff!important;border-color:#ccc!important}
+.modal input:focus{border-color:#111!important}
+.ai-trending-panel{background:#fff!important;border-color:#ddd!important}
+.ai-trending-heading>span,.ai-trending-heading h3,.ai-trending-heading p,.ai-topic-card b,.ai-topic-card small,.ai-trending-note{color:#111!important}
+.ai-topic-card{background:#f7f7f7!important;border-color:#ddd!important}
+.ai-topic-card:hover{background:#eee!important;border-color:#999!important}
+.market-section{background:#fff!important;color:#111!important;border-color:#e5e5e5!important}
+.market-section>.section-heading{background:#fff!important;border-bottom:1px solid #e5e5e5!important}
+.market-section>.section-heading .eyebrow,.market-section>.section-heading h2,.market-section>.section-heading h2 em,.market-section>.section-heading p{color:#111!important}
+.market-section>.section-heading #postAdBtn{background:#111!important;color:#fff!important;border-color:#111!important}
+.market-cats>div,.market-list-head,.market-ad-card,.market-note{background:#fff!important;border-color:#ddd!important;color:#111!important}
+.market-cats span,.market-cats>div:nth-child(n) span{background:#111!important;color:#fff!important}
+.market-cats b,.market-list-head h3,.market-ad-body h4,.market-note b,.market-ad-price{color:#111!important}
+.market-cats small,.market-list-head p,.market-ad-description,.market-ad-meta,.market-note p{color:#666!important}
+.market-head-actions .btn,.market-action-btn{color:#111!important;background:#fff!important;border-color:#ccc!important}
+.market-action-primary,.market-action-primary:hover,.market-contact-btn{color:#fff!important;background:#111!important;border-color:#111!important}
+.market-modal{color:#111!important;background:#fff!important;border-color:#ddd!important}
+.market-modal h3,.market-detail-title{color:#111!important}
+.market-detail-description,.market-cart-note{color:#555!important}
+.market-cart-note{background:#f5f5f5!important}
+.market-collection-item{color:#111!important;border-color:#e5e5e5!important}
+.market-empty,.market-loading,.market-error{color:#555!important;background:#fff!important;border-color:#ccc!important}
+.social-float a,.social-float .social-icon-placeholder{filter:grayscale(1)!important}
