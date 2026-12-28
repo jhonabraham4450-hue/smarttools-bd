@@ -3807,6 +3807,68 @@ if(d.success)document.getElementById('f').reset();
     }
   }
 
+  // Admin-only, idempotent seed for the approved 13-category Marketplace structure.
+  if (method === "POST" && path === "/api/admin/categories/seed-defaults") {
+    const admin = await requireAdmin(request, env);
+    if (admin.error) return admin.error;
+    try {
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS marketplace_categories (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        category_name TEXT NOT NULL,
+        parent_id INTEGER,
+        level INTEGER NOT NULL DEFAULT 1 CHECK(level BETWEEN 1 AND 3),
+        image_url TEXT NOT NULL DEFAULT '',
+        is_active INTEGER NOT NULL DEFAULT 1,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )`).run();
+      const catalog = [
+        ["Fashion", [["Men", ["Clothing","Shoes","Undergarments","Accessories"]],["Women", ["Clothing","Shoes","Undergarments","Lingerie & Sleepwear","Accessories"]],["Baby & Kids", ["Clothing","Shoes"]],["Traditional Wear", ["Saree","Salwar Kameez","Panjabi"]],["Winter Wear", ["Jackets","Sweaters","Hoodies"]],["Fashion Accessories", ["Bags","Belts","Watches","Jewellery"]],["Luggage & Travel Bags", ["Backpacks","Suitcases","Travel Bags"]]]],
+        ["Electronics", [["Mobile Phones", ["Android Phones","iPhone","Feature Phones"]],["Computers & Laptops", ["Laptops","Desktops","Monitors"]],["TV & Audio", ["Televisions","Headphones","Speakers"]],["Cameras", ["Digital Cameras","Accessories"]],["Home Appliances", ["Refrigerators","Washing Machines","Air Conditioners"]],["Mobile Accessories", ["Chargers","Cables","Cases","Power Banks"]]]],
+        ["Home & Living", [["Furniture", ["Beds","Sofas","Tables","Chairs"]],["Kitchen & Dining", ["Cookware","Dinner Sets","Kitchen Tools"]],["Home Decor", ["Lighting","Wall Decor","Curtains"]],["Bedding", ["Bedsheets","Pillows","Blankets"]],["Bathroom", ["Bathroom Accessories","Sanitary Items"]]]],
+        ["Beauty & Personal Care", [["Skincare", ["Face Wash","Moisturizers","Sunscreen"]],["Makeup", ["Face Makeup","Eye Makeup","Lip Makeup"]],["Hair Care", ["Shampoo","Conditioner","Hair Styling"]],["Personal Care", ["Body Care","Fragrance","Grooming"]]]],
+        ["Baby & Kids", [["Baby Clothing", ["Newborn Clothes","Baby Sets"]],["Baby Care", ["Diapers","Wipes","Bath Care"]],["Feeding", ["Bottles","Feeding Accessories"]],["Toys", ["Educational Toys","Soft Toys"]],["Baby Gear", ["Strollers","Car Seats"]]]],
+        ["Groceries & Daily Needs", [["Food & Grocery", ["Rice","Oil","Spices","Snacks"]],["Beverages", ["Tea","Coffee","Juice"]],["Household Essentials", ["Cleaning","Laundry","Paper Products"]]]],
+        ["Automotive & Motorcycle", [["Cars", ["Sedans","SUVs","Hatchbacks"]],["Motorcycles", ["Motorbikes","Scooters"]],["Vehicle Parts", ["Engine Parts","Tyres","Batteries"]],["Accessories", ["Helmets","Lights","Car Accessories"]]]],
+        ["Sports & Outdoor", [["Fitness", ["Exercise Equipment","Yoga"]],["Outdoor Recreation", ["Camping","Cycling","Hiking"]],["Team Sports", ["Football","Cricket","Badminton"]]]],
+        ["Books & Stationery", [["Books", ["Academic Books","Story Books","Religious Books"]],["Office Supplies", ["Paper","Files","Writing Tools"]],["Art Supplies", ["Paints","Craft Materials"]]]],
+        ["Toys & Games", [["Toys", ["Action Figures","Dolls","Building Sets"]],["Board Games", ["Family Games","Puzzles"]],["Video Games", ["Gaming Consoles","Game Accessories"]]]],
+        ["Property", [["Residential", ["Apartments","Houses","Rooms"]],["Commercial", ["Office Space","Shops","Warehouses"]],["Land", ["Residential Land","Commercial Land"]]]],
+        ["Services", [["Home Services", ["Cleaning","Repair","Painting"]],["Professional Services", ["Design","Consulting","Accounting"]],["Education & Training", ["Tutoring","Training"]],["Other Services", ["Event Services","Transport"]]]],
+        ["Jobs & Recruitment", [["Full-time Jobs", ["Office Jobs","Sales Jobs","Technical Jobs"]],["Part-time Jobs", ["Part-time","Internships"]],["Freelance & Remote", ["Remote Jobs","Freelance Projects"]],["Job Seekers", ["CV / Resume","Job Seeker Profiles"]]]]
+      ];
+      let added = 0;
+      const findOrCreate = async (name, parentId, level, sort) => {
+        let row = parentId === null
+          ? await env.DB.prepare("SELECT id FROM marketplace_categories WHERE parent_id IS NULL AND lower(category_name)=lower(?) LIMIT 1").bind(name).first()
+          : await env.DB.prepare("SELECT id FROM marketplace_categories WHERE parent_id=? AND lower(category_name)=lower(?) LIMIT 1").bind(parentId,name).first();
+        if (!row) {
+          const result = await env.DB.prepare("INSERT INTO marketplace_categories (category_name,parent_id,level,is_active,sort_order) VALUES (?,?,?,1,?)").bind(name,parentId,level,sort).run();
+          row = {id: result.meta?.last_row_id};
+          added++;
+        } else {
+          await env.DB.prepare("UPDATE marketplace_categories SET is_active=1 WHERE id=?").bind(row.id).run();
+        }
+        return Number(row.id);
+      };
+      for (let i=0;i<catalog.length;i++) {
+        const [mainName, groups] = catalog[i];
+        const mainId = await findOrCreate(mainName,null,1,(i+1)*10);
+        for (let j=0;j<groups.length;j++) {
+          const [subName, products] = groups[j];
+          const subId = await findOrCreate(subName,mainId,2,(j+1)*10);
+          for (let k=0;k<products.length;k++) await findOrCreate(products[k],subId,3,(k+1)*10);
+        }
+      }
+      const total = await env.DB.prepare("SELECT COUNT(*) AS total FROM marketplace_categories WHERE is_active=1").first();
+      return json({success:true,message:"১৩টি Main Category এবং Subcategory/Product Category প্রস্তুত হয়েছে।",added,active_total:Number(total?.total||0)});
+    } catch (error) {
+      console.error("Marketplace category seed:",String(error.message || error));
+      return json({success:false,message:"Default categories যোগ করা যায়নি। Preview database পরীক্ষা করুন।"},503);
+    }
+  }
+
   // Preview-only dynamic Marketplace category management. Categories never publish ads.
   if (path === "/api/admin/categories" && ["GET","POST","DELETE"].includes(method)) {
     const admin = await requireAdmin(request, env);
