@@ -20,24 +20,39 @@
       });
       const roots = children.get(0) || [];
       if (!roots.length) return;
-      const renderItem = (item, nested) => {
-        const id = Number(item.id);
-        const kids = children.get(id) || [];
-        const image = String(item.image_url || "").trim();
-        const visual = image
-          ? '<img class="market-dynamic-category-image" src="'+escapeHtml(image)+'" alt="" loading="lazy">'
-          : '<span class="market-dynamic-category-icon">'+icon+'</span>';
-        const subcats = kids.length ? '<div class="market-dynamic-subcategories">'+kids.map(child => {
+      let selectedRoot = roots[0];
+      const renderDetails = root => {
+        const kids = children.get(Number(root.id)) || [];
+        if (!kids.length) return '<p class="market-category-empty">এই Category-তে এখনো Subcategory যোগ করা হয়নি।</p>';
+        return kids.map(child => {
           const grand = children.get(Number(child.id)) || [];
-          return '<div class="market-dynamic-subcategory"><button type="button" data-market-category="'+escapeHtml(child.category_name)+'">'+escapeHtml(child.category_name)+'</button>'+
-            (grand.length ? '<div class="market-dynamic-product-categories">'+grand.map(last => '<button type="button" data-market-category="'+escapeHtml(last.category_name)+'">'+escapeHtml(last.category_name)+'</button>').join("")+'</div>' : '')+
-            '</div>';
-        }).join("")+'</div>' : '';
-        return '<div class="market-dynamic-category'+(nested?' nested':'')+'" role="group">'+
-          '<button class="market-dynamic-category-main" type="button" data-market-category="'+escapeHtml(item.category_name)+'">'+visual+'<b>'+escapeHtml(item.category_name)+'</b></button>'+subcats+'</div>';
+          const image = String(child.image_url || "").trim();
+          const visual = image ? '<img src="'+escapeHtml(image)+'" alt="" loading="lazy">' : '<span class="market-category-sub-icon">›</span>';
+          return '<section class="market-category-subgroup">'+
+            '<button type="button" class="market-category-subtitle" data-market-category="'+escapeHtml(child.category_name)+'">'+visual+'<b>'+escapeHtml(child.category_name)+'</b><span>›</span></button>'+
+            (grand.length ? '<div class="market-category-products">'+grand.map(last => '<button type="button" data-market-category="'+escapeHtml(last.category_name)+'">'+escapeHtml(last.category_name)+'</button>').join("")+'</div>' : '')+
+            '</section>';
+        }).join("");
       };
-      container.innerHTML = roots.map(item => renderItem(item,false)).join("");
-      container.classList.add("market-cats-dynamic");
+      const renderBrowser = () => {
+        container.innerHTML = '<div class="market-category-browser">'+
+          '<nav class="market-category-main-list" aria-label="Popular categories">'+roots.map(root =>
+            '<button type="button" class="market-category-main-item'+(Number(root.id)===Number(selectedRoot.id)?' active':'')+'" data-main-category="'+Number(root.id)+'" data-market-category="'+escapeHtml(root.category_name)+'">'+
+            '<b>'+escapeHtml(root.category_name)+'</b><span>›</span></button>'
+          ).join("")+'</nav>'+
+          '<div class="market-category-sub-panel"><h3>'+escapeHtml(selectedRoot.category_name)+'</h3>'+renderDetails(selectedRoot)+'</div>'+
+          '</div>';
+        container.classList.add("market-cats-dynamic");
+      };
+      container.addEventListener("click", event => {
+        const main = event.target.closest("[data-main-category]");
+        if (!main) return;
+        const next = roots.find(root => Number(root.id) === Number(main.dataset.mainCategory));
+        if (!next) return;
+        selectedRoot = next;
+        renderBrowser();
+      });
+      renderBrowser();
     } catch (error) {
       console.warn("Homepage categories could not be loaded; keeping default categories.", error);
     }
