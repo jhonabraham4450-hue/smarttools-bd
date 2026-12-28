@@ -3738,6 +3738,35 @@ if(d.success)document.getElementById('f').reset();
 
 
 
+  // Public active category feed for the Homepage. This is read-only and never publishes ads.
+  if (method === "GET" && path === "/api/marketplace-categories") {
+    try {
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS marketplace_categories (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        category_name TEXT NOT NULL,
+        parent_id INTEGER,
+        level INTEGER NOT NULL DEFAULT 1 CHECK(level BETWEEN 1 AND 3),
+        image_url TEXT NOT NULL DEFAULT '',
+        is_active INTEGER NOT NULL DEFAULT 1,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )`).run();
+      const result = await env.DB.prepare(`
+        SELECT c.id,c.category_name,c.parent_id,c.level,c.image_url,c.sort_order,
+               p.category_name AS parent_name
+        FROM marketplace_categories c
+        LEFT JOIN marketplace_categories p ON p.id=c.parent_id
+        WHERE c.is_active=1
+        ORDER BY c.level ASC,c.sort_order ASC,c.category_name COLLATE NOCASE ASC
+      `).all();
+      return json({success:true,categories:result.results || []});
+    } catch (error) {
+      console.error("Public Marketplace categories:",String(error.message || error));
+      return json({success:false,message:"Marketplace categories are not ready."},503);
+    }
+  }
+
   // Preview-only dynamic Marketplace category management. Categories never publish ads.
   if (path === "/api/admin/categories" && ["GET","POST","DELETE"].includes(method)) {
     const admin = await requireAdmin(request, env);
