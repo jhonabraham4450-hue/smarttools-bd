@@ -869,6 +869,51 @@ function initializeDisplayAds(){
 }
 
 
+let creatorVideosData=[];
+async function loadCreatorVideos(){
+ try{
+  const result=await api('/api/admin/creator-videos');
+  creatorVideosData=result.videos||[];
+  const body=$('creatorVideosTable');
+  if(!body)return;
+  body.innerHTML=creatorVideosData.length?creatorVideosData.map(v=>'<tr><td>'+safe(v.title)+'<br><small>'+safe(v.description||'')+'</small></td><td>'+safe(v.category)+' / '+safe(v.language)+'</td><td>'+Number(v.views||0)+'</td><td>'+(Number(v.is_active)?'Published':'Unpublished')+'</td><td><button type="button" data-creator-edit="'+v.id+'">Edit</button> <button type="button" data-creator-delete="'+v.id+'">Delete</button></td></tr>').join(''):'<tr><td colspan="5">এখনো কোনো ভিডিও যোগ করা হয়নি।</td></tr>';
+  body.querySelectorAll('[data-creator-edit]').forEach(btn=>btn.addEventListener('click',()=>fillCreatorVideo(creatorVideosData.find(v=>Number(v.id)===Number(btn.dataset.creatorEdit)))));
+  body.querySelectorAll('[data-creator-delete]').forEach(btn=>btn.addEventListener('click',async()=>{if(!confirm('এই Creator Video Hub ভিডিওটি Delete করবেন?'))return;try{await api('/api/admin/creator-videos?id='+btn.dataset.creatorDelete,{method:'DELETE'});await loadCreatorVideos();message('creatorVideosMessage','ভিডিও Delete হয়েছে।',true);}catch(e){message('creatorVideosMessage',e.message);}}));
+  message('creatorVideosMessage','ভিডিও তালিকা আপডেট হয়েছে।',true);
+ }catch(e){message('creatorVideosMessage',e.message);}
+}
+function fillCreatorVideo(video){
+ const form=$('creatorVideoForm');if(!form||!video)return;
+ ['id','title','description','category','language','media_url','is_active'].forEach(key=>{const field=form.elements.namedItem(key);if(field)field.value=key==='is_active'?String(Boolean(Number(video[key]))):(video[key]??'');});
+ message('creatorVideosMessage','Editing video #'+video.id);
+}
+async function uploadCreatorVideo(file){
+ if(!file)throw new Error('একটি ভিডিও নির্বাচন করুন।');
+ if(file.size>100*1024*1024)throw new Error('ভিডিও ১০০ MB-এর মধ্যে রাখুন।');
+ if(!['video/mp4','video/webm'].includes(file.type))throw new Error('শুধু MP4 বা WebM ভিডিও দিন।');
+ const sign=await api('/api/admin/creator-video-upload-signature',{method:'POST',body:JSON.stringify({resource_type:'video'})});
+ const data=new FormData();data.append('file',file);data.append('api_key',sign.api_key);data.append('timestamp',String(sign.timestamp));data.append('folder',sign.folder);data.append('signature',sign.signature);
+ const response=await fetch('https://api.cloudinary.com/v1_1/'+sign.cloud_name+'/video/upload',{method:'POST',body:data});
+ const uploaded=await response.json().catch(()=>({}));
+ if(!response.ok||!uploaded.secure_url)throw new Error(uploaded.error?.message||'ভিডিও Upload করা যায়নি।');
+ $('creatorVideoForm').elements.namedItem('media_url').value=uploaded.secure_url;
+ message('creatorVideoUploadMessage','Upload সফল: '+file.name,true);
+}
+function initializeCreatorVideos(){
+ const form=$('creatorVideoForm');if(!form)return;
+ $('creatorVideoFile')?.addEventListener('change',async event=>{try{await uploadCreatorVideo(event.target.files?.[0]);}catch(e){message('creatorVideoUploadMessage',e.message);}});
+ form.addEventListener('submit',async event=>{
+  event.preventDefault();
+  const payload=Object.fromEntries(new FormData(form).entries());
+  if(!payload.media_url){message('creatorVideosMessage','আগে ভিডিও Upload করুন।');return;}
+  payload.is_active=payload.is_active==='true';
+  try{const result=await api('/api/admin/creator-videos',{method:'POST',body:JSON.stringify(payload)});message('creatorVideosMessage',result.message||'ভিডিও Save হয়েছে।',true);form.reset();form.elements.namedItem('id').value='';form.elements.namedItem('media_url').value='';message('creatorVideoUploadMessage','');await loadCreatorVideos();}
+  catch(e){message('creatorVideosMessage',e.message);}
+ });
+ $('resetCreatorVideo')?.addEventListener('click',()=>{form.reset();form.elements.namedItem('id').value='';form.elements.namedItem('media_url').value='';message('creatorVideosMessage','নতুন ভিডিও যোগ করার ফর্ম প্রস্তুত।');});
+ $('refreshCreatorVideos')?.addEventListener('click',loadCreatorVideos);
+}
+
 function openPage(pageId) {
   document.querySelectorAll(".admin-page").forEach(page => {
     page.hidden = page.id !== pageId;
@@ -906,6 +951,10 @@ function openPage(pageId) {
 
   if (pageId === "homepageContentPage") {
     loadHomepageContent();
+  }
+
+  if (pageId === "creatorVideosPage") {
+    loadCreatorVideos();
   }
 }
 
@@ -1064,6 +1113,7 @@ function initializeAdmin() {
 
   initializeDisplayAds();
   initializeHomepageCMS();
+  initializeCreatorVideos();
   checkSession();
 }
 
