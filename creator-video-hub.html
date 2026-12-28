@@ -52,7 +52,7 @@ async function load(){
  try{
   const r=await fetch(API+'/api/display-ads');const data=await r.json();
   if(!r.ok||!data.success)throw new Error(data.message||'ভিডিও লোড করা যায়নি');
-  allVideos=(data.ads||[]).filter(v=>v.ad_type==='video'&&v.media_type==='video'&&v.media_url&&v.is_active!==0);
+  allVideos=(data.ads||[]).filter(v=>v.media_type==='video'&&v.media_url&&v.is_active!==0);
   render();
  }catch(e){$('count').textContent='ভিডিও লোড করা যায়নি';$('empty').hidden=false;$('empty').textContent='ভিডিও সার্ভার থেকে তথ্য পাওয়া যায়নি। Preview Worker ও Display Ads ডেটাবেস পরীক্ষা করুন।'}
 }
