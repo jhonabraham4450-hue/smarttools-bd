@@ -561,6 +561,94 @@ function marketElement(tag, className, value) {
   return element;
 }
 
+const MARKET_MAIN_CATEGORIES = [
+  "Fashion",
+  "Electronics",
+  "Home & Living",
+  "Beauty & Personal Care",
+  "Baby & Kids",
+  "Groceries & Daily Needs",
+  "Automotive & Motorcycle",
+  "Sports & Outdoor",
+  "Books & Stationery",
+  "Toys & Games",
+  "Property",
+  "Services",
+  "Jobs & Recruitment"
+];
+
+function marketCategoryKey(value) {
+  return String(value || "").trim().toLocaleLowerCase().replace(/\\s+/g, " ");
+}
+
+function marketMainCategory(ad) {
+  const parts = String(ad.category || "").split(">").map(part => part.trim()).filter(Boolean);
+  const rawRoot = parts[0] || "অন্যান্য";
+  const root = marketCategoryKey(rawRoot);
+  const second = marketCategoryKey(parts[1] || "");
+  const aliases = new Map([
+    ["fashion", "Fashion"], ["ফ্যাশন", "Fashion"], ["clothing", "Fashion"],
+    ["electronics", "Electronics"], ["mobile", "Electronics"], ["মোবাইল", "Electronics"], ["মোবাইল ও ইলেকট্রনিক্স", "Electronics"],
+    ["home & living", "Home & Living"], ["home and living", "Home & Living"], ["হোম & লিভিং", "Home & Living"],
+    ["beauty & personal care", "Beauty & Personal Care"], ["beauty", "Beauty & Personal Care"], ["বিউটি ও পার্সোনাল কেয়ার", "Beauty & Personal Care"],
+    ["baby & kids", "Baby & Kids"], ["baby", "Baby & Kids"], ["বেবি ও কিডস", "Baby & Kids"],
+    ["groceries & daily needs", "Groceries & Daily Needs"], ["groceries", "Groceries & Daily Needs"], ["গ্রোসারি ও নিত্যপ্রয়োজনীয়", "Groceries & Daily Needs"],
+    ["automotive & motorcycle", "Automotive & Motorcycle"], ["automotive", "Automotive & Motorcycle"], ["গাড়ি", "Automotive & Motorcycle"], ["গাড়ি ও মোটরসাইকেল", "Automotive & Motorcycle"],
+    ["sports & outdoor", "Sports & Outdoor"], ["sports", "Sports & Outdoor"], ["স্পোর্টস ও আউটডোর", "Sports & Outdoor"],
+    ["books & stationery", "Books & Stationery"], ["books", "Books & Stationery"], ["বই ও স্টেশনারি", "Books & Stationery"],
+    ["toys & games", "Toys & Games"], ["toys", "Toys & Games"], ["খেলনা ও গেমস", "Toys & Games"],
+    ["property", "Property"], ["প্রপার্টি", "Property"], ["জমি ও সম্পত্তি", "Property"],
+    ["services", "Services"], ["service", "Services"], ["সার্ভিস", "Services"], ["সার্ভিস ও অন্যান্য", "Services"],
+    ["jobs & recruitment", "Jobs & Recruitment"], ["jobs", "Jobs & Recruitment"], ["চাকরি", "Jobs & Recruitment"], ["চাকরি ও নিয়োগ", "Jobs & Recruitment"]
+  ]);
+  if (aliases.has(root)) return aliases.get(root);
+  // Older generic "পণ্য বিক্রি" records may include the real category as level two.
+  if (root === "পণ্য বিক্রি" || root === "products") {
+    return aliases.get(second) || "Other";
+  }
+  return "Other";
+}
+
+function createMarketplaceAdCard(ad) {
+  const card = marketElement("article", "market-ad-card");
+  const imageUrl = Array.isArray(ad.images) && ad.images.length
+    ? (ad.images[0].image_url || ad.images[0].secure_url || "")
+    : "";
+
+  if (imageUrl && (/^https:\\/\\/res\\.cloudinary\\.com\\//i.test(imageUrl) || /^https:\\/\\/images\\.pexels\\.com\\//i.test(imageUrl))) {
+    const image = document.createElement("img");
+    image.className = "market-ad-photo";
+    image.src = imageUrl;
+    image.alt = ad.title || "বিজ্ঞাপনের ছবি";
+    image.loading = "lazy";
+    card.appendChild(image);
+  } else {
+    card.appendChild(marketElement("div", "market-ad-no-photo", "ছবি দেওয়া হয়নি"));
+  }
+
+  const body = marketElement("div", "market-ad-body");
+  body.appendChild(marketElement("div", "market-ad-category", ad.category || "অন্যান্য"));
+  body.appendChild(marketElement("h4", "", ad.title || "বিজ্ঞাপন"));
+  body.appendChild(marketElement("p", "market-ad-description", ad.description || "বিস্তারিত দেওয়া হয়নি"));
+  const price = ad.price === null || ad.price === undefined || ad.price === ""
+    ? "দাম আলোচনা সাপেক্ষে"
+    : "৳" + Number(ad.price).toLocaleString("en-BD");
+  body.appendChild(marketElement("div", "market-ad-price", price));
+  if (ad.location) body.appendChild(marketElement("p", "market-ad-meta", "📍 " + ad.location));
+
+  const actions = marketElement("div", "market-card-actions");
+  const key = marketAdKey(ad);
+  actions.append(
+    marketActionButton("View Details", "details", key, "market-action-btn market-action-primary"),
+    marketActionButton("Buy Now", "buy", key, "market-action-btn market-buy-action"),
+    marketActionButton("♡", "wishlist", key, "market-action-btn market-icon-action"),
+    marketActionButton("🛒", "cart", key, "market-action-btn market-icon-action")
+  );
+  body.appendChild(actions);
+  card.appendChild(body);
+  return card;
+}
+
 function renderMarketplaceAds(ads) {
   const grid = $("#marketAdGrid");
   if (!grid) return;
@@ -572,6 +660,7 @@ function renderMarketplaceAds(ads) {
         return adCategory === activeMarketCategory || adCategory.startsWith(activeMarketCategory + " > ");
       })
     : [...ads];
+
   const term = String(document.getElementById("marketSearchInput")?.value || "").trim().toLocaleLowerCase();
   if (term) visibleAds = visibleAds.filter(ad =>
     [ad.title,ad.description,ad.category,ad.location,ad.seller_name,ad.username]
@@ -585,56 +674,55 @@ function renderMarketplaceAds(ads) {
   } else {
     visibleAds.sort((a,b) => String(b.created_at||"").localeCompare(String(a.created_at||"")));
   }
+
   const count = document.getElementById("marketResultCount");
   if (count) count.textContent = visibleAds.length + "টি পণ্য পাওয়া গেছে";
+
+  const grouped = new Map(MARKET_MAIN_CATEGORIES.map(category => [category, []]));
+  const otherAds = [];
+  visibleAds.forEach(ad => {
+    const mainCategory = marketMainCategory(ad);
+    if (grouped.has(mainCategory)) grouped.get(mainCategory).push(ad);
+    else otherAds.push(ad);
+  });
+
+  const categoriesToShow = activeMarketCategory
+    ? MARKET_MAIN_CATEGORIES.filter(category => {
+        const selected = marketCategoryKey(activeMarketCategory);
+        return marketCategoryKey(category) === selected ||
+          visibleAds.some(ad => marketCategoryKey(String(ad.category || "").split(">")[0]) === selected);
+      })
+    : MARKET_MAIN_CATEGORIES;
+
+  categoriesToShow.forEach(category => {
+    const section = marketElement("section", "market-category-section");
+    section.appendChild(marketElement("h4", "market-category-title", category));
+    const categoryGrid = marketElement("div", "market-category-grid");
+    const categoryAds = grouped.get(category) || [];
+    if (categoryAds.length) {
+      categoryAds.forEach(ad => categoryGrid.appendChild(createMarketplaceAdCard(ad)));
+    } else {
+      categoryGrid.appendChild(marketElement("p", "market-empty market-category-empty", "এই ক্যাটাগরিতে এখনো কোনো অনুমোদিত বিজ্ঞাপন নেই।"));
+    }
+    section.appendChild(categoryGrid);
+    grid.appendChild(section);
+  });
+
+  if (otherAds.length) {
+    const section = marketElement("section", "market-category-section");
+    section.appendChild(marketElement("h4", "market-category-title", "অন্যান্য"));
+    const categoryGrid = marketElement("div", "market-category-grid");
+    otherAds.forEach(ad => categoryGrid.appendChild(createMarketplaceAdCard(ad)));
+    section.appendChild(categoryGrid);
+    grid.appendChild(section);
+  }
+
   if (!visibleAds.length) {
-    grid.appendChild(marketElement("p", "market-empty",
+    grid.replaceChildren(marketElement("p", "market-empty",
       activeMarketCategory
         ? "এই ক্যাটাগরিতে এখনো কোনো অনুমোদিত বিজ্ঞাপন নেই।"
         : "এখনো কোনো বিজ্ঞাপন প্রকাশিত হয়নি। Admin অনুমোদন দিলে এখানে দেখা যাবে।"));
-    return;
   }
-
-  visibleAds.forEach(ad => {
-    const card = marketElement("article", "market-ad-card");
-    const imageUrl = Array.isArray(ad.images) && ad.images.length
-      ? (ad.images[0].image_url || ad.images[0].secure_url || "")
-      : "";
-
-    if (imageUrl && (/^https:\/\/res\.cloudinary\.com\//i.test(imageUrl) || /^https:\/\/images\.pexels\.com\//i.test(imageUrl))) {
-      const image = document.createElement("img");
-      image.className = "market-ad-photo";
-      image.src = imageUrl;
-      image.alt = ad.title || "বিজ্ঞাপনের ছবি";
-      image.loading = "lazy";
-      card.appendChild(image);
-    } else {
-      card.appendChild(marketElement("div", "market-ad-no-photo", "ছবি দেওয়া হয়নি"));
-    }
-
-    const body = marketElement("div", "market-ad-body");
-    body.appendChild(marketElement("div", "market-ad-category", ad.category || "অন্যান্য"));
-    body.appendChild(marketElement("h4", "", ad.title || "বিজ্ঞাপন"));
-    body.appendChild(marketElement("p", "market-ad-description", ad.description || "বিস্তারিত দেওয়া হয়নি"));
-
-    const price = ad.price === null || ad.price === undefined || ad.price === ""
-      ? "দাম আলোচনা সাপেক্ষে"
-      : "৳" + Number(ad.price).toLocaleString("en-BD");
-    body.appendChild(marketElement("div", "market-ad-price", price));
-    if (ad.location) body.appendChild(marketElement("p", "market-ad-meta", "📍 " + ad.location));
-
-    const actions = marketElement("div", "market-card-actions");
-    const key = marketAdKey(ad);
-    actions.append(
-      marketActionButton("View Details", "details", key, "market-action-btn market-action-primary"),
-      marketActionButton("Buy Now", "buy", key, "market-action-btn market-buy-action"),
-      marketActionButton("♡", "wishlist", key, "market-action-btn market-icon-action"),
-      marketActionButton("🛒", "cart", key, "market-action-btn market-icon-action")
-    );
-    body.appendChild(actions);
-    card.appendChild(body);
-    grid.appendChild(card);
-  });
 }
 
 async function loadMarketplaceAds() {
