@@ -3834,14 +3834,23 @@ if(d.success)document.getElementById('f').reset();
         ["Sports & Outdoor", [["Fitness", ["Exercise Equipment","Yoga"]],["Outdoor Recreation", ["Camping","Cycling","Hiking"]],["Team Sports", ["Football","Cricket","Badminton"]]]],
         ["Books & Stationery", [["Books", ["Academic Books","Story Books","Religious Books"]],["Office Supplies", ["Paper","Files","Writing Tools"]],["Art Supplies", ["Paints","Craft Materials"]]]],
         ["Toys & Games", [["Toys", ["Action Figures","Dolls","Building Sets"]],["Board Games", ["Family Games","Puzzles"]],["Video Games", ["Gaming Consoles","Game Accessories"]]]],
-        ["Property", [["Residential", ["Apartments","Houses","Rooms"]],["Commercial", ["Office Space","Shops","Warehouses"]],["Land", ["Residential Land","Commercial Land"]]]],
+        ["General Products", [["Property", ["Apartments","Houses","Rooms","Land"]],["Other Products", ["New Products","Used Products","Miscellaneous"]]]],
         ["Services", [["Home Services", ["Cleaning","Repair","Painting"]],["Professional Services", ["Design","Consulting","Accounting"]],["Education & Training", ["Tutoring","Training"]],["Other Services", ["Event Services","Transport"]]]],
         ["Jobs & Recruitment", [["Full-time Jobs", ["Office Jobs","Sales Jobs","Technical Jobs"]],["Part-time Jobs", ["Part-time","Internships"]],["Freelance & Remote", ["Remote Jobs","Freelance Projects"]],["Job Seekers", ["CV / Resume","Job Seeker Profiles"]]]]
       ];
       let added = 0;
       const findOrCreate = async (name, parentId, level, sort) => {
+        const rootAliases = {
+          "Electronics":["Mobile","মোবাইল","মোবাইল ও ইলেকট্রনিক্স"],
+          "General Products":["পণ্য বিক্রি","Ponno Bikri"],
+          "Automotive & Motorcycle":["গাড়ি","গাড়ি ও মোটরসাইকেল","Gari"],
+          "Jobs & Recruitment":["চাকরি","চাকরি ও নিয়োগ","Chakri"],
+          "Services":["সার্ভিস","সার্ভিস ও অন্যান্য","Service"]
+        };
+        const aliases = parentId === null ? [name, ...(rootAliases[name] || [])] : [name];
+        const placeholders = aliases.map(() => "lower(?)").join(",");
         let row = parentId === null
-          ? await env.DB.prepare("SELECT id FROM marketplace_categories WHERE parent_id IS NULL AND lower(category_name)=lower(?) LIMIT 1").bind(name).first()
+          ? await env.DB.prepare("SELECT id FROM marketplace_categories WHERE parent_id IS NULL AND lower(category_name) IN ("+placeholders+") LIMIT 1").bind(...aliases).first()
           : await env.DB.prepare("SELECT id FROM marketplace_categories WHERE parent_id=? AND lower(category_name)=lower(?) LIMIT 1").bind(parentId,name).first();
         if (!row) {
           const result = await env.DB.prepare("INSERT INTO marketplace_categories (category_name,parent_id,level,is_active,sort_order) VALUES (?,?,?,1,?)").bind(name,parentId,level,sort).run();
