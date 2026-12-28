@@ -131,6 +131,7 @@
           <button class="nav-btn" data-page="analyticsPage">Visitor Analytics</button>
           <button class="nav-btn" data-page="settingsPage">Settings</button>
           <button class="nav-btn" data-page="homepageContentPage">Homepage CMS</button>
+          <button class="nav-btn" data-page="creatorVideosPage">Creator Video Hub</button>
 
         </nav>
 
@@ -419,6 +420,35 @@
           </div>
         </section>
 
+
+        <section id="creatorVideosPage" class="admin-page" hidden>
+          <h3>Creator Video Hub — Manage Videos</h3>
+          <p>এই ভিডিওগুলো শুধু Creator Video Hub-এ প্রকাশিত হবে। Top Banner ও Display Ads থেকে সম্পূর্ণ আলাদা। শুধু Admin ভিডিও আপলোড ও পরিচালনা করতে পারবেন।</p>
+          <form id="creatorVideoForm">
+            <input type="hidden" name="id">
+            <div class="settings-group">
+              <label>Video Title<input name="title" maxlength="160" required placeholder="ভিডিওর নাম লিখুন"></label>
+              <label>Description<textarea name="description" rows="3" maxlength="2000" placeholder="ভিডিও সম্পর্কে লিখুন (ঐচ্ছিক)"></textarea></label>
+              <label>Category<select name="category" required>
+                <option>Education</option><option>Entertainment</option><option>Technology</option><option>Sports</option><option>Cooking</option><option>Travel</option><option>Motivation</option><option>Music</option><option>Other</option>
+              </select></label>
+              <label>Language<select name="language" required><option value="বাংলা">বাংলা</option><option value="English">English</option><option value="Hindi">Hindi</option><option value="Other">Other</option></select></label>
+              <label>Upload Video (MP4 / WebM)<input id="creatorVideoFile" type="file" accept="video/mp4,video/webm"></label>
+              <p class="settings-note">সর্বোচ্চ ১০০ MB। ভিডিও Upload হলে URL স্বয়ংক্রিয়ভাবে যুক্ত হবে।</p>
+              <input type="hidden" name="media_url">
+              <p id="creatorVideoUploadMessage" class="message" role="status"></p>
+              <label>Publish Status<select name="is_active"><option value="true">Published</option><option value="false">Unpublished</option></select></label>
+            </div>
+            <div class="settings-actions">
+              <button type="submit">Save Video</button>
+              <button type="button" class="refresh-btn" id="resetCreatorVideo">New Video / Clear</button>
+              <button type="button" class="refresh-btn" id="refreshCreatorVideos">Refresh Videos</button>
+            </div>
+            <p id="creatorVideosMessage" class="message" role="status"></p>
+          </form>
+          <h4 class="revenue-subtitle">Creator Video Hub Videos</h4>
+          <div class="table-container"><table><thead><tr><th>Video</th><th>Category / Language</th><th>Views</th><th>Status</th><th>Action</th></tr></thead><tbody id="creatorVideosTable"><tr><td colspan="5">No videos loaded.</td></tr></tbody></table></div>
+        </section>
 
         <section id="homepageContentPage" class="admin-page" hidden>
           <h3>Homepage Slider, Offers &amp; News Ticker</h3>
