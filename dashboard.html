@@ -135,15 +135,20 @@ nav button{margin:0}
 
 <form id="adForm">
 
-<label>Category</label>
-<select id="category" required>
-<option value="">Category নির্বাচন করুন</option>
-<option>পণ্য বিক্রি</option>
-<option>মোবাইল ও ইলেকট্রনিক্স</option>
-<option>গাড়ি ও মোটরসাইকেল</option>
-<option>চাকরি ও নিয়োগ</option>
-<option>সার্ভিস ও অন্যান্য</option>
+<label>Main Category</label>
+<select id="mainCategory" required>
+<option value="">Main Category নির্বাচন করুন</option>
 </select>
+<label>Subcategory</label>
+<select id="subCategory" disabled>
+<option value="">প্রথমে Main Category নির্বাচন করুন</option>
+</select>
+<label>Product Category</label>
+<select id="productCategory" disabled>
+<option value="">প্রথমে Subcategory নির্বাচন করুন</option>
+</select>
+<input type="hidden" id="category">
+<div class="info" id="selectedCategoryPath">বিজ্ঞাপনের Category নির্বাচন করুন।</div>
 
 <label>Ad Title</label>
 <input id="title" required placeholder="বিজ্ঞাপনের শিরোনাম">
@@ -332,6 +337,76 @@ async function api(path,options={}){
   return data;
 }
 
+let adCategoryRows = [];
+let adCategoryLoadPromise = null;
+
+function setCategoryOptions(select, rows, placeholder){
+  select.innerHTML = "";
+  const first = document.createElement("option");
+  first.value = "";
+  first.textContent = placeholder;
+  select.appendChild(first);
+  rows.forEach(row => {
+    const option = document.createElement("option");
+    option.value = String(row.id);
+    option.textContent = row.category_name;
+    select.appendChild(option);
+  });
+  select.disabled = rows.length === 0;
+}
+
+function updateSelectedAdCategory(){
+  const main = document.getElementById("mainCategory");
+  const sub = document.getElementById("subCategory");
+  const product = document.getElementById("productCategory");
+  const hidden = document.getElementById("category");
+  const display = document.getElementById("selectedCategoryPath");
+  const chosen = [
+    adCategoryRows.find(row => String(row.id) === main.value),
+    adCategoryRows.find(row => String(row.id) === sub.value),
+    adCategoryRows.find(row => String(row.id) === product.value)
+  ].filter(Boolean);
+  const path = chosen.map(row => row.category_name).join(" > ");
+  hidden.value = path;
+  display.textContent = path ? "নির্বাচিত Category: " + path : "বিজ্ঞাপনের Category নির্বাচন করুন।";
+}
+
+async function loadAdCategories(){
+  if(adCategoryLoadPromise) return adCategoryLoadPromise;
+  adCategoryLoadPromise = (async()=>{
+    const main = document.getElementById("mainCategory");
+    const sub = document.getElementById("subCategory");
+    const product = document.getElementById("productCategory");
+    const display = document.getElementById("selectedCategoryPath");
+    try{
+      const result = await api("/api/marketplace-categories");
+      adCategoryRows = Array.isArray(result.categories) ? result.categories : [];
+      const roots = adCategoryRows.filter(row => !row.parent_id);
+      setCategoryOptions(main, roots, "Main Category নির্বাচন করুন");
+      setCategoryOptions(sub, [], "প্রথমে Main Category নির্বাচন করুন");
+      setCategoryOptions(product, [], "প্রথমে Subcategory নির্বাচন করুন");
+      main.addEventListener("change",()=>{
+        const children = adCategoryRows.filter(row => Number(row.parent_id) === Number(main.value));
+        setCategoryOptions(sub,children,"Subcategory নির্বাচন করুন");
+        setCategoryOptions(product,[],"প্রথমে Subcategory নির্বাচন করুন");
+        updateSelectedAdCategory();
+      });
+      sub.addEventListener("change",()=>{
+        const children = adCategoryRows.filter(row => Number(row.parent_id) === Number(sub.value));
+        setCategoryOptions(product,children,"Product Category নির্বাচন করুন (ঐচ্ছিক)");
+        updateSelectedAdCategory();
+      });
+      product.addEventListener("change",updateSelectedAdCategory);
+      if(!roots.length) display.textContent="Admin Panel থেকে আগে Main Category যোগ করুন।";
+    }catch(error){
+      adCategoryLoadPromise = null;
+      display.textContent="Category লোড করা যায়নি: "+error.message;
+      throw error;
+    }
+  })();
+  return adCategoryLoadPromise;
+}
+
 function showPage(id,button){
   if(!document.getElementById(id)) return;
   if(id!==currentPage) previousPage=currentPage;
@@ -350,7 +425,7 @@ function showPage(id,button){
   if(id==="displayAds"){loadDisplayAdPackages();loadMyDisplayAdCampaigns();}
   if(id==="payments") loadPayments();
   if(id==="orders") loadOrders();
-  if(id==="post") loadPostingFeeSettings();
+  if(id==="post"){loadAdCategories().catch(()=>{});loadPostingFeeSettings();}
   if(id==="settings") loadProfile();
 }
 
