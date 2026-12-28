@@ -610,7 +610,7 @@ function marketMainCategory(ad) {
 }
 
 function createMarketplaceAdCard(ad) {
-  const card = marketElement("article", "market-ad-card");
+  const card = marketElement("article", "market-ad-card market-compact-product-card");
   const imageUrl = Array.isArray(ad.images) && ad.images.length
     ? (ad.images[0].image_url || ad.images[0].secure_url || "")
     : "";
@@ -623,26 +623,34 @@ function createMarketplaceAdCard(ad) {
     image.loading = "lazy";
     card.appendChild(image);
   } else {
-    card.appendChild(marketElement("div", "market-ad-no-photo", "ছবি দেওয়া হয়নি"));
+    card.appendChild(marketElement("div", "market-ad-no-photo", "ছবি নেই"));
   }
 
   const body = marketElement("div", "market-ad-body");
   body.appendChild(marketElement("h4", "", ad.title || "বিজ্ঞাপন"));
-  body.appendChild(marketElement("p", "market-ad-description", ad.description || "বিস্তারিত দেওয়া হয়নি"));
   const price = ad.price === null || ad.price === undefined || ad.price === ""
     ? "দাম আলোচনা সাপেক্ষে"
     : "৳" + Number(ad.price).toLocaleString("en-BD");
   body.appendChild(marketElement("div", "market-ad-price", price));
   if (ad.location) body.appendChild(marketElement("p", "market-ad-meta", "📍 " + ad.location));
 
-  const actions = marketElement("div", "market-card-actions");
+  const actions = marketElement("div", "market-card-actions market-compact-actions");
   const key = marketAdKey(ad);
-  actions.append(
-    marketActionButton("View Details", "details", key, "market-action-btn market-action-primary"),
-    marketActionButton("Buy Now", "buy", key, "market-action-btn market-buy-action"),
-    marketActionButton("♡", "wishlist", key, "market-action-btn market-icon-action"),
-    marketActionButton("🛒", "cart", key, "market-action-btn market-icon-action")
-  );
+  const eyeIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>';
+  const buyIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>';
+  const heartIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z"/></svg>';
+  const cartIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>';
+  const addCompactAction = (label, action, icon, ariaLabel, className) => {
+    const button = marketActionButton("", action, key, "market-action-btn " + className);
+    button.innerHTML = icon + (label ? '<span>' + label + '</span>' : "");
+    button.setAttribute("aria-label", ariaLabel);
+    button.title = ariaLabel;
+    actions.appendChild(button);
+  };
+  addCompactAction("Details", "details", eyeIcon, "পণ্যের বিস্তারিত", "market-compact-details");
+  addCompactAction("Buy Now", "buy", buyIcon, "এখনই কিনুন", "market-compact-buy");
+  addCompactAction("", "wishlist", heartIcon, "Wishlist-এ রাখুন", "market-icon-action market-compact-icon");
+  addCompactAction("", "cart", cartIcon, "Cart-এ যোগ করুন", "market-icon-action market-compact-icon");
   body.appendChild(actions);
   card.appendChild(body);
   return card;
