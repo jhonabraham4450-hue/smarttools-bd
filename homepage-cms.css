@@ -722,3 +722,91 @@
 /* Date displayed beneath the live Bangladesh time */
 .home-cms-ticker-clock [data-home-cms-date]{font-size:8px;font-weight:700;line-height:1.1;color:#c2cde2;letter-spacing:.2px}
 @media(max-width:600px){.home-cms-ticker-clock [data-home-cms-date]{font-size:7px}}
+
+
+/* Flash Sale: keep all offer cards in one polished horizontal row */
+.home-cms-offers .home-cms-offer-grid{
+  display:grid!important;
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;
+  grid-auto-flow:column!important;
+  grid-auto-columns: minmax(0,1fr)!important;
+  gap:14px!important;
+  width:100%!important;
+  max-width:1280px!important;
+  margin:0 auto!important;
+  align-items:stretch!important;
+}
+.home-cms-offers .home-cms-offer{
+  min-width:0!important;
+  min-height:0!important;
+  border:1px solid #f2c46d!important;
+  border-radius:14px!important;
+  background:linear-gradient(145deg,#fff 0%,#fff8ef 100%)!important;
+  box-shadow:0 7px 22px rgba(40,28,10,.09)!important;
+  overflow:hidden!important;
+  scroll-snap-align:start;
+}
+.home-cms-offers .home-cms-offer-media,
+.home-cms-offers .home-cms-offer-media .home-cms-media{
+  max-height:180px!important;
+  background:#fff!important;
+  object-fit:contain!important;
+}
+.home-cms-offers .home-cms-offer .home-cms-copy{
+  grid-template-columns:minmax(62px,24%) minmax(0,1fr)!important;
+  gap:9px!important;
+  padding:12px!important;
+  background:linear-gradient(145deg,#fff,#fff8ef)!important;
+  border:0!important;
+}
+.home-cms-offers .home-cms-offer-side{
+  border-color:#f1d69e!important;
+  background:linear-gradient(155deg,#fff1d5,#fff9ef)!important;
+  color:#9b5a08!important;
+}
+.home-cms-offers .home-cms-offer-side>strong,
+.home-cms-offers .home-cms-offer .home-cms-offer-details h3{
+  color:#242424!important;
+}
+.home-cms-offers .home-cms-offer .home-cms-offer-details p{
+  color:#666!important;
+}
+.home-cms-offers .home-cms-offer .home-cms-offer-price b{
+  color:#e66a16!important;
+}
+.home-cms-offers .home-cms-offer .home-cms-cta{
+  width:max-content!important;
+  max-width:100%!important;
+  background:linear-gradient(110deg,#f57224,#e34d12)!important;
+  border:0!important;
+  border-radius:7px!important;
+  color:#fff!important;
+}
+@media(max-width:700px){
+  .home-cms-offers{padding:16px 12px!important}
+  .home-cms-offers .home-cms-offer-grid{
+    grid-template-columns:none!important;
+    grid-auto-columns:minmax(260px,82vw)!important;
+    grid-auto-flow:column!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+    padding:2px 2px 12px!important;
+    scroll-snap-type:x mandatory;
+    overscroll-behavior-x:contain;
+    -webkit-overflow-scrolling:touch;
+  }
+  .home-cms-offers .home-cms-offer{
+    width:100%!important;
+  }
+  .home-cms-offers .home-cms-offer-media,
+  .home-cms-offers .home-cms-offer-media .home-cms-media{
+    max-height:145px!important;
+  }
+  .home-cms-offers .home-cms-offer .home-cms-copy{
+    grid-template-columns:minmax(58px,25%) minmax(0,1fr)!important;
+    gap:8px!important;
+    padding:10px!important;
+  }
+  .home-cms-offers .home-cms-offer .home-cms-offer-details h3{font-size:15px!important}
+  .home-cms-offers .home-cms-offer .home-cms-offer-details p{font-size:11px!important;line-height:1.4!important}
+}
