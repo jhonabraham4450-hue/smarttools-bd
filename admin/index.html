@@ -132,6 +132,7 @@
           <button class="nav-btn" data-page="settingsPage">Settings</button>
           <button class="nav-btn" data-page="homepageContentPage">Homepage CMS</button>
           <button class="nav-btn" data-page="creatorVideosPage">Creator Video Hub</button>
+          <button class="nav-btn" data-page="careerNewsPage">Jobs & Skills News</button>
 
         </nav>
 
@@ -633,6 +634,41 @@
             </div>
             <p id="settingsMessage" class="message" role="status">Saved settings loaded</p>
           </form>
+        </section>
+
+
+        
+        <section id="careerNewsPage" class="admin-page" hidden>
+          <h3>Jobs &amp; Skills News Management</h3>
+          <p>এখানে সংবাদ যোগ করুন। নতুন সংবাদ প্রথমে Pending থাকবে; Admin Publish না করলে ওয়েবসাইটে দেখাবে না।</p>
+          <div class="admin-card" style="margin:16px 0;padding:16px;border:1px solid #334155;border-radius:12px">
+            <h4>নতুন সংবাদ যোগ করুন</h4>
+            <form id="careerNewsForm">
+              <label>সংবাদের শিরোনাম<input name="title" maxlength="200" required placeholder="সংবাদের শিরোনাম"></label>
+              <label>সংক্ষিপ্ত সারাংশ<textarea name="summary" rows="3" maxlength="1200" placeholder="নিজস্ব ভাষায় সংক্ষিপ্ত সারাংশ লিখুন"></textarea></label>
+              <div class="form-grid">
+                <label>Source / সংবাদমাধ্যম<input name="source_name" maxlength="100" required placeholder="যেমন: Prothom Alo"></label>
+                <label>Source URL<input name="source_url" type="url" maxlength="1000" required placeholder="https://..."></label>
+                <label>Category<select name="category"><option>জাতীয়</option><option>চাকরি</option><option>শিক্ষা</option><option>প্রযুক্তি</option><option>ব্যবসা</option><option>আন্তর্জাতিক</option><option>অন্যান্য</option></select></label>
+              </div>
+              <button type="submit" id="careerNewsSaveBtn">Add News (Pending)</button>
+              <p id="careerNewsMessage" class="message" role="status"></p>
+            </form>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0">
+            <button type="button" class="refresh-btn" id="refreshCareerNews">Refresh News</button>
+            <label>Filter
+              <select id="careerNewsFilter">
+                <option value="all">All</option><option value="pending">Pending</option><option value="published">Published</option><option value="hidden">Hidden</option>
+              </select>
+            </label>
+          </div>
+          <div class="table-container">
+            <table>
+              <thead><tr><th>Title / Summary</th><th>Source</th><th>Category</th><th>Status</th><th>Action</th></tr></thead>
+              <tbody id="careerNewsTableBody"><tr><td colspan="5">সংবাদ লোড হয়নি।</td></tr></tbody>
+            </table>
+          </div>
         </section>
 
 
