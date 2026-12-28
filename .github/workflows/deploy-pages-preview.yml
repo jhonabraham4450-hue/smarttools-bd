@@ -1,0 +1,43 @@
+name: Deploy SmartTools BD Pages Preview
+
+on:
+  push:
+    branches:
+      - feature/cms-preview-isolation
+    paths:
+      - "*.html"
+      - "*.js"
+      - "*.css"
+      - "admin/**"
+      - "preview-admin/**"
+      - ".github/workflows/deploy-pages-preview.yml"
+  workflow_dispatch:
+
+jobs:
+  deploy-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Preview branch
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Prepare frontend-only deployment
+        run: |
+          mkdir -p dist
+          for file in *.html *.js *.css; do
+            [ -f "$file" ] || continue
+            [ "$file" = "worker.js" ] && continue
+            cp "$file" dist/
+          done
+          cp -R admin preview-admin dist/
+
+      - name: Deploy Preview to Cloudflare Pages
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          npx --yes wrangler@4 pages deploy dist --project-name smarttools-bd-1nk --branch feature/cms-preview-isolation
