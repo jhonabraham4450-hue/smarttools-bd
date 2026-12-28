@@ -63,13 +63,13 @@
       if (!isCategoryPage) {
         if (sidebar) {
           sidebar.innerHTML = roots.map(root =>
-            '<a href="/categories.html?category='+Number(root.id)+'" aria-label="'+escapeHtml(root.category_name)+' category">'+
+            '<a href="/categories.html?category='+encodeURIComponent(String(root.category_name || "").trim())+'" aria-label="'+escapeHtml(root.category_name)+' category">'+
             categoryVisual(root)+'<span>'+escapeHtml(root.category_name)+'</span><b aria-hidden="true">›</b></a>'
           ).join("");
         }
         if (container) {
           container.innerHTML = roots.map(root =>
-            '<a class="market-main-category-tile" href="/categories.html?category='+Number(root.id)+'" aria-label="'+escapeHtml(root.category_name)+' category">'+
+            '<a class="market-main-category-tile" href="/categories.html?category='+encodeURIComponent(String(root.category_name || "").trim())+'" aria-label="'+escapeHtml(root.category_name)+' category">'+
             categoryVisual(root)+'<b>'+escapeHtml(root.category_name)+'</b></a>'
           ).join("");
           container.classList.add("market-cats-dynamic");
@@ -77,8 +77,12 @@
         return;
       }
       if (!container) return;
-      const requestedId = Number(new URLSearchParams(window.location.search).get("category") || 0);
-      let selectedRoot = roots.find(root => Number(root.id) === requestedId) || null;
+      const requestedCategory = String(new URLSearchParams(window.location.search).get("category") || "").trim();
+      const normalizeCategory = value => String(value || "").trim().toLocaleLowerCase().replace(/[^a-z0-9]+/g, "");
+      let selectedRoot = roots.find(root =>
+        Number(root.id) === Number(requestedCategory) ||
+        normalizeCategory(root.category_name) === normalizeCategory(requestedCategory)
+      ) || null;
       let selectedChild = null;
       let selectedProduct = null;
       const renderItems = (items, className, dataAttribute, activeId) => items.map(item =>
