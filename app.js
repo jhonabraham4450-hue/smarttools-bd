@@ -578,7 +578,7 @@ const MARKET_MAIN_CATEGORIES = [
 ];
 
 function marketCategoryKey(value) {
-  return String(value || "").trim().toLocaleLowerCase().replace(/\\s+/g, " ");
+  return String(value || "").trim().toLocaleLowerCase().replace(/\s+/g, " ");
 }
 
 function marketMainCategory(ad) {
@@ -615,7 +615,7 @@ function createMarketplaceAdCard(ad) {
     ? (ad.images[0].image_url || ad.images[0].secure_url || "")
     : "";
 
-  if (imageUrl && (/^https:\\/\\/res\\.cloudinary\\.com\\//i.test(imageUrl) || /^https:\\/\\/images\\.pexels\\.com\\//i.test(imageUrl))) {
+  if (imageUrl && (/^https:\/\/res\.cloudinary\.com\//i.test(imageUrl) || /^https:\/\/images\.pexels\.com\//i.test(imageUrl))) {
     const image = document.createElement("img");
     image.className = "market-ad-photo";
     image.src = imageUrl;
