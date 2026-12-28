@@ -90,7 +90,7 @@
         if (!selectedRoot) {
           content =
             '<div class="market-daraz-category-browser market-daraz-level-main">'+
-              '<nav class="market-daraz-main-list" aria-label="Main categories">'+renderItems(roots,"market-daraz-main-item","data-main-category",0)+'</nav>'+
+              '<nav class="market-daraz-main-list" aria-label="Main categories">'+roots.map(root => '<a class="market-daraz-main-item" href="/categories.html?category='+Number(root.id)+'">'+categoryVisual(root)+'<span>'+escapeHtml(root.category_name)+'</span><b aria-hidden="true">›</b></a>').join("")+'</nav>'+
             '</div>';
         } else if (!selectedChild) {
           const kids = children.get(Number(selectedRoot.id)) || [];
