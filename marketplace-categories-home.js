@@ -63,13 +63,13 @@
       if (!isCategoryPage) {
         if (sidebar) {
           sidebar.innerHTML = roots.map(root =>
-            '<a href="/categories.html?category='+encodeURIComponent(String(root.category_name || "").trim())+'" aria-label="'+escapeHtml(root.category_name)+' category">'+
+            '<a href="/categories.html?category='+encodeURIComponent(String(root.id))+'" aria-label="'+escapeHtml(root.category_name)+' category">'+
             categoryVisual(root)+'<span>'+escapeHtml(root.category_name)+'</span><b aria-hidden="true">›</b></a>'
           ).join("");
         }
         if (container) {
           container.innerHTML = roots.map(root =>
-            '<a class="market-main-category-tile" href="/categories.html?category='+encodeURIComponent(String(root.category_name || "").trim())+'" aria-label="'+escapeHtml(root.category_name)+' category">'+
+            '<a class="market-main-category-tile" href="/categories.html?category='+encodeURIComponent(String(root.id))+'" aria-label="'+escapeHtml(root.category_name)+' category">'+
             categoryVisual(root)+'<b>'+escapeHtml(root.category_name)+'</b></a>'
           ).join("");
           container.classList.add("market-cats-dynamic");
@@ -100,7 +100,7 @@
         if (!selectedRoot) {
           content =
             '<div class="market-daraz-category-browser market-daraz-level-main">'+
-              '<nav class="market-daraz-main-list" aria-label="Main categories">'+roots.map(root => '<a class="market-daraz-main-item" href="/categories.html?category='+encodeURIComponent(String(root.category_name || "").trim())+'">'+categoryVisual(root)+'<span>'+escapeHtml(root.category_name)+'</span><b aria-hidden="true">›</b></a>').join("")+'</nav>'+
+              '<nav class="market-daraz-main-list" aria-label="Main categories">'+roots.map(root => '<a class="market-daraz-main-item" href="/categories.html?category='+encodeURIComponent(String(root.id))+'">'+categoryVisual(root)+'<span>'+escapeHtml(root.category_name)+'</span><b aria-hidden="true">›</b></a>').join("")+'</nav>'+
             '</div>';
         } else if (!selectedChild) {
           const kids = rows.filter(item => Number(item.parent_id) === Number(selectedRoot.id));
