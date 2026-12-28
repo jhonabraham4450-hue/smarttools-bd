@@ -942,3 +942,28 @@ footer p,footer>small{color:#666!important}
 @media(max-width:760px){
   #tools #toolGrid .tool-card > .tool-icon{border-radius:16px!important;box-shadow:inset 0 2px 3px #ffffff70,inset 0 -5px 9px #0005,0 5px 0 #334155,0 9px 14px #0002!important}
 }
+
+
+/* Marketplace card actions: keep both primary actions fully visible on phones. */
+.market-card-actions{
+  display:grid!important;
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) 38px 38px!important;
+  gap:7px!important;
+  align-items:stretch;
+}
+.market-card-actions .market-action-btn{
+  min-width:0;
+  width:100%;
+  white-space:nowrap;
+  padding:8px 6px;
+  font-size:11px;
+}
+.market-card-actions .market-icon-action{
+  min-width:38px;
+  width:38px;
+}
+@media(max-width:560px){
+  .market-card-actions{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 34px 34px!important;gap:5px!important}
+  .market-card-actions .market-action-btn{font-size:10px;padding:7px 3px}
+  .market-card-actions .market-icon-action{min-width:34px;width:34px}
+}
