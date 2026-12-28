@@ -4,7 +4,7 @@
   const container = document.querySelector(".market-cats");
   const sidebar = document.querySelector(".home-category-sidebar-list");
   if (!container && !sidebar) return;
-  const isCategoryPage = /(?:^|\/)categories\.html$/i.test(window.location.pathname);
+  const isCategoryPage = /(?:^|\/)(?:categories(?:\.html)?|categories\/index\.html)\/?$/i.test(window.location.pathname);
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   async function loadCategories() {
     try {
