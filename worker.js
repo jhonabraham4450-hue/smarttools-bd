@@ -3738,6 +3738,70 @@ if(d.success)document.getElementById('f').reset();
 
 
 
+  // Preview-only dynamic Marketplace category management. Categories never publish ads.
+  if (path === "/api/admin/categories" && ["GET","POST","DELETE"].includes(method)) {
+    const admin = await requireAdmin(request, env);
+    if (admin.error) return admin.error;
+    try {
+      await env.DB.prepare(`CREATE TABLE IF NOT EXISTS marketplace_categories (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        category_name TEXT NOT NULL,
+        parent_id INTEGER,
+        level INTEGER NOT NULL DEFAULT 1 CHECK(level BETWEEN 1 AND 3),
+        image_url TEXT NOT NULL DEFAULT '',
+        is_active INTEGER NOT NULL DEFAULT 1,
+        sort_order INTEGER NOT NULL DEFAULT 0,
+        created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+      )`).run();
+      if (method === "GET") {
+        const result = await env.DB.prepare(`
+          SELECT c.*, p.category_name AS parent_name
+          FROM marketplace_categories c
+          LEFT JOIN marketplace_categories p ON p.id=c.parent_id
+          ORDER BY c.level ASC, c.sort_order ASC, c.category_name COLLATE NOCASE ASC
+        `).all();
+        return json({success:true,categories:result.results || []});
+      }
+      if (method === "DELETE") {
+        const id = Number(url.searchParams.get("id"));
+        if (!Number.isInteger(id) || id < 1) return json({success:false,message:"Valid category ID required."},400);
+        const child = await env.DB.prepare("SELECT id FROM marketplace_categories WHERE parent_id=? LIMIT 1").bind(id).first();
+        if (child) return json({success:false,message:"আগে এই Category-এর Subcategory সরান বা Delete করুন।"},409);
+        await env.DB.prepare("DELETE FROM marketplace_categories WHERE id=?").bind(id).run();
+        return json({success:true,message:"Category deleted."});
+      }
+      const body = await readJson(request);
+      const id = Number(body?.id || 0);
+      const name = String(body?.category_name || "").trim().slice(0,100);
+      const parentId = body?.parent_id ? Number(body.parent_id) : null;
+      const image = String(body?.image_url || "").trim().slice(0,500);
+      const active = body?.is_active === false || body?.is_active === 0 ? 0 : 1;
+      const sort = Number.isFinite(Number(body?.sort_order)) ? Math.max(0,Math.min(9999,Number(body.sort_order))) : 0;
+      if (!name) return json({success:false,message:"Category name required."},400);
+      let level = 1;
+      if (parentId !== null) {
+        if (!Number.isInteger(parentId) || parentId < 1 || parentId === id) return json({success:false,message:"Invalid parent category."},400);
+        const parent = await env.DB.prepare("SELECT id,level FROM marketplace_categories WHERE id=?").bind(parentId).first();
+        if (!parent || Number(parent.level) >= 3) return json({success:false,message:"Select a valid parent category (maximum 3 levels)."},400);
+        level = Number(parent.level) + 1;
+      }
+      if (id) {
+        const current = await env.DB.prepare("SELECT id FROM marketplace_categories WHERE id=?").bind(id).first();
+        if (!current) return json({success:false,message:"Category not found."},404);
+        await env.DB.prepare("UPDATE marketplace_categories SET category_name=?,parent_id=?,level=?,image_url=?,is_active=?,sort_order=?,updated_at=CURRENT_TIMESTAMP WHERE id=?")
+          .bind(name,parentId,level,image,active,sort,id).run();
+      } else {
+        await env.DB.prepare("INSERT INTO marketplace_categories (category_name,parent_id,level,image_url,is_active,sort_order) VALUES (?,?,?,?,?,?)")
+          .bind(name,parentId,level,image,active,sort).run();
+      }
+      return json({success:true,message:id ? "Category updated." : "Category added."});
+    } catch (error) {
+      console.error("Marketplace category error:",String(error.message || error));
+      return json({success:false,message:"Category management is unavailable. Check Preview database migration."},503);
+    }
+  }
+
   if (method === "GET" && path === "/api/admin/users") {
 
     const result = await env.DB.prepare(
