@@ -149,7 +149,19 @@
           const data = await response.json();
           if (!response.ok || !data || data.success !== true || !Array.isArray(data.ads)) throw new Error("Ads unavailable");
           const path = categoryPath(category);
-          const ads = data.ads.filter(ad => { const value = String(ad.category || "").trim(); return value === path || value.startsWith(path + " > "); });
+          const normalizePart = value => String(value || "").trim().toLocaleLowerCase().replace(/[^a-z0-9]+/g, "");
+          const wantedParts = path.split(">").map(part => normalizePart(part)).filter(Boolean);
+          const leafName = normalizePart(category.category_name);
+          const ads = data.ads.filter(ad => {
+            const adParts = String(ad.category || "").split(">").map(part => normalizePart(part)).filter(Boolean);
+            if (!adParts.length) return false;
+            // Accept the complete category path, a shortened stored path such as
+            // "Women > Undergarments", or a legacy leaf-only value "Undergarments".
+            const pathMatches = adParts.length >= wantedParts.length &&
+              wantedParts.every((part, index) => adParts[adParts.length - wantedParts.length + index] === part);
+            const leafOnlyMatches = adParts.length === 1 && adParts[0] === leafName;
+            return pathMatches || leafOnlyMatches;
+          });
           results.replaceChildren(heading);
           if (!ads.length) { const empty = document.createElement("p"); empty.textContent = "এই ক্যাটাগরিতে এখনো কোনো অনুমোদিত ও প্রকাশিত বিজ্ঞাপন নেই।"; results.appendChild(empty); return; }
           const grid = document.createElement("div"); grid.className = "category-ad-grid";
