@@ -73,7 +73,6 @@
             categoryVisual(root)+'<b>'+escapeHtml(root.category_name)+'</b></a>'
           ).join("");
           container.classList.add("market-cats-dynamic");
-        if (selectedLeaf) renderCategoryAds(selectedLeaf);
         }
         return;
       }
@@ -128,6 +127,7 @@
         }
         container.innerHTML = content;
         container.classList.add("market-cats-dynamic");
+        if (selectedLeaf) renderCategoryAds(selectedLeaf);
       };
       async function renderCategoryAds(category) {
         let results = document.getElementById("categoryAdResults");
