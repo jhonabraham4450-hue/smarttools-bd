@@ -2822,8 +2822,11 @@ if(d.success)document.getElementById('f').reset();
   // Dedicated Creator Video Hub public feed and independent view counter.
   if (method === "GET" && path === "/api/creator-videos") {
     try {
-      const result=await env.DB.prepare("SELECT id,title,description,category,language,media_url,views,created_at FROM creator_videos WHERE is_active=1 ORDER BY id DESC LIMIT 500").all();
-      return json({success:true,videos:result.results||[]});
+      const url=new URL(request.url),page=Math.max(1,Math.floor(Number(url.searchParams.get("page"))||1)),limit=24,offset=(page-1)*limit;
+      const totalRow=await env.DB.prepare("SELECT COUNT(*) AS total FROM creator_videos WHERE is_active=1").first();
+      const total=Number(totalRow?.total||0);
+      const result=await env.DB.prepare("SELECT id,title,description,category,language,media_url,views,created_at FROM creator_videos WHERE is_active=1 ORDER BY id DESC LIMIT ? OFFSET ?").bind(limit,offset).all();
+      return json({success:true,videos:result.results||[],page,limit,total,total_pages:Math.ceil(total/limit)});
     } catch(error) {
       console.error("Creator Video Hub feed:",String(error.message||error));
       return json({success:false,message:"Creator Video Hub database is not ready. Apply its Preview migration."},503);
@@ -2962,8 +2965,11 @@ if(d.success)document.getElementById('f').reset();
   // Creator Video Hub management: isolated from Homepage CMS and Display Ads.
   if (method === "GET" && path === "/api/admin/creator-videos") {
     try {
-      const result=await env.DB.prepare("SELECT * FROM creator_videos ORDER BY id DESC LIMIT 500").all();
-      return json({success:true,videos:result.results||[]});
+      const url=new URL(request.url),page=Math.max(1,Math.floor(Number(url.searchParams.get("page"))||1)),limit=30,offset=(page-1)*limit;
+      const totalRow=await env.DB.prepare("SELECT COUNT(*) AS total FROM creator_videos").first();
+      const total=Number(totalRow?.total||0);
+      const result=await env.DB.prepare("SELECT * FROM creator_videos ORDER BY id DESC LIMIT ? OFFSET ?").bind(limit,offset).all();
+      return json({success:true,videos:result.results||[],page,limit,total,total_pages:Math.ceil(total/limit)});
     } catch(error) { return json({success:false,message:"Creator Video Hub migration is required on Preview D1."},503); }
   }
   if (method === "POST" && path === "/api/admin/creator-video-upload-signature") {
