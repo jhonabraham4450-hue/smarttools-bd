@@ -1106,3 +1106,35 @@ footer p,footer>small{color:#666!important}
   .market-category-grid .market-ad-meta{font-size:9px!important}
   .market-category-grid .market-card-actions{margin-top:3px!important}
 }
+
+
+/* Marketplace: denser product cards so more approved ads fit on screen */
+.market-category-section{margin-bottom:9px!important}
+.market-category-title{margin-bottom:5px!important;padding-bottom:4px!important;font-size:14px!important}
+.market-category-grid{gap:7px!important}
+.market-category-grid .market-ad-photo,
+.market-category-grid .market-ad-no-photo{height:88px!important;min-height:88px!important}
+.market-category-grid .market-ad-card{border-radius:8px!important}
+.market-category-grid .market-ad-body{padding:5px!important;gap:0!important}
+.market-category-grid .market-ad-category{font-size:8px!important;line-height:1.1!important}
+.market-category-grid .market-ad-body h4{font-size:11px!important;line-height:1.15!important;margin:1px 0!important}
+.market-category-grid .market-ad-description{font-size:8px!important;line-height:1.15!important;margin:0!important}
+.market-category-grid .market-ad-price{font-size:12px!important;line-height:1.1!important;margin:1px 0!important}
+.market-category-grid .market-ad-meta{font-size:8px!important;line-height:1.1!important;margin:0!important}
+.market-category-grid .market-card-actions{margin-top:3px!important;gap:3px!important}
+.market-category-grid .market-card-actions .market-action-btn{min-height:27px!important;padding:3px 2px!important;font-size:8px!important;line-height:1.1!important}
+.market-category-grid .market-card-actions .market-icon-action{min-height:27px!important}
+@media(max-width:560px){
+  .market-category-section{margin-bottom:7px!important}
+  .market-category-title{font-size:12px!important;margin-bottom:4px!important}
+  .market-category-grid{gap:6px!important}
+  .market-category-grid .market-ad-photo,
+  .market-category-grid .market-ad-no-photo{height:76px!important;min-height:76px!important}
+  .market-category-grid .market-ad-body{padding:4px!important}
+  .market-category-grid .market-ad-category{font-size:7px!important}
+  .market-category-grid .market-ad-body h4{font-size:10px!important}
+  .market-category-grid .market-ad-description{font-size:7px!important}
+  .market-category-grid .market-ad-price{font-size:11px!important}
+  .market-category-grid .market-ad-meta{font-size:7px!important}
+  .market-category-grid .market-card-actions .market-action-btn{min-height:25px!important;font-size:7px!important}
+}
