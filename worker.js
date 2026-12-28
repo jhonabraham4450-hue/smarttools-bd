@@ -3059,12 +3059,21 @@ if(d.success)document.getElementById('f').reset();
     const category = String(body?.category || "চাকরি").trim();
     const isHttps = value => { try { return new URL(value).protocol === "https:"; } catch (_) { return false; } };
     const validImage = !imageUrl || (isHttps(imageUrl) && imageUrl.startsWith("https://res.cloudinary.com/atr8qtjo/image/upload/"));
-    if (!title || title.length > 200 || summary.length > 1200 || details.length > 5000 ||
-        organization.length > 160 || !sourceName || sourceName.length > 100 || !isHttps(sourceUrl) || sourceUrl.length > 1000 ||
-        (applicationUrl && (!isHttps(applicationUrl) || applicationUrl.length > 1000)) ||
-        (deadline && !/^\\d{4}-\\d{2}-\\d{2}$/.test(deadline)) || !validImage || !category || category.length > 50) {
-      return json({ success: false, message: "শিরোনাম, Source URL এবং সঠিক তথ্য দিন।" }, 400);
-    }
+    let validationMessage = "";
+    if (!title) validationMessage = "সংবাদের শিরোনাম লিখুন।";
+    else if (title.length > 200) validationMessage = "শিরোনাম ২০০ অক্ষরের মধ্যে রাখুন।";
+    else if (summary.length > 1200) validationMessage = "সংক্ষিপ্ত সারাংশ ১২০০ অক্ষরের মধ্যে রাখুন।";
+    else if (details.length > 5000) validationMessage = "বিস্তারিত বিবরণ ৫০০০ অক্ষরের মধ্যে রাখুন।";
+    else if (organization.length > 160) validationMessage = "প্রতিষ্ঠানের নাম ১৬০ অক্ষরের মধ্যে রাখুন।";
+    else if (!sourceName) validationMessage = "Source / সংবাদমাধ্যমের নাম লিখুন।";
+    else if (sourceName.length > 100) validationMessage = "Source নাম ১০০ অক্ষরের মধ্যে রাখুন।";
+    else if (!sourceUrl || !isHttps(sourceUrl)) validationMessage = "Source URL অবশ্যই https:// দিয়ে শুরু হওয়া সঠিক লিংক হতে হবে।";
+    else if (sourceUrl.length > 1000) validationMessage = "Source URL অনেক বড়।";
+    else if (applicationUrl && (!isHttps(applicationUrl) || applicationUrl.length > 1000)) validationMessage = "আবেদনের লিংকটি https:// দিয়ে শুরু হওয়া সঠিক URL দিন।";
+    else if (deadline && !/^\\d{4}-\\d{2}-\\d{2}$/.test(deadline)) validationMessage = "আবেদনের শেষ তারিখ সঠিকভাবে নির্বাচন করুন।";
+    else if (!validImage) validationMessage = "ছবির Upload লিংক গ্রহণযোগ্য নয়। আবার Gallery থেকে Upload করুন।";
+    else if (!category || category.length > 50) validationMessage = "সঠিক Category নির্বাচন করুন।";
+    if (validationMessage) return json({ success: false, message: validationMessage }, 400);
     try {
       const result = await env.DB.prepare(
         "INSERT INTO career_news (title,summary,source_name,source_url,category,image_url,organization_name,details,application_url,deadline,status) VALUES (?,?,?,?,?,?,?,?,?,?,'pending')"
