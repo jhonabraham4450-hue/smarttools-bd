@@ -123,6 +123,7 @@
           <button class="nav-btn active" data-page="overviewPage">Overview</button>
           <button class="nav-btn" data-page="usersPage">Users</button>
           <button class="nav-btn" data-page="historyPage">Login History</button>
+          <button class="nav-btn" data-page="marketplaceCategoriesPage">Marketplace Categories</button>
           <button class="nav-btn" data-page="adsPage">Advertisements</button>
           <button class="nav-btn" data-page="displayAdsPage">Display Ads</button>
           <button class="nav-btn" data-page="ordersPage">Orders</button>
@@ -234,6 +235,22 @@
               </tbody>
             </table>
           </div>
+        </section>
+
+        <section id="marketplaceCategoriesPage" class="admin-page" hidden>
+          <h3>Marketplace Category Management</h3>
+          <p>Main Category → Subcategory → Product Category। এখানে Category যোগ বা পরিবর্তন করলে কোনো Advertisement নিজে থেকে Publish হবে না। Ads Approval আলাদা Advertisements ট্যাবেই থাকবে।</p>
+          <form id="marketplaceCategoryForm" class="settings-group">
+            <input type="hidden" name="id">
+            <label>Category Name<input name="category_name" maxlength="100" required placeholder="যেমন: Baby, Home Decoration"></label>
+            <label>Parent Category<select name="parent_id"><option value="">Main Category (কোনো Parent নেই)</option></select></label>
+            <label>Category Image URL (ঐচ্ছিক)<input name="image_url" maxlength="500" placeholder="https://..."></label>
+            <label>Display Order<input name="sort_order" type="number" min="0" max="9999" value="0"></label>
+            <label>Status<select name="is_active"><option value="1">Active</option><option value="0">Inactive</option></select></label>
+            <div class="settings-actions"><button type="submit" id="saveMarketplaceCategory">Save Category</button><button type="button" class="refresh-btn" id="cancelMarketplaceCategoryEdit">Clear / New</button><button type="button" class="refresh-btn" id="refreshMarketplaceCategories">Refresh</button></div>
+            <p id="marketplaceCategoryMessage" class="message" role="status"></p>
+          </form>
+          <div class="table-container"><table><thead><tr><th>Category</th><th>Level</th><th>Parent</th><th>Status</th><th>Order</th><th>Action</th></tr></thead><tbody id="marketplaceCategoriesBody"><tr><td colspan="6">Category load হয়নি।</td></tr></tbody></table></div>
         </section>
 
         <section id="adsPage" class="admin-page" hidden>
@@ -694,6 +711,7 @@
 
   <!-- সঠিক JavaScript ফাইলের অবস্থান -->
   <script src="/admin/admin/admin.js?v=fix-loadads-cache-20261227" defer></script>
+  <script src="/admin/marketplace-categories.js?v=20261228" defer></script>
 
 </body>
 </html>
