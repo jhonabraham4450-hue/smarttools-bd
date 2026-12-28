@@ -342,6 +342,16 @@ footer p,footer>small{color:#777!important}.footer-social-links a{color:#f57224!
 @media(max-width:420px){.market-home-category-picks{grid-template-columns:repeat(2,minmax(0,1fr))}.market-view-all-categories{min-height:50px;font-size:16px}}
 
 </style>
+
+<style id="market-main-category-strip-style">
+#marketplace .market-main-category-strip{display:flex;align-items:stretch;gap:10px;width:100%;padding:10px 2px 14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:thin}
+#marketplace .market-main-category-strip .market-main-category-tile{display:flex;flex:0 0 112px;min-height:88px;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px 8px;border:1px solid #eee;border-radius:10px;background:#fff;color:#333;text-decoration:none;text-align:center;scroll-snap-align:start;box-shadow:0 2px 8px #00000008}
+#marketplace .market-main-category-strip .market-main-category-tile:hover{border-color:#f57224;background:#fff8f3;color:#e96319}
+#marketplace .market-main-category-strip .market-main-category-tile img,#marketplace .market-main-category-strip .market-main-category-tile .market-daraz-category-icon{width:34px;height:34px;flex:0 0 34px;object-fit:cover;border-radius:7px}
+#marketplace .market-main-category-strip .market-main-category-tile .market-daraz-category-icon{display:grid;place-items:center;background:#fff0e7;color:#f57224;font-size:22px}
+#marketplace .market-main-category-strip .market-main-category-tile b{font-size:12px;line-height:1.25;font-weight:700}
+@media(max-width:520px){#marketplace .market-main-category-strip{gap:8px}#marketplace .market-main-category-strip .market-main-category-tile{flex-basis:100px;min-height:82px}}
+</style>
 </head>
 <body>
 
@@ -389,7 +399,7 @@ footer p,footer>small{color:#777!important}.footer-social-links a{color:#f57224!
 
     <section class="market-section section" id="marketplace">
       <div class="section-heading"><div><div class="eyebrow">BUY • SELL • CONNECT</div><h2>Explore <em>Marketplace</em></h2><p>নিজের পণ্য বা সার্ভিসের বিজ্ঞাপন দিন, অথবা প্রয়োজনীয় কিছু খুঁজে নিন।</p></div><button class="btn btn-primary" id="postAdBtn"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="M3 8v9l9 5 9-5V8M12 13v9" /></svg> Post an Ad</button></div>
-      <div class="market-category-compact"><div><strong>Popular Categories</strong><span>আপনার পছন্দের ক্যাটাগরি বেছে নিন</span></div><a class="market-view-all-categories" href="/categories.html">View All Categories <span aria-hidden="true">›</span></a></div><div class="market-home-category-picks" aria-label="Popular marketplace categories"><a href="/categories.html" class="market-home-category"><span class="market-home-category-icon">👗</span><b>Fashion</b></a><a href="/categories.html" class="market-home-category"><span class="market-home-category-icon">🏠</span><b>Home &amp; Living</b></a><a href="/categories.html" class="market-home-category"><span class="market-home-category-icon">📱</span><b>Electronics</b></a><a href="/categories.html" class="market-home-category"><span class="market-home-category-icon">💄</span><b>Beauty</b></a><a href="/categories.html" class="market-home-category"><span class="market-home-category-icon">🧸</span><b>Baby &amp; Kids</b></a></div>
+      <div class="market-category-compact"><div><strong>Popular Categories</strong><span>আপনার পছন্দের ক্যাটাগরি বেছে নিন</span></div><a class="market-view-all-categories" href="/categories.html">View All Categories <span aria-hidden="true">›</span></a></div><div class="market-cats market-main-category-strip" aria-label="All 13 marketplace categories" aria-live="polite"><p>ক্যাটাগরি লোড হচ্ছে...</p></div>
       </div>
       <div class="market-discovery-tools">
         <label class="market-search-box" for="marketSearchInput"><span aria-hidden="true">⌕</span><input id="marketSearchInput" type="search" placeholder="পণ্যের নাম, বিবরণ বা লোকেশন খুঁজুন..." autocomplete="off"></label>
