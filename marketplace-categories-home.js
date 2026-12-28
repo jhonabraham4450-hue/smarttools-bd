@@ -91,6 +91,7 @@
       let selectedChild = null;
       let selectedProduct = null;
       let selectedLeaf = null;
+      let adsForCurrentCategory = [];
       const renderItems = (items, className, dataAttribute, activeId) => items.map(item =>
         '<button type="button" class="'+className+(Number(item.id)===Number(activeId)?' active':'')+'" '+dataAttribute+'="'+Number(item.id)+'">'+
         categoryVisual(item)+'<span>'+escapeHtml(item.category_name)+'</span><b aria-hidden="true">›</b></button>'
@@ -138,6 +139,52 @@
         container.classList.add("market-cats-dynamic");
         if (selectedLeaf) renderCategoryAds(selectedLeaf);
       };
+      async function submitCategoryAdOrder(ad) {
+        if (!ad || !ad.id) return;
+        const buyerName = (prompt("আপনার সম্পূর্ণ নাম লিখুন:", "") || "").trim();
+        if (!buyerName) { alert("অর্ডার করতে আপনার নাম লিখতে হবে।"); return; }
+        let settings;
+        try {
+          const response = await fetch(API_BASE + "/api/public-settings", {cache:"no-store"});
+          const data = await response.json();
+          if (!response.ok || !data.success) throw new Error(data.message || "Payment settings load করা যায়নি।");
+          settings = data.settings || {};
+        } catch (error) { alert(error.message || "Payment settings load করা যায়নি।"); return; }
+        const methods = [];
+        if (settings.codEnabled !== false) methods.push({key:"cod",label:"Cash on Delivery (COD)"});
+        if (settings.bkashEnabled && settings.bkashNumber) methods.push({key:"bkash",label:"bKash"});
+        if (settings.nagadEnabled && settings.nagadNumber) methods.push({key:"nagad",label:"Nagad"});
+        if (settings.rocketEnabled && settings.rocketNumber) methods.push({key:"rocket",label:"Rocket"});
+        if (settings.bankTransferEnabled && settings.bankTransferInstructions) methods.push({key:"bank",label:"Bank Transfer"});
+        if (!methods.length) { alert("এই মুহূর্তে কোনো Payment Method চালু নেই। Admin-এর সঙ্গে যোগাযোগ করুন।"); return; }
+        const choice = prompt("Payment Method বেছে নিন:\\n" + methods.map((m,i)=>(i+1)+". "+m.label).join("\\n") + "\\n\\nনম্বর লিখুন:", "1");
+        if (choice === null) return;
+        const selected = methods[Number(choice)-1];
+        if (!selected) { alert("সঠিক Payment Method নির্বাচন করুন।"); return; }
+        const phone = prompt("আপনার যোগাযোগের মোবাইল নম্বর দিন:", "");
+        if (phone === null) return;
+        if (!/^[+0-9][0-9\\s-]{6,19}$/.test(phone.trim())) { alert("সঠিক মোবাইল নম্বর দিন।"); return; }
+        const address = prompt("পণ্য পৌঁছে দেওয়ার সম্পূর্ণ ঠিকানা লিখুন:", "");
+        if (address === null || !address.trim()) { alert("সঠিক Delivery Address দিন।"); return; }
+        const body = {items:[{ad_id:Number(ad.id),quantity:1}],buyer_name:buyerName,buyer_phone:phone.trim(),delivery_address:address.trim(),payment_method:selected.key==="cod"?"cod":"online"};
+        if (selected.key !== "cod") {
+          const info = selected.key==="bkash" ? "bKash Number: "+settings.bkashNumber : selected.key==="nagad" ? "Nagad Number: "+settings.nagadNumber : selected.key==="rocket" ? "Rocket Number: "+settings.rocketNumber : "Bank Transfer Instructions:\\n"+settings.bankTransferInstructions;
+          alert("পেমেন্ট সম্পন্ন করে নিচের তথ্য দিন।\\n"+info);
+          const payer = prompt("যে নামে পেমেন্ট করেছেন সেই নাম লিখুন:", "");
+          if (payer === null || !payer.trim()) return;
+          const payerPhone = prompt("যে নম্বর থেকে পেমেন্ট করেছেন:", "");
+          if (payerPhone === null || !/^[+0-9][0-9\\s-]{6,19}$/.test(payerPhone.trim())) { alert("সঠিক Payment Sender Number দিন।"); return; }
+          const trx = prompt("Transaction ID লিখুন:", "");
+          if (trx === null || !trx.trim()) return;
+          body.online_method=selected.key; body.payer_name=payer.trim(); body.payer_phone=payerPhone.trim(); body.transaction_id=trx.trim();
+        } else if (!confirm("COD Order Request Admin-এর কাছে পাঠাবেন? পণ্যের দাম ও Delivery Charge ডেলিভারির সময় পরিশোধ করবেন।")) return;
+        try {
+          const response = await fetch(API_BASE + "/api/orders", {method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)});
+          const data = await response.json().catch(()=>({}));
+          if (!response.ok || !data.success) throw new Error(data.message || "Order request পাঠানো যায়নি।");
+          alert("আপনার Order Request Admin-এর কাছে পাঠানো হয়েছে। Order ID: "+(data.order_number || data.order_id || "—"));
+        } catch (error) { alert(error.message || "Order request পাঠানো যায়নি।"); }
+      }
       async function renderCategoryAds(category) {
         let results = document.getElementById("categoryAdResults");
         if (!results) { results = document.createElement("section"); results.id = "categoryAdResults"; results.className = "category-ad-results"; container.appendChild(results); }
@@ -162,6 +209,7 @@
             const leafOnlyMatches = adParts.length === 1 && adParts[0] === leafName;
             return pathMatches || leafOnlyMatches;
           });
+          adsForCurrentCategory = ads;
           results.replaceChildren(heading);
           if (!ads.length) { const empty = document.createElement("p"); empty.textContent = "এই ক্যাটাগরিতে এখনো কোনো অনুমোদিত ও প্রকাশিত বিজ্ঞাপন নেই।"; results.appendChild(empty); return; }
           const grid = document.createElement("div"); grid.className = "category-ad-grid";
@@ -173,12 +221,21 @@
             const price = document.createElement("p"); price.className = "category-ad-price"; price.textContent = ad.price === null || ad.price === undefined || ad.price === "" ? "দাম আলোচনা সাপেক্ষে" : "৳" + Number(ad.price).toLocaleString("en-BD");
             const desc = document.createElement("p"); desc.textContent = ad.description || ""; card.append(title, price, desc);
             if (ad.location) { const loc = document.createElement("small"); loc.textContent = "📍 " + ad.location; card.appendChild(loc); }
+            const actions = document.createElement("div"); actions.className = "category-ad-actions";
+            const buy = document.createElement("button"); buy.type = "button"; buy.className = "category-ad-buy"; buy.textContent = "Buy Now"; buy.dataset.buyAdId = String(ad.id);
+            actions.appendChild(buy); card.appendChild(actions);
             grid.appendChild(card);
           });
           results.appendChild(grid);
         } catch (error) { status.textContent = "বিজ্ঞাপন লোড করা যায়নি। আবার চেষ্টা করুন।"; }
       }
       container.addEventListener("click", event => {
+        const buyButton = event.target.closest("[data-buy-ad-id]");
+        if (buyButton) {
+          const selectedAd = adsForCurrentCategory.find(item => Number(item.id) === Number(buyButton.dataset.buyAdId));
+          if (selectedAd) submitCategoryAdOrder(selectedAd);
+          return;
+        }
         const main = event.target.closest("[data-main-category]");
         if (main) {
           selectedRoot = roots.find(root => Number(root.id) === Number(main.dataset.mainCategory)) || null;
