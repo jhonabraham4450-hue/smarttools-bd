@@ -927,6 +927,24 @@ function initializeCreatorVideos(){
 
 let careerNewsItems = [];
 
+async function uploadCareerNewsImage(file) {
+  if (!file) return "";
+  if (!["image/jpeg","image/png","image/webp"].includes(file.type)) throw new Error("শুধু JPG, PNG বা WebP ছবি দিন।");
+  if (file.size > 10 * 1024 * 1024) throw new Error("ছবির সাইজ ১০ MB-এর মধ্যে রাখুন।");
+  const sign = await api("/api/admin/career-news-upload-signature", {method:"POST",body:JSON.stringify({})});
+  const data = new FormData();
+  data.append("file", file); data.append("api_key", sign.api_key);
+  data.append("timestamp", String(sign.timestamp)); data.append("folder", sign.folder);
+  data.append("signature", sign.signature);
+  const response = await fetch("https://api.cloudinary.com/v1_1/"+sign.cloud_name+"/image/upload",{method:"POST",body:data});
+  const uploaded = await response.json().catch(()=>({}));
+  if (!response.ok || !uploaded.secure_url) throw new Error(uploaded.error?.message || "ছবি Upload করা যায়নি।");
+  $("careerNewsForm").elements.namedItem("image_url").value = uploaded.secure_url;
+  const preview=$("careerNewsImagePreview"); if(preview){preview.src=uploaded.secure_url;preview.hidden=false;}
+  message("careerNewsUploadMessage","ছবি Upload হয়েছে: "+file.name,true);
+  return uploaded.secure_url;
+}
+
 async function loadCareerNews() {
   const body = $("careerNewsTableBody");
   if (body) body.innerHTML = '<tr><td colspan="5">লোড হচ্ছে...</td></tr>';
@@ -953,9 +971,9 @@ function renderCareerNews() {
     const status = String(item.status || "pending");
     const statusLabel = status === "published" ? "Published" : status === "hidden" ? "Hidden" : "Pending";
     return '<tr>' +
-      '<td><strong>' + safe(item.title) + '</strong><br><small>' + safe(item.summary || "") + '</small></td>' +
+      '<td>' + (item.image_url ? '<img src="'+safe(item.image_url)+'" alt="" style="width:64px;height:48px;object-fit:cover;border-radius:6px"><br>' : '') + '<strong>' + safe(item.title) + '</strong><br><small>' + safe(item.summary || "") + '</small></td>' +
       '<td><a href="' + safe(item.source_url) + '" target="_blank" rel="noopener noreferrer">' + safe(item.source_name) + '</a></td>' +
-      '<td>' + safe(item.category) + '</td>' +
+      '<td>' + safe(item.category) + (item.application_url ? '<br><a href="'+safe(item.application_url)+'" target="_blank" rel="noopener">আবেদন লিংক ↗</a>' : '') + '</td>' +
       '<td>' + statusLabel + '</td>' +
       '<td style="min-width:190px;display:flex;gap:5px;flex-wrap:wrap">' +
       (status !== "published" ? '<button type="button" data-news-action="published" data-news-id="' + item.id + '">Publish</button>' : '') +
@@ -973,14 +991,18 @@ function initializeCareerNews() {
       event.preventDefault();
       const button = $("careerNewsSaveBtn");
       const values = Object.fromEntries(new FormData(form).entries());
+      const imageFile = $("careerNewsImageFile")?.files?.[0];
       if (button) { button.disabled = true; button.textContent = "Saving..."; }
       try {
+        if (imageFile) { message("careerNewsUploadMessage","ছবি Upload হচ্ছে..."); values.image_url = await uploadCareerNewsImage(imageFile); }
         const result = await api("/api/admin/career-news", {
           method: "POST",
           body: JSON.stringify(values)
         });
         message("careerNewsMessage", result.message || "সংবাদ Pending হিসেবে যোগ হয়েছে।", true);
         form.reset();
+        const preview=$("careerNewsImagePreview"); if(preview){preview.hidden=true;preview.removeAttribute("src");}
+        message("careerNewsUploadMessage","");
         await loadCareerNews();
       } catch (error) {
         message("careerNewsMessage", error.message || "সংবাদ যোগ করা যায়নি।");
@@ -989,6 +1011,7 @@ function initializeCareerNews() {
       }
     });
   }
+  $("careerNewsImageFile")?.addEventListener("change", async event => { const file=event.target.files?.[0]; if(!file)return; try { await uploadCareerNewsImage(file); } catch(error) { message("careerNewsUploadMessage",error.message); event.target.value=""; } });
   $("refreshCareerNews")?.addEventListener("click", loadCareerNews);
   $("careerNewsFilter")?.addEventListener("change", renderCareerNews);
   $("careerNewsTableBody")?.addEventListener("click", async event => {
