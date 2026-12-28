@@ -2949,7 +2949,7 @@ if(d.success)document.getElementById('f').reset();
   if (method === "GET" && path === "/api/career-news") {
     try {
       const result = await env.DB.prepare(
-        "SELECT id,title,summary,source_name,source_url,category,published_at,created_at FROM career_news WHERE status='published' AND (expires_at IS NULL OR expires_at='' OR expires_at>datetime('now','+6 hours')) ORDER BY COALESCE(published_at,created_at) DESC,id DESC LIMIT 50"
+        "SELECT id,title,summary,source_name,source_url,category,image_url,organization_name,details,application_url,deadline,published_at,created_at FROM career_news WHERE status='published' AND (expires_at IS NULL OR expires_at='' OR expires_at>datetime('now','+6 hours')) ORDER BY COALESCE(published_at,created_at) DESC,id DESC LIMIT 50"
       ).all();
       return json({ success: true, news: result.results || [] });
     } catch (error) {
@@ -3037,31 +3037,42 @@ if(d.success)document.getElementById('f').reset();
       return json({ success: false, message: "News table is not ready. Run preview-career-news.sql in Preview D1." }, 503);
     }
   }
+  if (method === "POST" && path === "/api/admin/career-news-upload-signature") {
+    if (!env.CLOUDINARY_API_KEY || !env.CLOUDINARY_API_SECRET) return json({success:false,message:"Cloudinary upload is not configured."},503);
+    try {
+      const timestamp=Math.floor(Date.now()/1000), folder="smarttools-career-news";
+      const signature=await cloudinarySignature({folder,timestamp:String(timestamp)},env.CLOUDINARY_API_SECRET);
+      return json({success:true,cloud_name:"atr8qtjo",api_key:env.CLOUDINARY_API_KEY,timestamp,folder,signature});
+    } catch(error) { return json({success:false,message:"ছবি Upload-এর অনুমতি তৈরি করা যায়নি।"},503); }
+  }
   if (method === "POST" && path === "/api/admin/career-news") {
     const body = await readJson(request);
     const title = String(body?.title || "").trim();
     const summary = String(body?.summary || "").trim();
+    const details = String(body?.details || "").trim();
+    const organization = String(body?.organization_name || "").trim();
+    const imageUrl = String(body?.image_url || "").trim();
+    const applicationUrl = String(body?.application_url || "").trim();
+    const deadline = String(body?.deadline || "").trim();
     const sourceName = String(body?.source_name || "").trim();
     const sourceUrl = String(body?.source_url || "").trim();
-    const category = String(body?.category || "জাতীয়").trim();
-    let validUrl = false;
-    try {
-      const parsed = new URL(sourceUrl);
-      validUrl = parsed.protocol === "https:";
-    } catch (_) {}
-    if (!title || title.length > 200 || summary.length > 1200 ||
-        !sourceName || sourceName.length > 100 || !validUrl || sourceUrl.length > 1000 ||
-        !category || category.length > 50) {
-      return json({ success: false, message: "শিরোনাম, Source Name এবং সঠিক HTTPS Source URL দিন।" }, 400);
+    const category = String(body?.category || "চাকরি").trim();
+    const isHttps = value => { try { return new URL(value).protocol === "https:"; } catch (_) { return false; } };
+    const validImage = !imageUrl || (isHttps(imageUrl) && imageUrl.startsWith("https://res.cloudinary.com/atr8qtjo/image/upload/"));
+    if (!title || title.length > 200 || summary.length > 1200 || details.length > 5000 ||
+        organization.length > 160 || !sourceName || sourceName.length > 100 || !isHttps(sourceUrl) || sourceUrl.length > 1000 ||
+        (applicationUrl && (!isHttps(applicationUrl) || applicationUrl.length > 1000)) ||
+        (deadline && !/^\\d{4}-\\d{2}-\\d{2}$/.test(deadline)) || !validImage || !category || category.length > 50) {
+      return json({ success: false, message: "শিরোনাম, Source URL এবং সঠিক তথ্য দিন।" }, 400);
     }
     try {
       const result = await env.DB.prepare(
-        "INSERT INTO career_news (title,summary,source_name,source_url,category,status) VALUES (?,?,?,?,?,'pending')"
-      ).bind(title, summary, sourceName, sourceUrl, category).run();
-      return json({ success: true, message: "সংবাদ Pending হিসেবে যোগ হয়েছে।", id: Number(result.meta.last_row_id) }, 201);
+        "INSERT INTO career_news (title,summary,source_name,source_url,category,image_url,organization_name,details,application_url,deadline,status) VALUES (?,?,?,?,?,?,?,?,?,?,'pending')"
+      ).bind(title, summary, sourceName, sourceUrl, category, imageUrl, organization, details, applicationUrl, deadline).run();
+      return json({ success: true, message: "চাকরির সংবাদ Pending হিসেবে যোগ হয়েছে।", id: Number(result.meta.last_row_id) }, 201);
     } catch (error) {
       console.error("Admin career news create:", String(error.message || error));
-      return json({ success: false, message: "সংবাদ Save করা যায়নি।" }, 503);
+      return json({ success: false, message: "সংবাদ Save করা যায়নি। Preview D1 migration চালানো হয়েছে কি না দেখুন।" }, 503);
     }
   }
   if (method === "POST" && path === "/api/admin/career-news/status") {
