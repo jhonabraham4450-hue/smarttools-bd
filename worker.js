@@ -2819,6 +2819,25 @@ if(d.success)document.getElementById('f').reset();
     }
   }
 
+  // Dedicated Creator Video Hub public feed and independent view counter.
+  if (method === "GET" && path === "/api/creator-videos") {
+    try {
+      const result=await env.DB.prepare("SELECT id,title,description,category,language,media_url,views,created_at FROM creator_videos WHERE is_active=1 ORDER BY id DESC LIMIT 500").all();
+      return json({success:true,videos:result.results||[]});
+    } catch(error) {
+      console.error("Creator Video Hub feed:",String(error.message||error));
+      return json({success:false,message:"Creator Video Hub database is not ready. Apply its Preview migration."},503);
+    }
+  }
+  if (method === "POST" && path === "/api/creator-videos/event") {
+    const body=await readJson(request),id=Number(body?.video_id);
+    if(!Number.isInteger(id)||id<1)return json({success:false,message:"Valid video ID required."},400);
+    try {
+      const result=await env.DB.prepare("UPDATE creator_videos SET views=views+1 WHERE id=? AND is_active=1").bind(id).run();
+      return json({success:!!result.meta.changes});
+    } catch(error) { return json({success:false,message:"Could not record video view."},503); }
+  }
+
   if (method === "GET" && path === "/api/homepage-content") {
     try {
       const result = await env.DB.prepare(
@@ -2939,6 +2958,51 @@ if(d.success)document.getElementById('f').reset();
 
 
 
+
+  // Creator Video Hub management: isolated from Homepage CMS and Display Ads.
+  if (method === "GET" && path === "/api/admin/creator-videos") {
+    try {
+      const result=await env.DB.prepare("SELECT * FROM creator_videos ORDER BY id DESC LIMIT 500").all();
+      return json({success:true,videos:result.results||[]});
+    } catch(error) { return json({success:false,message:"Creator Video Hub migration is required on Preview D1."},503); }
+  }
+  if (method === "POST" && path === "/api/admin/creator-video-upload-signature") {
+    if(!env.CLOUDINARY_API_KEY||!env.CLOUDINARY_API_SECRET)return json({success:false,message:"Cloudinary upload is not configured."},503);
+    try {
+      const timestamp=Math.floor(Date.now()/1000),folder="smarttools-creator-video-hub";
+      const signature=await cloudinarySignature({folder,timestamp:String(timestamp)},env.CLOUDINARY_API_SECRET);
+      return json({success:true,cloud_name:"atr8qtjo",api_key:env.CLOUDINARY_API_KEY,timestamp,folder,signature,resource_type:"video"});
+    } catch(error) { return json({success:false,message:"Could not prepare Creator Video upload."},500); }
+  }
+  if (method === "POST" && path === "/api/admin/creator-videos") {
+    const body=await readJson(request),id=Number(body?.id||0);
+    const title=String(body?.title||"").trim(),description=String(body?.description||"").trim();
+    const category=String(body?.category||"Other").trim(),language=String(body?.language||"বাংলা").trim();
+    const mediaUrl=String(body?.media_url||"").trim();
+    const active=body?.is_active===false||String(body?.is_active)==="false"||String(body?.is_active)==="0"?0:1;
+    let valid=false;
+    try { const u=new URL(mediaUrl);valid=u.protocol==="https:"&&u.hostname==="res.cloudinary.com"&&u.pathname.startsWith("/atr8qtjo/video/upload/")&&u.pathname.includes("smarttools-creator-video-hub"); } catch(_) {}
+    const categories=["Education","Entertainment","Technology","Sports","Cooking","Travel","Motivation","Music","Other"];
+    const languages=["বাংলা","English","Hindi","Other"];
+    if(!title||title.length>160||description.length>2000||!categories.includes(category)||!languages.includes(language)||!valid||!Number.isInteger(id)||id<0)return json({success:false,message:"Title, Category, Language এবং Creator Video Hub-এ Upload করা MP4/WebM ভিডিও দিন।"},400);
+    try {
+      if(id) {
+        const result=await env.DB.prepare("UPDATE creator_videos SET title=?,description=?,category=?,language=?,media_url=?,is_active=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(title,description,category,language,mediaUrl,active,id).run();
+        if(!result.meta.changes)return json({success:false,message:"ভিডিওটি পাওয়া যায়নি।"},404);
+      } else {
+        await env.DB.prepare("INSERT INTO creator_videos (title,description,category,language,media_url,is_active) VALUES (?,?,?,?,?,?)").bind(title,description,category,language,mediaUrl,active).run();
+      }
+      return json({success:true,message:id?"Creator Video updated.":"Creator Video added."});
+    } catch(error) { console.error("Creator Video save:",String(error.message||error));return json({success:false,message:"Creator Video save হয়নি। Preview D1 migration চালানো হয়েছে কি না দেখুন।"},503); }
+  }
+  if (method === "DELETE" && path === "/api/admin/creator-videos") {
+    const id=Number(new URL(request.url).searchParams.get("id"));
+    if(!Number.isInteger(id)||id<1)return json({success:false,message:"Valid video ID required."},400);
+    try {
+      const result=await env.DB.prepare("DELETE FROM creator_videos WHERE id=?").bind(id).run();
+      return json({success:!!result.meta.changes,message:result.meta.changes?"Creator Video deleted.":"Video not found."},result.meta.changes?200:404);
+    } catch(error) { return json({success:false,message:"Creator Video delete হয়নি।"},503); }
+  }
 
   // Advertiser package pricing and payment/campaign approvals.
   if (method === "GET" && path === "/api/admin/display-ad-packages") {
