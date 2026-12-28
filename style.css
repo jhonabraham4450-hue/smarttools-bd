@@ -967,3 +967,43 @@ footer p,footer>small{color:#666!important}
   .market-card-actions .market-action-btn{font-size:10px;padding:7px 3px}
   .market-card-actions .market-icon-action{min-width:34px;width:34px}
 }
+
+
+/* Marketplace mobile action labels: prevent View Details / Buy Now clipping. */
+.market-card-actions{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr) 38px 38px!important;
+  align-items:stretch!important;
+}
+.market-card-actions .market-action-btn{
+  box-sizing:border-box!important;
+  display:flex!important;
+  align-items:center!important;
+  justify-content:center!important;
+  min-width:0!important;
+  min-height:42px!important;
+  height:auto!important;
+  padding:7px 5px!important;
+  line-height:1.25!important;
+  text-align:center!important;
+  white-space:normal!important;
+  overflow-wrap:anywhere!important;
+  word-break:normal!important;
+}
+@media(max-width:560px){
+  .market-card-actions{
+    grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+    gap:7px!important;
+  }
+  .market-card-actions .market-action-btn{
+    width:100%!important;
+    min-width:0!important;
+    min-height:40px!important;
+    padding:7px 4px!important;
+    font-size:12px!important;
+  }
+  .market-card-actions .market-icon-action{
+    width:100%!important;
+    min-width:0!important;
+    min-height:36px!important;
+  }
+}
