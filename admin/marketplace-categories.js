@@ -90,6 +90,18 @@
     });
     $("cancelMarketplaceCategoryEdit")?.addEventListener("click", resetForm);
     $("refreshMarketplaceCategories")?.addEventListener("click", load);
+    $("seedMarketplaceCategories")?.addEventListener("click", async event => {
+      const button = event.currentTarget;
+      if (!confirm("১৩টি Main Category এবং তাদের Subcategory ও Product Category যোগ করবেন? আগে থাকা Category বা Advertisement মুছে ফেলা হবে না।")) return;
+      button.disabled = true;
+      button.textContent = "Category যোগ হচ্ছে...";
+      try {
+        const result = await api("/api/admin/categories/seed-defaults", {method:"POST",body:"{}"});
+        message((result.message || "Default categories যোগ হয়েছে।")+" নতুন যোগ হয়েছে: "+Number(result.added||0)+"টি।", true);
+        await load();
+      } catch (error) { message(error.message); }
+      finally { button.disabled = false; button.textContent = "১৩টি Default Main Category + Subcategory যোগ করুন"; }
+    });
     $("marketplaceCategoriesBody")?.addEventListener("click", async event => {
       const edit = event.target.closest("[data-category-edit]");
       const remove = event.target.closest("[data-category-delete]");
