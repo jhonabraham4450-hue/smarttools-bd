@@ -85,9 +85,9 @@
       // Resolve from the complete API dataset, not only the displayed root list.
       // This also supports databases where top-level categories are nested under a
       // grouping row such as "Popular Categories for You".
-      let selectedRoot = roots.find(matchesRequestedCategory) ||
-        rows.find(item => matchesRequestedCategory(item) && (children.get(Number(item.id)) || []).length > 0) ||
-        rows.find(matchesRequestedCategory) || null;
+      // Resolve the clicked main category directly from the API rows.
+      // Do not depend on the root-list rendering/grouping map for navigation.
+      let selectedRoot = rows.find(matchesRequestedCategory) || null;
       let selectedChild = null;
       let selectedProduct = null;
       const renderItems = (items, className, dataAttribute, activeId) => items.map(item =>
@@ -99,10 +99,10 @@
         if (!selectedRoot) {
           content =
             '<div class="market-daraz-category-browser market-daraz-level-main">'+
-              '<nav class="market-daraz-main-list" aria-label="Main categories">'+roots.map(root => '<a class="market-daraz-main-item" href="/categories.html?category='+Number(root.id)+'">'+categoryVisual(root)+'<span>'+escapeHtml(root.category_name)+'</span><b aria-hidden="true">›</b></a>').join("")+'</nav>'+
+              '<nav class="market-daraz-main-list" aria-label="Main categories">'+roots.map(root => '<a class="market-daraz-main-item" href="/categories.html?category='+encodeURIComponent(String(root.category_name || "").trim())+'">'+categoryVisual(root)+'<span>'+escapeHtml(root.category_name)+'</span><b aria-hidden="true">›</b></a>').join("")+'</nav>'+
             '</div>';
         } else if (!selectedChild) {
-          const kids = children.get(Number(selectedRoot.id)) || [];
+          const kids = rows.filter(item => Number(item.parent_id) === Number(selectedRoot.id));
           content =
             '<div class="market-daraz-category-browser market-daraz-level-sub">'+
               '<section class="market-daraz-sub-panel">'+
