@@ -827,3 +827,12 @@ footer p,footer>small{color:#666!important}
 .market-collection-item{color:#111!important;border-color:#e5e5e5!important}
 .market-empty,.market-loading,.market-error{color:#555!important;background:#fff!important;border-color:#ccc!important}
 .social-float a,.social-float .social-icon-placeholder{filter:grayscale(1)!important}
+
+
+/* Explore Tools heading size adjustment only (Preview). */
+#tools>.section-heading h2{font-size:clamp(34px,4.2vw,40px)!important;line-height:1.2!important}
+#tools>.section-heading p{font-size:14px!important}
+@media(max-width:760px){
+  #tools>.section-heading h2{font-size:30px!important}
+  #tools>.section-heading p{font-size:13px!important}
+}
