@@ -24,6 +24,7 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding:24px 0;color:#82
 <header class="top"><a class="brand" href="/">SMARTTOOLS <b>BD</b></a><a class="back" href="/">← হোমপেজে ফিরে যান</a></header>
 <section class="hero"><div class="eyebrow">CAREER • NEWS • LEARNING</div><h1>Jobs <span style="color:#67e8f9">&</span> Skills Hub</h1><p>বাংলাদেশের চাকরি, নির্ভরযোগ্য সংবাদমাধ্যম, ক্যারিয়ার প্রস্তুতি ও নতুন দক্ষতা শেখার দরকারি রিসোর্স—একটি সুন্দর জায়গায়।</p><div class="hero-tags"><a class="tag" href="#jobs">💼 চাকরি খুঁজুন ↘</a><a class="tag" href="#news">📰 খবর পড়ুন ↘</a><a class="tag" href="#skills">🎓 দক্ষতা শিখুন ↘</a><a class="tag" href="cv-maker.html">📄 CV প্রস্তুত করুন ↗</a></div></section>
 <div class="search"><input id="hubSearch" type="search" placeholder="চাকরি, সংবাদমাধ্যম বা স্কিল খুঁজুন..."><button id="clearSearch" type="button">Clear</button></div>
+<section class="section" id="adminJobNews" hidden><div class="head"><div><div class="kicker">SMARTTOOLS BD JOB UPDATES</div><h2>📢 চাকরির বিজ্ঞপ্তি</h2><p>Admin কর্তৃক প্রকাশিত চাকরির খবর</p></div><span class="pill">Verified by Admin</span></div><div id="careerNewsFeed" class="grid"></div></section>
 <section class="section" id="news"><div class="head"><div><div class="kicker">BANGLADESH NEWS</div><h2>📰 News Portal</h2><p>বাংলাদেশের পরিচিত সংবাদমাধ্যমের সরাসরি লিংক</p></div><span class="pill">Source links</span></div>
 <div class="grid">
 <a class="card searchable" href="https://www.prothomalo.com/" target="_blank" rel="noopener"><span class="ico">🗞️</span><h3>প্রথম আলো</h3><p>জাতীয়, স্থানীয়, অর্থনীতি, খেলাধুলা ও বিশ্ব সংবাদ।</p><span class="visit">ওয়েবসাইট খুলুন ↗</span></a>
@@ -59,6 +60,18 @@ footer{border-top:1px solid var(--line);margin-top:48px;padding:24px 0;color:#82
 </div>
 <script>
 const search=document.getElementById('hubSearch'),cards=[...document.querySelectorAll('.searchable')],clear=document.getElementById('clearSearch');
+async function loadAdminJobNews(){
+ const section=document.getElementById('adminJobNews'),feed=document.getElementById('careerNewsFeed');
+ try{
+  const response=await fetch('https://smarttools-bd-cms-preview.jhonabraham4450.workers.dev/api/career-news');
+  const data=await response.json();const items=Array.isArray(data.news)?data.news:[];
+  if(!items.length)return;
+  feed.innerHTML=items.map(item=>'<article class="card searchable">'+(item.image_url?'<img src="'+escapeHtml(item.image_url)+'" alt="" loading="lazy" style="width:100%;height:170px;object-fit:cover;border-radius:12px">':'')+'<span class="pill">'+escapeHtml(item.category||'চাকরি')+'</span><h3>'+escapeHtml(item.title)+'</h3>'+(item.organization_name?'<p><b>প্রতিষ্ঠান:</b> '+escapeHtml(item.organization_name)+'</p>':'')+'<p>'+escapeHtml(item.summary||item.details||'')+'</p>'+(item.deadline?'<p><b>শেষ তারিখ:</b> '+escapeHtml(item.deadline)+'</p>':'')+(item.application_url?'<a class="visit" href="'+escapeHtml(item.application_url)+'" target="_blank" rel="noopener">আবেদন করুন ↗</a>':'')+'<a class="visit" href="'+escapeHtml(item.source_url)+'" target="_blank" rel="noopener">বিস্তারিত / Source ↗</a></article>').join('');
+  section.hidden=false;
+ }catch(error){console.warn('Career news feed unavailable',error);}
+}
+function escapeHtml(value){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+loadAdminJobNews();
 function filterCards(){const q=search.value.trim().toLowerCase();let shown=0;cards.forEach(card=>{const match=card.textContent.toLowerCase().includes(q);card.style.display=match?'flex':'none';if(match)shown++;});}
 search.addEventListener('input',filterCards);clear.addEventListener('click',()=>{search.value='';filterCards();search.focus();});
 </script>
