@@ -2229,6 +2229,46 @@ if(d.success)document.getElementById('f').reset();
 
     const category = String(body.category || "").trim();
     const title = String(body.title || "").trim();
+    // Validate new hierarchical category paths against active Preview categories.
+    // Legacy single-label categories remain accepted for backward compatibility.
+    if (category.includes(" > ")) {
+      try {
+        await env.DB.prepare(`CREATE TABLE IF NOT EXISTS marketplace_categories (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          category_name TEXT NOT NULL,
+          parent_id INTEGER,
+          level INTEGER NOT NULL DEFAULT 1 CHECK(level BETWEEN 1 AND 3),
+          image_url TEXT NOT NULL DEFAULT '',
+          is_active INTEGER NOT NULL DEFAULT 1,
+          sort_order INTEGER NOT NULL DEFAULT 0,
+          created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+          updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        )`).run();
+        const categoryRows = await env.DB.prepare(`
+          SELECT c.category_name, c.level, c.is_active,
+                 p.category_name AS parent_name, p.is_active AS parent_active,
+                 gp.category_name AS grandparent_name, gp.is_active AS grandparent_active
+          FROM marketplace_categories c
+          LEFT JOIN marketplace_categories p ON p.id=c.parent_id
+          LEFT JOIN marketplace_categories gp ON gp.id=p.parent_id
+          WHERE c.is_active=1
+        `).all();
+        const validPaths = (categoryRows.results || []).filter(row =>
+          (!row.parent_name || Number(row.parent_active) === 1) &&
+          (!row.grandparent_name || Number(row.grandparent_active) === 1)
+        ).map(row => [
+          row.grandparent_name,
+          row.parent_name,
+          row.category_name
+        ].filter(Boolean).join(" > "));
+        if (!validPaths.includes(category)) {
+          return json({success:false,message:"নির্বাচিত Category আর সক্রিয় নেই। আবার Category নির্বাচন করুন।"},400);
+        }
+      } catch (error) {
+        console.error("Ad category validation error:",String(error.message || error));
+        return json({success:false,message:"Category যাচাই করা যাচ্ছে না। পরে আবার চেষ্টা করুন।"},503);
+      }
+    }
     const description = String(body.description || "").trim();
     const price = body.price === "" || body.price === null || body.price === undefined ? null : Number(body.price);
     const location = String(body.location || "").trim();
