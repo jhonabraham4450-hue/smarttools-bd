@@ -567,7 +567,10 @@ function renderMarketplaceAds(ads) {
   grid.replaceChildren();
 
   let visibleAds = activeMarketCategory
-    ? ads.filter(ad => String(ad.category || "").trim() === activeMarketCategory)
+    ? ads.filter(ad => {
+        const adCategory = String(ad.category || "").trim();
+        return adCategory === activeMarketCategory || adCategory.startsWith(activeMarketCategory + " > ");
+      })
     : [...ads];
   const term = String(document.getElementById("marketSearchInput")?.value || "").trim().toLocaleLowerCase();
   if (term) visibleAds = visibleAds.filter(ad =>
