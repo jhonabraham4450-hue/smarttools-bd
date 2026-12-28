@@ -352,6 +352,86 @@ footer p,footer>small{color:#777!important}.footer-social-links a{color:#f57224!
 #marketplace .market-main-category-strip .market-main-category-tile b{font-size:12px;line-height:1.25;font-weight:700}
 @media(max-width:520px){#marketplace .market-main-category-strip{gap:8px}#marketplace .market-main-category-strip .market-main-category-tile{flex-basis:100px;min-height:82px}}
 </style>
+
+<style id="daraz-homepage-layout-v2">
+/* Daraz-inspired shopping homepage layout; keeps existing app sections and actions. */
+body{background:#f5f5f5!important}
+.topline{background:#f57224!important;color:#fff!important}
+.site-header{position:sticky!important;top:0!important;z-index:100!important;background:#fff!important}
+.search-wrap{max-width:1240px!important;padding:16px 18px 10px!important;margin:0 auto!important}
+.search-box{border-radius:8px!important}
+.hero{width:calc(100% - 36px)!important;max-width:1240px!important;min-height:360px!important;margin:16px auto 24px!important;padding:18px!important;display:grid!important;grid-template-columns:minmax(220px,250px) minmax(0,1.15fr) minmax(250px,.85fr)!important;gap:22px!important;align-items:stretch!important;background:#fff!important;border:1px solid #eee!important;border-radius:12px!important;box-shadow:0 3px 14px #0000000a!important}
+.home-category-sidebar{min-width:0;overflow:hidden;background:#fff;border:1px solid #eee;border-radius:9px;box-shadow:0 2px 9px #00000008}
+.home-category-sidebar h2{margin:0;padding:13px 15px;border-bottom:1px solid #eee;color:#222;font-size:15px;font-weight:800}
+.home-category-sidebar-list{display:flex;flex-direction:column;max-height:300px;overflow-y:auto}
+.home-category-sidebar-list a{display:flex;align-items:center;gap:10px;min-height:38px;padding:5px 12px;border-left:3px solid transparent;color:#444;text-decoration:none;font-size:12px;transition:background .15s,color .15s}
+.home-category-sidebar-list a:hover{background:#fff5ee;border-left-color:#f57224;color:#e96319}
+.home-category-sidebar-list a>span:not(.market-daraz-category-icon){flex:1;min-width:0}
+.home-category-sidebar-list a>b{color:#aaa;font-size:20px;font-weight:400}
+.home-category-sidebar-list .market-daraz-category-image,.home-category-sidebar-list .market-daraz-category-icon{width:25px;height:25px;flex:0 0 25px;object-fit:cover;border-radius:5px}
+.home-category-sidebar-list .market-daraz-category-icon{display:grid;place-items:center;background:#fff0e7;color:#f57224;font-size:17px}
+.home-category-sidebar-all{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-top:1px solid #eee;color:#f57224;text-decoration:none;font-size:12px;font-weight:800}
+.home-category-sidebar-all span{font-size:20px}
+.hero-copy{align-self:center;max-width:600px}
+.hero h1{font-size:clamp(29px,3.4vw,44px)!important;line-height:1.2!important}
+.hero-copy>p{font-size:14px!important;line-height:1.7!important}
+.hero-art{max-width:360px!important;min-height:300px!important;justify-self:center!important;align-self:center}
+.glass-panel{width:min(100%,330px)!important;padding:16px!important}
+.mini-tool{min-height:96px!important}
+.market-section{max-width:1240px!important;margin:20px auto!important;width:calc(100% - 36px)!important;padding:24px!important}
+.market-category-compact{margin-top:4px!important}
+.market-category-compact strong{font-size:17px!important}
+.market-view-all-categories{min-height:46px!important;font-size:14px!important;padding:11px 16px!important}
+.market-list-head{border-radius:10px!important}
+.market-list-head h3{font-size:22px!important}
+.market-ad-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}
+.market-ad-card{overflow:hidden!important;border-radius:10px!important;background:#fff!important}
+.market-ad-photo{width:100%!important;height:175px!important;object-fit:cover!important}
+.market-ad-body{padding:12px!important}
+.market-ad-body h4{font-size:14px!important;line-height:1.4!important}
+.market-ad-price{font-size:17px!important;font-weight:800!important}
+.home-cms-offers{background:#fff7f1!important;padding:22px clamp(14px,4vw,42px)!important;border-block:1px solid #f1e1d7!important}
+.home-cms-offers h2{color:#222!important;font-size:22px!important;font-weight:850!important}
+.home-cms-offer{background:#fff!important;border:1px solid #eee!important;border-radius:11px!important;box-shadow:0 3px 12px #0000000a!important}
+.home-cms-offer h3{color:#222!important}
+.home-cms-offer p{color:#666!important}
+.home-cms-offer-side{background:#fff0e7!important;border-color:#f4d5c3!important;color:#d95d17!important}
+.home-cms-offer-side>strong{color:#222!important}
+.home-cms-offer-countdown{color:#d94f00!important;font-weight:800!important}
+@media(max-width:1020px){
+ .hero{grid-template-columns:minmax(205px,230px) minmax(0,1fr)!important}
+ .hero-art{display:none!important}
+ .home-category-sidebar-list{max-height:330px}
+ .market-ad-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:760px){
+ .search-wrap{padding:12px 10px 8px!important}
+ .hero{width:calc(100% - 20px)!important;margin:10px auto 16px!important;padding:10px!important;grid-template-columns:1fr!important;gap:12px!important}
+ .home-category-sidebar{order:0}
+ .home-category-sidebar-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:220px;overflow-y:auto}
+ .home-category-sidebar-list a{min-height:39px;padding:5px 7px;font-size:11px;gap:6px}
+ .home-category-sidebar-list a>b{font-size:17px}
+ .home-category-sidebar h2{padding:10px 12px;font-size:14px}
+ .home-category-sidebar-all{padding:9px 12px}
+ .hero-copy{order:1;padding:8px 6px 0}
+ .hero-art{display:grid!important;order:2;min-height:260px!important;width:100%;max-width:360px!important}
+ .hero h1{font-size:30px!important}
+ .hero-copy>p{font-size:13px!important}
+ .market-section{width:calc(100% - 20px)!important;margin:14px auto!important;padding:14px 10px!important}
+ .market-ad-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ .market-ad-photo{height:130px!important}
+ .market-ad-body{padding:9px!important}
+ .market-ad-body h4{font-size:12px!important}
+ .market-ad-price{font-size:15px!important}
+ .home-cms-offers{padding:16px 10px!important}
+}
+@media(max-width:390px){
+ .home-category-sidebar-list a{font-size:10px;gap:5px}
+ .market-ad-grid{gap:7px!important}
+ .market-ad-photo{height:112px!important}
+}
+</style>
+
 </head>
 <body>
 
@@ -368,7 +448,13 @@ footer p,footer>small{color:#777!important}.footer-social-links a{color:#f57224!
   </header>
 
   <main>
+    <section class="search-wrap">
+      <div class="search-box"><span><svg class="ui-icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg></span><input id="siteSearch" placeholder="কোন Tool বা পণ্য খুঁজছেন? Search tools, AI, products..."><button class="btn btn-primary" id="searchBtn">Search</button></div>
+      <div class="quick-tags"><span>Popular:</span><button data-search="PDF to Word">PDF to Word</button><button data-search="Background Remover">Background Remover</button><button data-search="AI Writing Studio">AI Writing Studio</button><button data-search="QR Code">QR Code</button></div>
+    </section>
+
     <section class="hero">
+      <aside class="home-category-sidebar" aria-label="Shop by category"><h2>Shop by Category</h2><nav class="home-category-sidebar-list"><p>ক্যাটাগরি লোড হচ্ছে...</p></nav><a href="/categories.html" class="home-category-sidebar-all">View All Categories <span aria-hidden="true">›</span></a></aside>
       <div class="hero-copy">
         <div class="eyebrow"><span class="pulse"></span> YOUR EVERYDAY DIGITAL PLATFORM</div>
         <h1>এক জায়গায় সব <em>Smart Tools</em></h1>
@@ -392,10 +478,6 @@ footer p,footer>small{color:#777!important}.footer-social-links a{color:#f57224!
       </div>
     </section>
 
-    <section class="search-wrap">
-      <div class="search-box"><span><svg class="ui-icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg></span><input id="siteSearch" placeholder="কোন Tool বা পণ্য খুঁজছেন? Search tools, AI, products..."><button class="btn btn-primary" id="searchBtn">Search</button></div>
-      <div class="quick-tags"><span>Popular:</span><button data-search="PDF to Word">PDF to Word</button><button data-search="Background Remover">Background Remover</button><button data-search="AI Writing Studio">AI Writing Studio</button><button data-search="QR Code">QR Code</button></div>
-    </section>
 
     <section class="market-section section" id="marketplace">
       <div class="section-heading"><div><div class="eyebrow">BUY • SELL • CONNECT</div><h2>Explore <em>Marketplace</em></h2><p>নিজের পণ্য বা সার্ভিসের বিজ্ঞাপন দিন, অথবা প্রয়োজনীয় কিছু খুঁজে নিন।</p></div><button class="btn btn-primary" id="postAdBtn"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="M3 8v9l9 5 9-5V8M12 13v9" /></svg> Post an Ad</button></div>
@@ -406,7 +488,7 @@ footer p,footer>small{color:#777!important}.footer-social-links a{color:#f57224!
         <label class="market-sort-box" for="marketSortSelect"><span>Sort:</span><select id="marketSortSelect"><option value="newest">নতুন আগে</option><option value="price-low">দাম: কম থেকে বেশি</option><option value="price-high">দাম: বেশি থেকে কম</option></select></label>
       </div>
       <div class="market-list-head">
-        <div><h3>প্রকাশিত পণ্য ও বিজ্ঞাপন</h3><p><span id="marketResultCount">পণ্য লোড হচ্ছে...</span> · বিস্তারিত দেখুন, Wishlist-এ রাখুন অথবা Cart-এ যোগ করুন।</p></div>
+        <div><h3>Just For You</h3><p><span id="marketResultCount">পণ্য লোড হচ্ছে...</span> · নতুন পণ্য ও বিজ্ঞাপন দেখুন।</p></div>
         <div class="market-head-actions">
           <button class="btn btn-outline" type="button" id="marketWishlistBtn">♡ Wishlist <span id="marketWishlistCount">0</span></button>
           <button class="btn btn-outline" type="button" id="marketCartBtn">🛒 Cart <span id="marketCartCount">0</span></button>
