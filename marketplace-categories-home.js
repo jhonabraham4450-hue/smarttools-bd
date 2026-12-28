@@ -42,13 +42,16 @@
         }).join("");
       };
       const renderBrowser = () => {
-        container.innerHTML = '<div class="market-category-browser">'+
-          '<nav class="market-category-main-list" aria-label="Popular categories">'+roots.map(root =>
-            '<button type="button" class="market-category-main-item'+(Number(root.id)===Number(selectedRoot.id)?' active':'')+'" data-main-category="'+Number(root.id)+'" data-market-category="'+escapeHtml(root.category_name)+'">'+
-            '<b>'+escapeHtml(root.category_name)+'</b><span>›</span></button>'
-          ).join("")+'</nav>'+
-          '<div class="market-category-sub-panel"><h3>'+escapeHtml(selectedRoot.category_name)+'</h3>'+renderDetails(selectedRoot)+'</div>'+
-          '</div>';
+        const tileMarkup = roots.map(root => {
+          const image = String(root.image_url || "").trim();
+          const visual = image
+            ? '<img src="'+escapeHtml(image)+'" alt="" loading="lazy">'
+            : '<span class="market-category-tile-symbol" aria-hidden="true">✦</span>';
+          return '<button type="button" class="market-category-tile'+(Number(root.id)===Number(selectedRoot.id)?' active':'')+'" data-main-category="'+Number(root.id)+'" data-market-category="'+escapeHtml(root.category_name)+'">'+
+            visual+'<b>'+escapeHtml(root.category_name)+'</b></button>';
+        }).join("");
+        container.innerHTML = '<div class="market-category-tile-row" aria-label="Popular categories">'+tileMarkup+'</div>'+
+          '<div class="market-category-sub-panel"><h3>'+escapeHtml(selectedRoot.category_name)+'</h3>'+renderDetails(selectedRoot)+'</div>';
         container.classList.add("market-cats-dynamic");
       };
       container.addEventListener("click", event => {
