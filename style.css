@@ -885,3 +885,14 @@ footer p,footer>small{color:#666!important}
     width:42px!important;min-width:42px!important;height:42px!important;min-height:42px!important;
   }
 }
+
+
+/* Explore Tools desktop icons: extra-large sizing (Preview only). */
+@media(min-width:761px){
+  #tools #toolGrid .tool-card > .tool-icon{
+    width:104px!important;min-width:104px!important;height:104px!important;min-height:104px!important;flex:0 0 104px!important;
+  }
+  #tools #toolGrid .tool-card > .tool-icon > svg.ui-icon{
+    width:68px!important;min-width:68px!important;height:68px!important;min-height:68px!important;
+  }
+}
