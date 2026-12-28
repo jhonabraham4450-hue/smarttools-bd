@@ -79,10 +79,15 @@
       if (!container) return;
       const requestedCategory = String(new URLSearchParams(window.location.search).get("category") || "").trim();
       const normalizeCategory = value => String(value || "").trim().toLocaleLowerCase().replace(/[^a-z0-9]+/g, "");
-      let selectedRoot = roots.find(root =>
-        Number(root.id) === Number(requestedCategory) ||
-        normalizeCategory(root.category_name) === normalizeCategory(requestedCategory)
-      ) || null;
+      const matchesRequestedCategory = item =>
+        (requestedCategory !== "" && Number.isFinite(Number(requestedCategory)) && Number(item.id) === Number(requestedCategory)) ||
+        (requestedCategory !== "" && normalizeCategory(item.category_name) === normalizeCategory(requestedCategory));
+      // Resolve from the complete API dataset, not only the displayed root list.
+      // This also supports databases where top-level categories are nested under a
+      // grouping row such as "Popular Categories for You".
+      let selectedRoot = roots.find(matchesRequestedCategory) ||
+        rows.find(item => matchesRequestedCategory(item) && (children.get(Number(item.id)) || []).length > 0) ||
+        rows.find(matchesRequestedCategory) || null;
       let selectedChild = null;
       let selectedProduct = null;
       const renderItems = (items, className, dataAttribute, activeId) => items.map(item =>
