@@ -1138,3 +1138,50 @@ footer p,footer>small{color:#666!important}
   .market-category-grid .market-ad-meta{font-size:7px!important}
   .market-category-grid .market-card-actions .market-action-btn{min-height:25px!important;font-size:7px!important}
 }
+
+
+/* Marketplace: ultra-compact ad card height on phones */
+.market-category-grid .market-ad-description{display:none!important}
+.market-category-grid .market-ad-photo,
+.market-category-grid .market-ad-no-photo{
+  display:block!important;height:64px!important;min-height:64px!important;
+  max-height:64px!important;object-fit:cover!important;
+}
+.market-category-grid .market-ad-body{
+  padding:4px!important;margin:0!important;gap:0!important;
+}
+.market-category-grid .market-ad-category{margin:0!important;line-height:1.05!important}
+.market-category-grid .market-ad-body h4{margin:1px 0!important;line-height:1.1!important}
+.market-category-grid .market-ad-price{margin:1px 0!important;line-height:1.05!important}
+.market-category-grid .market-ad-meta{margin:0!important;line-height:1.05!important}
+.market-category-grid .market-card-actions{
+  display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr)) 25px 25px!important;
+  gap:3px!important;margin-top:3px!important;
+}
+.market-category-grid .market-card-actions .market-action-btn{
+  min-height:22px!important;height:22px!important;padding:2px!important;
+  font-size:8px!important;line-height:1!important;white-space:nowrap!important;
+}
+.market-category-grid .market-card-actions .market-icon-action{
+  min-width:25px!important;width:25px!important;height:22px!important;
+}
+@media(max-width:560px){
+  .market-category-grid .market-ad-photo,
+  .market-category-grid .market-ad-no-photo{
+    height:58px!important;min-height:58px!important;max-height:58px!important;
+  }
+  .market-category-grid .market-ad-body{padding:3px!important}
+  .market-category-grid .market-ad-category{font-size:7px!important}
+  .market-category-grid .market-ad-body h4{font-size:9px!important}
+  .market-category-grid .market-ad-price{font-size:10px!important}
+  .market-category-grid .market-ad-meta{font-size:7px!important}
+  .market-category-grid .market-card-actions{
+    grid-template-columns:repeat(2,minmax(0,1fr)) 22px 22px!important;gap:2px!important;
+  }
+  .market-category-grid .market-card-actions .market-action-btn{
+    min-height:20px!important;height:20px!important;font-size:7px!important;padding:1px!important;
+  }
+  .market-category-grid .market-card-actions .market-icon-action{
+    min-width:22px!important;width:22px!important;height:20px!important;
+  }
+}
