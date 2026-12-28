@@ -836,3 +836,24 @@ footer p,footer>small{color:#666!important}
   #tools>.section-heading h2{font-size:30px!important}
   #tools>.section-heading p{font-size:13px!important}
 }
+
+
+/* Explore Tools: enlarge tool icons only (Preview). */
+#tools .tool-card .tool-icon{
+  width:58px!important;
+  height:58px!important;
+}
+#tools .tool-card .tool-icon .ui-icon{
+  width:35px!important;
+  height:35px!important;
+}
+@media(max-width:760px){
+  #tools .tool-card .tool-icon{
+    width:54px!important;
+    height:54px!important;
+  }
+  #tools .tool-card .tool-icon .ui-icon{
+    width:32px!important;
+    height:32px!important;
+  }
+}
