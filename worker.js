@@ -3070,7 +3070,7 @@ if(d.success)document.getElementById('f').reset();
     else if (!sourceUrl || !isHttps(sourceUrl)) validationMessage = "Source URL অবশ্যই https:// দিয়ে শুরু হওয়া সঠিক লিংক হতে হবে।";
     else if (sourceUrl.length > 1000) validationMessage = "Source URL অনেক বড়।";
     else if (applicationUrl && (!isHttps(applicationUrl) || applicationUrl.length > 1000)) validationMessage = "আবেদনের লিংকটি https:// দিয়ে শুরু হওয়া সঠিক URL দিন।";
-    else if (deadline && !/^\\d{4}-\\d{2}-\\d{2}$/.test(deadline)) validationMessage = "আবেদনের শেষ তারিখ সঠিকভাবে নির্বাচন করুন।";
+    else if (deadline && !/^\d{4}-\d{2}-\d{2}$/.test(deadline)) validationMessage = "আবেদনের শেষ তারিখ সঠিকভাবে নির্বাচন করুন।";
     else if (!validImage) validationMessage = "ছবির Upload লিংক গ্রহণযোগ্য নয়। আবার Gallery থেকে Upload করুন।";
     else if (!category || category.length > 50) validationMessage = "সঠিক Category নির্বাচন করুন।";
     if (validationMessage) return json({ success: false, message: validationMessage }, 400);
