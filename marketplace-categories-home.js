@@ -151,7 +151,14 @@
         }
         const sub = event.target.closest("[data-sub-category]");
         if (sub) {
-          selectedChild = (children.get(Number(selectedRoot.id)) || []).find(item => Number(item.id) === Number(sub.dataset.subCategory)) || null;
+          const chosenSubcategory = (children.get(Number(selectedRoot.id)) || []).find(item => Number(item.id) === Number(sub.dataset.subCategory)) || null;
+          if (!chosenSubcategory) return;
+          const nestedCategories = children.get(Number(chosenSubcategory.id)) || [];
+          if (!nestedCategories.length) {
+            window.location.href = "/?market_category=" + encodeURIComponent(categoryPath(chosenSubcategory)) + "#marketplace";
+            return;
+          }
+          selectedChild = chosenSubcategory;
           selectedProduct = null;
           render();
           return;
@@ -164,8 +171,9 @@
         }
         const product = event.target.closest("[data-product-category]");
         if (product) {
-          selectedProduct = Number(product.dataset.productCategory);
-          render();
+          const chosenProductCategory = children.get(Number(selectedChild.id))?.find(item => Number(item.id) === Number(product.dataset.productCategory));
+          if (!chosenProductCategory) return;
+          window.location.href = "/?market_category=" + encodeURIComponent(categoryPath(chosenProductCategory)) + "#marketplace";
         }
       });
       render();
