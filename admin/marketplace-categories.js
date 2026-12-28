@@ -25,7 +25,7 @@
     if (!body || !parent) return;
     const selected = parent.value;
     parent.innerHTML = '<option value="">Main Category (কোনো Parent নেই)</option>' +
-      categories.filter(item => Number(item.level) < 3).map(item =>
+      categories.filter(item => Number(item.level) < 3 && Number(item.id) !== Number($("marketplaceCategoryForm")?.elements.namedItem("id")?.value || 0)).map(item =>
         '<option value="'+Number(item.id)+'">'+("— ".repeat(Math.max(0,Number(item.level)-1)))+safe(item.category_name)+' (Level '+Number(item.level)+')</option>'
       ).join("");
     if (categories.some(item => String(item.id) === selected)) parent.value = selected;
@@ -60,6 +60,7 @@
     form.reset();
     form.elements.namedItem("id").value = "";
     form.elements.namedItem("sort_order").value = "0";
+    render();
     $("saveMarketplaceCategory").textContent = "Save Category";
     message("নতুন Category যোগ করতে তথ্য লিখুন।");
   }
@@ -96,6 +97,7 @@
         const item = categories.find(row => Number(row.id) === Number(edit.dataset.categoryEdit));
         if (!item) return;
         form.elements.namedItem("id").value = item.id;
+        render();
         form.elements.namedItem("category_name").value = item.category_name || "";
         form.elements.namedItem("parent_id").value = item.parent_id || "";
         form.elements.namedItem("image_url").value = item.image_url || "";
