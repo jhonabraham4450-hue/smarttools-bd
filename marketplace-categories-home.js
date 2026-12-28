@@ -78,47 +78,86 @@
       }
       if (!container) return;
       const requestedId = Number(new URLSearchParams(window.location.search).get("category") || 0);
-      let selectedRoot = roots.find(root => Number(root.id) === requestedId) || roots[0];
-      const renderSubcategories = root => {
-        const kids = children.get(Number(root.id)) || [];
-        if (!kids.length) return '<p class="market-daraz-empty">এই ক্যাটাগরিতে এখনো কোনো Subcategory যোগ করা হয়নি।</p>';
-        return '<div class="market-daraz-sub-grid">'+kids.map(child => {
-          const grand = children.get(Number(child.id)) || [];
-          const childPath = categoryPath(child);
-          return '<section class="market-daraz-subgroup">'+
-            '<button type="button" class="market-daraz-subtitle" data-market-category="'+escapeHtml(childPath)+'">'+
-            categoryVisual(child)+'<b>'+escapeHtml(child.category_name)+'</b></button>'+
-            (grand.length ? '<div class="market-daraz-product-links">'+grand.map(last =>
-              '<button type="button" data-market-category="'+escapeHtml(categoryPath(last))+'">'+escapeHtml(last.category_name)+'</button>'
-            ).join("")+'</div>' : '')+
-            '</section>';
-        }).join("")+'</div>';
-      };
+      let selectedRoot = roots.find(root => Number(root.id) === requestedId) || null;
+      let selectedChild = null;
+      let selectedProduct = null;
+      const renderItems = (items, className, dataAttribute, activeId) => items.map(item =>
+        '<button type="button" class="'+className+(Number(item.id)===Number(activeId)?' active':'')+'" '+dataAttribute+'="'+Number(item.id)+'">'+
+        categoryVisual(item)+'<span>'+escapeHtml(item.category_name)+'</span><b aria-hidden="true">›</b></button>'
+      ).join("");
       const render = () => {
-        const mainItems = roots.map(root =>
-          '<button type="button" class="market-daraz-main-item'+(Number(root.id)===Number(selectedRoot.id)?' active':'')+'" data-main-category="'+Number(root.id)+'" aria-expanded="'+(Number(root.id)===Number(selectedRoot.id))+'">'+
-          categoryVisual(root)+'<span>'+escapeHtml(root.category_name)+'</span><b aria-hidden="true">›</b></button>'
-        ).join("");
-        container.innerHTML =
-          '<div class="market-daraz-category-browser">'+
-            '<nav class="market-daraz-main-list" aria-label="Main categories">'+mainItems+'</nav>'+
-            '<section class="market-daraz-sub-panel" aria-live="polite">'+
-              '<h3>'+escapeHtml(selectedRoot.category_name)+'</h3>'+
-              renderSubcategories(selectedRoot)+
-            '</section>'+
-          '</div>';
+        let content = "";
+        if (!selectedRoot) {
+          content =
+            '<div class="market-daraz-category-browser market-daraz-level-main">'+
+              '<nav class="market-daraz-main-list" aria-label="Main categories">'+renderItems(roots,"market-daraz-main-item","data-main-category",0)+'</nav>'+
+            '</div>';
+        } else if (!selectedChild) {
+          const kids = children.get(Number(selectedRoot.id)) || [];
+          content =
+            '<div class="market-daraz-category-browser market-daraz-level-sub">'+
+              '<section class="market-daraz-sub-panel">'+
+                '<button type="button" class="market-daraz-back" data-back-main>← সব Main Category</button>'+
+                '<h3>'+escapeHtml(selectedRoot.category_name)+'</h3>'+
+                (kids.length ? '<nav class="market-daraz-main-list market-daraz-child-list" aria-label="'+escapeHtml(selectedRoot.category_name)+' subcategories">'+renderItems(kids,"market-daraz-main-item","data-sub-category",0)+'</nav>' : '<p class="market-daraz-empty">এই ক্যাটাগরিতে এখনো কোনো Subcategory যোগ করা হয়নি।</p>')+
+              '</section>'+
+            '</div>';
+        } else {
+          const products = children.get(Number(selectedChild.id)) || [];
+          content =
+            '<div class="market-daraz-category-browser market-daraz-level-products">'+
+              '<section class="market-daraz-sub-panel">'+
+                '<button type="button" class="market-daraz-back" data-back-sub>← '+escapeHtml(selectedRoot.category_name)+'</button>'+
+                '<h3>'+escapeHtml(selectedChild.category_name)+'</h3>'+
+                (products.length ? '<div class="market-daraz-product-grid">'+products.map(product =>
+                  '<button type="button" class="market-daraz-product-item'+(Number(product.id)===Number(selectedProduct)?' active':'')+'" data-product-category="'+Number(product.id)+'">'+categoryVisual(product)+'<span>'+escapeHtml(product.category_name)+'</span></button>'
+                ).join("")+'</div>' : '<p class="market-daraz-empty">এই Subcategory-তে এখনো Product Category যোগ করা হয়নি।</p>')+
+              '</section>'+
+            '</div>';
+        }
+        container.innerHTML = content;
         container.classList.add("market-cats-dynamic");
       };
       container.addEventListener("click", event => {
         const main = event.target.closest("[data-main-category]");
-        if (!main) return;
-        const next = roots.find(root => Number(root.id) === Number(main.dataset.mainCategory));
-        if (!next) return;
-        selectedRoot = next;
-        render();
-        const url = new URL(window.location.href);
-        url.searchParams.set("category", String(next.id));
-        window.history.replaceState({}, "", url);
+        if (main) {
+          selectedRoot = roots.find(root => Number(root.id) === Number(main.dataset.mainCategory)) || null;
+          selectedChild = null;
+          selectedProduct = null;
+          const url = new URL(window.location.href);
+          if (selectedRoot) url.searchParams.set("category", String(selectedRoot.id));
+          window.history.replaceState({}, "", url);
+          render();
+          return;
+        }
+        if (event.target.closest("[data-back-main]")) {
+          selectedRoot = null;
+          selectedChild = null;
+          selectedProduct = null;
+          const url = new URL(window.location.href);
+          url.searchParams.delete("category");
+          window.history.replaceState({}, "", url);
+          render();
+          return;
+        }
+        const sub = event.target.closest("[data-sub-category]");
+        if (sub) {
+          selectedChild = (children.get(Number(selectedRoot.id)) || []).find(item => Number(item.id) === Number(sub.dataset.subCategory)) || null;
+          selectedProduct = null;
+          render();
+          return;
+        }
+        if (event.target.closest("[data-back-sub]")) {
+          selectedChild = null;
+          selectedProduct = null;
+          render();
+          return;
+        }
+        const product = event.target.closest("[data-product-category]");
+        if (product) {
+          selectedProduct = Number(product.dataset.productCategory);
+          render();
+        }
       });
       render();
     } catch (error) {
