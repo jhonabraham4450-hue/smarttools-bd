@@ -687,11 +687,7 @@ function renderMarketplaceAds(ads) {
   });
 
   const categoriesToShow = activeMarketCategory
-    ? MARKET_MAIN_CATEGORIES.filter(category => {
-        const selected = marketCategoryKey(activeMarketCategory);
-        return marketCategoryKey(category) === selected ||
-          visibleAds.some(ad => marketCategoryKey(String(ad.category || "").split(">")[0]) === selected);
-      })
+    ? MARKET_MAIN_CATEGORIES.filter(category => (grouped.get(category) || []).length > 0)
     : MARKET_MAIN_CATEGORIES;
 
   categoriesToShow.forEach(category => {
