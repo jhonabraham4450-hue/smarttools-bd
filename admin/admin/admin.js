@@ -1186,7 +1186,7 @@ function initializeAdmin() {
         return;
       }
 
-      mainSelect.addEventListener("change", () => {
+      mainSelect.onchange = () => {
         const main = findCategory(mainSelect.value);
         finalCategory.value = main ? buildPath(main) : "";
         resetSelect(subSelect, "Subcategory নির্বাচন করুন");
@@ -1197,9 +1197,9 @@ function initializeAdmin() {
         subWrap.hidden = !children.length;
         subSelect.required = Boolean(children.length);
         addOptions(subSelect, children);
-      });
+      };
 
-      subSelect.addEventListener("change", () => {
+      subSelect.onchange = () => {
         const sub = findCategory(subSelect.value);
         finalCategory.value = sub ? buildPath(sub) : "";
         resetSelect(productSelect, "Product Category নির্বাচন করুন");
@@ -1207,12 +1207,12 @@ function initializeAdmin() {
         productWrap.hidden = !children.length;
         productSelect.required = Boolean(children.length);
         addOptions(productSelect, children);
-      });
+      };
 
-      productSelect.addEventListener("change", () => {
+      productSelect.onchange = () => {
         const product = findCategory(productSelect.value);
         finalCategory.value = product ? buildPath(product) : "";
-      });
+      };
     } catch (error) {
       resetSelect(mainSelect, "Category লোড হয়নি — Refresh করুন");
       message("adminTestAdMessage", error.message || "Category লোড করা যায়নি।");
