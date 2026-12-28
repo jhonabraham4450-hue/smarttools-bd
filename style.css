@@ -1068,3 +1068,41 @@ footer p,footer>small{color:#666!important}
   .market-category-grid .market-card-actions{gap:4px!important}
   .market-category-grid .market-card-actions .market-action-btn{font-size:9px!important;min-height:32px!important}
 }
+
+
+/* Marketplace product cards: reduce vertical gaps between every text row */
+.market-category-grid .market-ad-card{gap:0!important}
+.market-category-grid .market-ad-body{
+  display:flex!important;flex-direction:column!important;
+  gap:2px!important;padding:8px!important;
+}
+.market-category-grid .market-ad-category{
+  margin:0!important;padding:0!important;
+  font-size:10px!important;line-height:1.15!important;
+}
+.market-category-grid .market-ad-body h4{
+  margin:1px 0!important;padding:0!important;
+  font-size:13px!important;line-height:1.2!important;
+}
+.market-category-grid .market-ad-description{
+  margin:1px 0!important;padding:0!important;
+  min-height:0!important;font-size:10px!important;line-height:1.2!important;
+}
+.market-category-grid .market-ad-price{
+  margin:2px 0!important;padding:0!important;
+  font-size:15px!important;line-height:1.15!important;
+}
+.market-category-grid .market-ad-meta{
+  margin:1px 0 2px!important;padding:0!important;
+  font-size:10px!important;line-height:1.2!important;
+}
+.market-category-grid .market-card-actions{margin-top:4px!important}
+@media(max-width:560px){
+  .market-category-grid .market-ad-body{gap:1px!important;padding:7px!important}
+  .market-category-grid .market-ad-category{font-size:9px!important}
+  .market-category-grid .market-ad-body h4{font-size:12px!important}
+  .market-category-grid .market-ad-description{font-size:9px!important;line-height:1.2!important}
+  .market-category-grid .market-ad-price{font-size:14px!important}
+  .market-category-grid .market-ad-meta{font-size:9px!important}
+  .market-category-grid .market-card-actions{margin-top:3px!important}
+}
