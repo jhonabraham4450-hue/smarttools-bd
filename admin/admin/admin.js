@@ -1124,8 +1124,43 @@ function initializeAdmin() {
     }
   });
 
+  async function loadAdminTestAdCategoryOptions() {
+    const select = $("adminTestAdCategory");
+    if (!select) return;
+    select.innerHTML = '<option value="">Category লোড হচ্ছে...</option>';
+    try {
+      const result = await api("/api/admin/categories");
+      const rows = Array.isArray(result.categories) ? result.categories.filter(item => Number(item.is_active) === 1) : [];
+      const byId = new Map(rows.map(item => [Number(item.id), item]));
+      const parentIds = new Set(rows.filter(item => item.parent_id).map(item => Number(item.parent_id)));
+      const leaves = rows.filter(item => !parentIds.has(Number(item.id)));
+      const pathFor = item => {
+        const parts = [String(item.category_name || "")];
+        let parentId = Number(item.parent_id || 0);
+        let guard = 0;
+        while (parentId && guard++ < 3) {
+          const parent = byId.get(parentId);
+          if (!parent) break;
+          parts.unshift(String(parent.category_name || ""));
+          parentId = Number(parent.parent_id || 0);
+        }
+        return parts.join(" > ");
+      };
+      select.innerHTML = '<option value="">একটি Subcategory / Product Category নির্বাচন করুন</option>' +
+        leaves.map(item => {
+          const path = pathFor(item);
+          return '<option value="'+safe(path)+'">'+safe(path)+'</option>';
+        }).join("");
+      if (!leaves.length) select.innerHTML = '<option value="">আগে Marketplace Categories যোগ করুন</option>';
+    } catch (error) {
+      select.innerHTML = '<option value="">Category লোড হয়নি — Marketplace Categories Refresh করুন</option>';
+      message("adminTestAdMessage", error.message || "Category লোড করা যায়নি।");
+    }
+  }
+
   const adminTestAdForm = $("adminTestAdForm");
   if (adminTestAdForm) {
+    loadAdminTestAdCategoryOptions();
     adminTestAdForm.addEventListener("submit", async event => {
       event.preventDefault();
       const button = $("createAdminTestAdBtn");
