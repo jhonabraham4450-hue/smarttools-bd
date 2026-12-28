@@ -319,7 +319,7 @@ $$('.tool-action').forEach((link) => link.addEventListener('click', (event) => {
 
 
 /* Public marketplace: only ads approved by the admin are returned by the API. */
-let activeMarketCategory = "";
+let activeMarketCategory = new URLSearchParams(location.search).get("market_category") || "";
 let currentMarketAds = [];
 const isPreviewDeployment = location.hostname !== "smarttools-bd-1nk.pages.dev" &&
   location.hostname.endsWith(".smarttools-bd-1nk.pages.dev");
