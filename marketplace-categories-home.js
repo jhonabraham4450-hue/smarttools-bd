@@ -3,13 +3,14 @@
   const API_BASE = "https://smarttools-bd-cms-preview.jhonabraham4450.workers.dev";
   const container = document.querySelector(".market-cats");
   if (!container) return;
+  const isCategoryPage = /(?:^|\/)categories\.html$/i.test(window.location.pathname);
   const escapeHtml = value => String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
   async function loadCategories() {
     try {
       const response = await fetch(API_BASE + "/api/marketplace-categories?homepage=1", {headers:{"Accept":"application/json"},cache:"no-store",mode:"cors",credentials:"omit"});
-      if (!response.ok) return;
+      if (!response.ok) throw new Error("Category API returned " + response.status);
       const data = await response.json();
-      if (!data || data.success !== true || !Array.isArray(data.categories) || !data.categories.length) return;
+      if (!data || data.success !== true || !Array.isArray(data.categories) || !data.categories.length) throw new Error("No category data");
       const rows = data.categories;
       const children = new Map();
       rows.forEach(item => {
@@ -24,7 +25,6 @@
         const promoted = children.get(Number(headingNode.id)) || [];
         if (promoted.length) roots = promoted;
       }
-      let selectedRoot = roots[0];
       const categoryVisual = item => {
         const image = String(item.image_url || "").trim();
         return image
@@ -42,6 +42,16 @@
         }
         return parts.filter(Boolean).join(" > ");
       };
+      if (!isCategoryPage) {
+        container.innerHTML = roots.map(root =>
+          '<a class="market-main-category-tile" href="/categories.html?category='+Number(root.id)+'" aria-label="'+escapeHtml(root.category_name)+' category">'+
+          categoryVisual(root)+'<b>'+escapeHtml(root.category_name)+'</b></a>'
+        ).join("");
+        container.classList.add("market-cats-dynamic");
+        return;
+      }
+      const requestedId = Number(new URLSearchParams(window.location.search).get("category") || 0);
+      let selectedRoot = roots.find(root => Number(root.id) === requestedId) || roots[0];
       const renderSubcategories = root => {
         const kids = children.get(Number(root.id)) || [];
         if (!kids.length) return '<p class="market-daraz-empty">এই ক্যাটাগরিতে এখনো কোনো Subcategory যোগ করা হয়নি।</p>';
@@ -79,10 +89,14 @@
         if (!next) return;
         selectedRoot = next;
         render();
+        const url = new URL(window.location.href);
+        url.searchParams.set("category", String(next.id));
+        window.history.replaceState({}, "", url);
       });
       render();
     } catch (error) {
-      console.warn("Homepage categories could not be loaded; keeping default categories.", error);
+      console.warn("Marketplace categories could not be loaded.", error);
+      container.innerHTML = '<p class="market-daraz-empty">ক্যাটাগরি লোড করা যায়নি। একটু পরে আবার চেষ্টা করুন।</p>';
     }
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded",loadCategories,{once:true});
