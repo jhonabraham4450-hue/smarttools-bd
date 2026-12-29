@@ -63,3 +63,23 @@ CREATE TABLE IF NOT EXISTS premium_tool_purchases (
 
 CREATE INDEX IF NOT EXISTS idx_preview_premium_tool_purchases_user
   ON premium_tool_purchases(user_id, tool_key, id DESC);
+
+
+-- Preview-only gateway and plan pricing settings.
+CREATE TABLE IF NOT EXISTS premium_gateway_settings (
+  gateway TEXT PRIMARY KEY,
+  enabled INTEGER NOT NULL DEFAULT 0,
+  is_primary INTEGER NOT NULL DEFAULT 0,
+  payment_number TEXT,
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+INSERT OR IGNORE INTO premium_gateway_settings (gateway,enabled,is_primary)
+VALUES ('sslcommerz',1,1),('bkash',0,0),('nagad',0,0),('rocket',0,0);
+
+CREATE TABLE IF NOT EXISTS premium_plan_prices (
+  plan_key TEXT PRIMARY KEY CHECK (plan_key IN ('premium','monthly')),
+  amount REAL NOT NULL DEFAULT 0 CHECK (amount >= 0),
+  updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+INSERT OR IGNORE INTO premium_plan_prices (plan_key,amount)
+VALUES ('premium',0),('monthly',0);
