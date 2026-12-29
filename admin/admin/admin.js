@@ -1167,6 +1167,7 @@ function openPage(pageId) {
   if (pageId === "premiumPaymentsPage") {
     loadPremiumGatewaySettings();
     loadPremiumPlanPrices();
+    loadPremiumToolPrices();
     loadPremiumManagement();
   }
 
@@ -1206,12 +1207,6 @@ function openPage(pageId) {
 
   if (pageId === "careerNewsPage") {
     loadCareerNews();
-  }
-  if (pageId === "premiumPaymentsPage") {
-    loadPremiumPlanPrices();
-    loadPremiumToolPrices();
-    loadPremiumGatewaySettings();
-    loadPremiumManagement();
   }
 }
 
