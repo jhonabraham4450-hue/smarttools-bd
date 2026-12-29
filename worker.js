@@ -3024,9 +3024,14 @@ if(d.success)document.getElementById('f').reset();
       const gateway = gatewayRow?.gateway || "sslcommerz";
       if (gateway !== "sslcommerz") return json({success:false,message:"এই Preview checkout-এ বর্তমানে শুধু SSLCommerz hosted checkout সংযুক্ত করা হচ্ছে।"},503);
       if (!env.SSLCOMMERZ_STORE_ID || !env.SSLCOMMERZ_STORE_PASSWORD) return json({success:false,message:"SSLCommerz Merchant Store ID ও Store Password Cloudflare Preview Worker Secrets-এ সেট করা হয়নি।"},503);
+      const frontendUrl = String(body?.frontend_url||"");
+      let frontend;
+      try { frontend=new URL(frontendUrl); } catch (_) { return json({success:false,message:"Preview website URL পাওয়া যায়নি। Homepage থেকে আবার চেষ্টা করুন।"},400); }
+      if (frontend.protocol!=="https:" || !(frontend.hostname==="smarttools-bd-1nk.pages.dev" || frontend.hostname.endsWith(".smarttools-bd-1nk.pages.dev"))) return json({success:false,message:"শুধু SmartTools BD Preview website থেকে checkout শুরু করা যাবে।"},400);
+      const safeFrontendUrl=frontend.origin;
       const orderNumber = "STB-"+Date.now()+"-"+Math.random().toString(36).slice(2,8).toUpperCase();
       const tranId = "STB"+crypto.randomUUID().replace(/-/g,"").slice(0,24).toUpperCase();
-      await env.DB.prepare("INSERT INTO premium_orders (order_number,user_id,plan_key,amount,currency,gateway,transaction_id,payment_status,activation_status) VALUES (?,?,?,?,'BDT','sslcommerz',?,'pending','inactive')").bind(orderNumber,auth.user.id,plan,amount,tranId).run();
+      await env.DB.prepare("INSERT INTO premium_orders (order_number,user_id,plan_key,amount,currency,gateway,transaction_id,payment_status,activation_status,frontend_url) VALUES (?,?,?,?,'BDT','sslcommerz',?,'pending','inactive',?)").bind(orderNumber,auth.user.id,plan,amount,tranId,safeFrontendUrl).run();
       const origin = new URL(request.url).origin;
       const live = String(env.SSLCOMMERZ_IS_LIVE||"").toLowerCase()==="true";
       const endpoint = live ? "https://securepay.sslcommerz.com/gwprocess/v4/api.php" : "https://sandbox.sslcommerz.com/gwprocess/v4/api.php";
@@ -3069,7 +3074,7 @@ if(d.success)document.getElementById('f').reset();
       if (!order) return new Response("Order not found",{status:404});
       if (path.endsWith("/fail") || path.endsWith("/cancel")) {
         await env.DB.prepare("UPDATE premium_orders SET payment_status=?,updated_at=CURRENT_TIMESTAMP WHERE transaction_id=? AND payment_status='pending'").bind(path.endsWith("/fail")?"failed":"cancelled",tranId).run();
-        return Response.redirect(new URL("/?premium_payment=not_completed",request.url).toString(),303);
+        return Response.redirect((order.frontend_url||"https://smarttools-bd-1nk.pages.dev")+"/?premium_payment=not_completed",303);
       }
       const valId = String(form?.get("val_id")||"");
       if (!valId || !env.SSLCOMMERZ_STORE_ID || !env.SSLCOMMERZ_STORE_PASSWORD) return new Response("Validation unavailable",{status:503});
@@ -3082,7 +3087,7 @@ if(d.success)document.getElementById('f').reset();
       const validTran = String(verified.tran_id||"")===tranId;
       if (!validStatus || !validAmount || !validTran) {
         await env.DB.prepare("UPDATE premium_orders SET payment_status='review',admin_note='Gateway validation requires manual review',updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(order.id).run();
-        return Response.redirect(new URL("/?premium_payment=review",request.url).toString(),303);
+        return Response.redirect((order.frontend_url||"https://smarttools-bd-1nk.pages.dev")+"/?premium_payment=review",303);
       }
       const now = new Date().toISOString();
       const days = order.plan_key==="monthly" ? 30 : 30;
@@ -3090,7 +3095,7 @@ if(d.success)document.getElementById('f').reset();
       await env.DB.prepare("UPDATE premium_orders SET payment_status='paid',activation_status='active',validation_id=?,verified_at=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND payment_status IN ('pending','review')").bind(valId,now,order.id).run();
       await env.DB.prepare("UPDATE premium_subscriptions SET status='expired',updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND status='active'").bind(order.user_id).run();
       await env.DB.prepare("INSERT INTO premium_subscriptions (user_id,plan_key,status,starts_at,expires_at,source_order_id,activation_source) VALUES (?,?,'active',?,?,?,'gateway')").bind(order.user_id,order.plan_key,now,expiry,order.id).run();
-      return Response.redirect(new URL("/?premium_payment=success",request.url).toString(),303);
+      return Response.redirect((order.frontend_url||"https://smarttools-bd-1nk.pages.dev")+"/?premium_payment=success",303);
     } catch(error) {
       console.error("SSLCommerz validation error:",String(error.message||error));
       return new Response("Payment verification pending",{status:503});
