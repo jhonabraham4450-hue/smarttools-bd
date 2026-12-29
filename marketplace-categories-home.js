@@ -44,10 +44,27 @@
         return "🛍️";
       };
       const categoryVisual = (item, colorfulEmoji = false) => {
+        const name = String(item.category_name || "").toLowerCase();
         const image = String(item.image_url || "").trim();
-        return image && !colorfulEmoji
-          ? '<img class="market-daraz-category-image" src="'+escapeHtml(image)+'" alt="" loading="lazy">'
-          : '<span class="market-daraz-category-icon" aria-hidden="true">'+categoryEmoji(item.category_name)+'</span>';
+        if (image && !colorfulEmoji) {
+          return '<img class="market-daraz-category-image" src="'+escapeHtml(image)+'" alt="" loading="lazy">';
+        }
+        const themes = [
+          {test:/fashion|cloth|dress/, bg:"#ffe1ef", a:"#ec4899", b:"#a855f7", path:'<path d="M8 11l8-5 8 5 5-3 5 8-5 3v14H11V19l-5-3 5-8z" fill="url(#g)"/><path d="M16 6c0 5 8 5 8 0" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>'},
+          {test:/electronic|mobile|phone/, bg:"#dceeff", a:"#38bdf8", b:"#2563eb", path:'<rect x="12" y="4" width="16" height="28" rx="3" fill="url(#g)"/><rect x="15" y="8" width="10" height="18" rx="1" fill="#fff" opacity=".9"/><circle cx="20" cy="29" r="1.4" fill="#fff"/>'},
+          {test:/home|living|furniture/, bg:"#dcfce9", a:"#34d399", b:"#0f9f72", path:'<path d="M4 17L20 5l16 12v16H24V22h-8v11H4V17z" fill="url(#g)"/><path d="M2 17L20 3l18 14" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'},
+          {test:/beauty|personal|cosmetic/, bg:"#ffe1e8", a:"#fb7185", b:"#db2777", path:'<path d="M20 4c-2 7-11 11-11 20a11 11 0 0022 0C31 15 22 11 20 4z" fill="url(#g)"/><path d="M14 25c1 3 3 4 6 4" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>'},
+          {test:/baby|kid|child/, bg:"#fff0cf", a:"#fbbf24", b:"#f97316", path:'<circle cx="20" cy="20" r="14" fill="url(#g)"/><circle cx="15" cy="18" r="1.8" fill="#fff"/><circle cx="25" cy="18" r="1.8" fill="#fff"/><path d="M15 25q5 5 10 0" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>'},
+          {test:/grocer|daily|food/, bg:"#e8e7ff", a:"#818cf8", b:"#4f46e5", path:'<path d="M8 13h24l-2 20H10L8 13z" fill="url(#g)"/><path d="M14 13a6 6 0 0112 0" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><path d="M15 20v7m10-7v7" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'},
+          {test:/automotive|motorcycle|car|vehicle/, bg:"#d9f4ff", a:"#22d3ee", b:"#0284c7", path:'<path d="M8 22l3-10h18l5 10v9h-4v-4H12v4H8v-9z" fill="url(#g)"/><path d="M13 15h13l3 6H11l2-6z" fill="#fff" opacity=".9"/><circle cx="14" cy="27" r="3" fill="#fff"/><circle cx="28" cy="27" r="3" fill="#fff"/>'},
+          {test:/sport|outdoor|fitness/, bg:"#ffedd5", a:"#fb923c", b:"#ea580c", path:'<circle cx="20" cy="20" r="15" fill="url(#g)"/><path d="M20 5v30M5 20h30M9 9l22 22M31 9L9 31" stroke="#fff" stroke-width="2" opacity=".9"/>'},
+          {test:/book|stationery|education/, bg:"#e0e7ff", a:"#818cf8", b:"#4338ca", path:'<path d="M5 9q8-3 15 2v23q-7-5-15-2V9zm30 0q-8-3-15 2v23q7-5 15-2V9z" fill="url(#g)"/><path d="M20 11v23" stroke="#fff" stroke-width="2"/>'},
+          {test:/toy|game/, bg:"#f3e8ff", a:"#c084fc", b:"#9333ea", path:'<rect x="5" y="12" width="30" height="19" rx="7" fill="url(#g)"/><path d="M13 21h8m-4-4v8" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/><circle cx="27" cy="19" r="2" fill="#fff"/><circle cx="30" cy="25" r="2" fill="#fff"/>'},
+          {test:/propert|real estate|house/, bg:"#d9f7ef", a:"#2dd4bf", b:"#0f766e", path:'<path d="M5 18L20 6l15 12v15H24V22h-8v11H5V18z" fill="url(#g)"/><circle cx="29" cy="9" r="5" fill="#fbbf24"/>'},
+          {test:/service|repair|work/, bg:"#ffe8d9", a:"#fb923c", b:"#c2410c", path:'<path d="M27 7a9 9 0 00-11 11L6 28l6 6 10-10A9 9 0 0033 13l-6 6-6-6 6-6z" fill="url(#g)"/>'}
+        ];
+        const theme = themes.find(t=>t.test.test(name)) || {bg:"#e7efff",a:"#60a5fa",b:"#4f46e5",path:'<path d="M20 5l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1 4-9z" fill="url(#g)"/>'};
+        return '<span class="market-daraz-category-icon market-category-art" aria-hidden="true" style="--icon-bg:'+theme.bg+';--icon-a:'+theme.a+';--icon-b:'+theme.b+'"><svg viewBox="0 0 40 40" width="40" height="40" focusable="false" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+theme.a+'"/><stop offset="1" stop-color="'+theme.b+'"/></linearGradient></defs>'+theme.path+'</svg></span>';
       };
       const categoryPath = item => {
         const parts = [String(item.category_name || "").trim()];
