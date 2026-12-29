@@ -1322,5 +1322,21 @@ main>*{min-width:0}
 }
 </style>
 
+
+<!-- SmartTools BD top banner centering fix: Preview only -->
+<style id="smarttools-top-banner-centering-fix">
+/* homepage-cms.css uses left:50% and margin-left:-50vw for a full-bleed banner.
+   Reset both offsets when the responsive card-width layout is active. */
+#homeCmsSlider,.home-cms-slider{
+  position:relative!important;
+  left:auto!important;
+  right:auto!important;
+  transform:none!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+  box-sizing:border-box!important;
+}
+</style>
+
 </body>
 </html>
