@@ -5,6 +5,7 @@
   const style=document.createElement("style");
   style.textContent=".stb-premium-gate{position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.72);display:grid;place-items:center;padding:18px;font-family:system-ui,sans-serif}.stb-premium-card{width:min(460px,100%);background:#fff;color:#172033;border-radius:18px;padding:24px;box-shadow:0 20px 70px #0005;text-align:center}.stb-premium-card h2{margin:0 0 8px}.stb-premium-card p{line-height:1.55}.stb-premium-card button,.stb-premium-card a{display:inline-block;border:0;border-radius:10px;padding:12px 18px;background:#2563eb;color:#fff;text-decoration:none;font-weight:700;cursor:pointer;margin:5px}.stb-premium-card button:disabled{opacity:.6}.stb-premium-muted{color:#64748b;font-size:13px}";
   document.head.appendChild(style);
+  function authHeaders(){const token=localStorage.getItem("smarttools_token")||localStorage.getItem("smarttools_token_v1")||"";return token?{"Authorization":"Bearer "+token}:{};}
   function gate(message,price,login){
     if(document.querySelector(".stb-premium-gate"))return;
     const wrap=document.createElement("div");wrap.className="stb-premium-gate";
@@ -15,7 +16,7 @@
       btn.disabled=true;btn.textContent="Connecting...";
       const msg=wrap.querySelector("#stbToolMessage");
       try{
-        const response=await fetch(API+"/api/premium/checkout",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json"},body:JSON.stringify({plan_key:"premium",tool_key:key,frontend_url:location.origin})});
+        const response=await fetch(API+"/api/premium/checkout",{method:"POST",credentials:"include",headers:{"Content-Type":"application/json",...authHeaders()},body:JSON.stringify({plan_key:"premium",tool_key:key,frontend_url:location.origin})});
         const data=await response.json();
         if(!response.ok||!data.checkout_url)throw new Error(data.message||"Checkout শুরু করা যায়নি।");
         location.href=data.checkout_url;
@@ -24,7 +25,7 @@
   }
   async function init(){
     try{
-      const response=await fetch(API+"/api/premium/tool-access?tool_key="+encodeURIComponent(key),{credentials:"include"});
+      const response=await fetch(API+"/api/premium/tool-access?tool_key="+encodeURIComponent(key),{credentials:"include",headers:authHeaders()});
       const data=await response.json();
       if(response.status===401||response.status===403){gate("এই Advanced Tool ব্যবহার করতে Login করুন।",0,true);return;}
       if(!response.ok)throw new Error(data.message||"Access check unavailable");
