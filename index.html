@@ -1221,6 +1221,29 @@ footer .brand b{color:#65b4ff!important}
  .home-shortcut-bar{grid-template-columns:repeat(2,minmax(0,1fr))!important}
  .home-cms-offer-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
 }
+
+/* Final layout correction: featured banner is media-first, with copy directly below. */
+#homeCmsSlider{width:calc(100% - 28px)!important;max-width:1240px!important;margin:12px auto 10px!important;padding:0!important;border:1px solid #e3eaf7!important;border-radius:18px!important;background:#fff!important;overflow:hidden!important;box-shadow:0 8px 24px #173b7014!important}
+#homeCmsSlider .home-cms-slide{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:0!important;min-height:0!important;padding:0!important;background:#fff!important;color:#10213f!important}
+#homeCmsSlider .home-cms-slide[hidden]{display:none!important}
+#homeCmsSlider .home-cms-media-frame{order:0!important;display:block!important;width:100%!important;min-height:0!important;height:auto!important;max-height:none!important;aspect-ratio:auto!important;margin:0!important;border:0!important;border-radius:0!important;background:#f2f6fc!important;box-shadow:none!important;overflow:hidden!important}
+#homeCmsSlider .home-cms-media{display:block!important;width:100%!important;height:auto!important;min-height:0!important;max-height:none!important;object-fit:contain!important;background:#f2f6fc!important}
+#homeCmsSlider video.home-cms-media{width:100%!important;height:auto!important;aspect-ratio:16/6!important;object-fit:contain!important}
+#homeCmsSlider .home-cms-copy{order:1!important;width:100%!important;max-width:none!important;padding:16px 22px 20px!important;background:#fff!important;text-align:left!important}
+#homeCmsSlider .home-cms-copy .eyebrow{margin:0 0 6px!important;color:#176de5!important;font-size:10px!important}
+#homeCmsSlider .home-cms-copy h2{margin:0 0 7px!important;color:#10213f!important;font-size:clamp(20px,3vw,30px)!important;line-height:1.2!important}
+#homeCmsSlider .home-cms-copy p{margin:0 0 10px!important;color:#52637c!important;font-size:14px!important;line-height:1.5!important}
+#homeCmsSlider .home-cms-cta{margin-top:4px!important}
+#homeCmsSlider .home-cms-dots{bottom:12px!important}
+@media(max-width:760px){
+ #homeCmsSlider{width:calc(100% - 18px)!important;margin:8px auto 9px!important;border-radius:14px!important}
+ #homeCmsSlider .home-cms-copy{padding:11px 13px 14px!important}
+ #homeCmsSlider .home-cms-copy .eyebrow{font-size:8px!important}
+ #homeCmsSlider .home-cms-copy h2{font-size:clamp(18px,5vw,24px)!important}
+ #homeCmsSlider .home-cms-copy p{font-size:11px!important;line-height:1.45!important}
+ #homeCmsSlider .home-cms-cta{padding:8px 13px!important;font-size:10px!important}
+}
+
 </style>
 
 </body>
