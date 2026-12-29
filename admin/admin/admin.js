@@ -1107,6 +1107,7 @@ function openPage(pageId) {
   });
 
   if (pageId === "premiumPaymentsPage") {
+    loadPremiumGatewaySettings();
     loadPremiumManagement();
   }
 
