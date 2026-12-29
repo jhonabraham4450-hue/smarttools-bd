@@ -223,6 +223,39 @@
       #marketplace .market-daraz-main-list:not(.market-daraz-child-list)>.market-daraz-main-item>span:not(.market-daraz-category-icon){font-size:11px!important}
     }
 
+  
+    /* Vector icon artwork styling: colorful SVGs, never monochrome emoji glyphs. */
+    #marketplace .market-daraz-main-list:not(.market-daraz-child-list) .market-category-art{
+      display:grid!important;place-items:center!important;
+      background:var(--icon-bg)!important;
+      border:1px solid rgba(255,255,255,.92)!important;
+      box-shadow:0 7px 17px rgba(36,52,78,.14),inset 0 1px 0 #fff!important;
+      color:transparent!important;text-shadow:none!important;
+      -webkit-text-fill-color:transparent!important;
+    }
+    #marketplace .market-daraz-main-list:not(.market-daraz-child-list) .market-category-art svg{
+      display:block!important;width:76%!important;height:76%!important;
+      filter:drop-shadow(0 2px 2px rgba(25,35,55,.12));
+    }
+    #marketplace .market-daraz-main-list:not(.market-daraz-child-list) .market-category-art svg path,
+    #marketplace .market-daraz-main-list:not(.market-daraz-child-list) .market-category-art svg rect,
+    #marketplace .market-daraz-main-list:not(.market-daraz-child-list) .market-category-art svg circle{
+      vector-effect:non-scaling-stroke;
+    }
+    #marketplace .market-daraz-main-list:not(.market-daraz-child-list)>.market-daraz-main-item{
+      grid-template-columns:48px minmax(0,1fr) 26px!important;
+      align-items:center!important;white-space:normal!important;
+    }
+    #marketplace .market-daraz-main-list:not(.market-daraz-child-list)>.market-daraz-main-item>span:not(.market-daraz-category-icon){
+      min-width:0!important;line-height:1.4!important;overflow-wrap:break-word!important;
+      word-break:normal!important;white-space:normal!important;
+    }
+    @media(max-width:760px){
+      #marketplace .market-daraz-main-list:not(.market-daraz-child-list)>.market-daraz-main-item{
+        grid-template-columns:40px minmax(0,1fr) 20px!important;
+      }
+    }
+
   </style>
 </head>
 <body>
