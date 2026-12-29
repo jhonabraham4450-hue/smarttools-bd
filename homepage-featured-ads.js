@@ -21,8 +21,7 @@
       const price = ad.price === null || ad.price === undefined || ad.price === ""
         ? "দাম আলোচনা সাপেক্ষে" : money(ad.price);
       return '<article class="mfa-card"><a class="mfa-image" href="#marketplace">' + image +
-        '</a><div class="mfa-info"><span class="mfa-category">' + esc(ad.category || "Marketplace") +
-        '</span><h3>' + esc(ad.title || "Marketplace Ad") + '</h3><strong>' + esc(price) +
+        '</a><div class="mfa-info"><h3>' + esc(ad.title || "Marketplace Ad") + '</h3><strong>' + esc(price) +
         '</strong><p>' + esc(ad.location || "বাংলাদেশ") + '</p><a class="mfa-link" href="#marketplace">বিস্তারিত দেখুন →</a></div></article>';
     }).join("");
     section.innerHTML = '<div class="mfa-heading"><div><span>SMARTTOOLS BD MARKETPLACE</span><h2>Featured Ads</h2><p>ব্যবহারকারীদের সাম্প্রতিক অনুমোদিত বিজ্ঞাপন</p></div><a href="#marketplace">সব বিজ্ঞাপন দেখুন →</a></div><div class="mfa-grid">' + cards + '</div>';
