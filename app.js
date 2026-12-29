@@ -24,6 +24,7 @@ sidePanelToggle?.addEventListener('click', () => setQuickSidePanel(true));
 const mobileCartButton = $('#mobileCartBtn');
 mobileCartButton?.addEventListener('click', () => $('#marketCartBtn')?.click());
 $('#mobileAccountBtn')?.addEventListener('click', () => $('#loginBtn')?.click());
+$('#quickAccountBtn')?.addEventListener('click', () => { $('#quickSideClose')?.click(); $('#loginBtn')?.click(); });
 const syncMobileCartCount = () => {
   const source = $('#marketCartCount');
   const target = $('#mobileCartCount');
