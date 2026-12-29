@@ -461,6 +461,14 @@
             <strong>Admin control enabled — Preview</strong>
             <p>Payment request এখানে দেখা যাবে। SSLCOMMERZ payment verification সম্পন্ন হওয়ার পর Admin Approve &amp; Activate করতে পারবেন। Manual approval-এর আগে Transaction ID যাচাই করুন।</p>
           </div>
+          <h4 class="revenue-subtitle">Plan Pricing (৳)</h4>
+          <p>Homepage-এর Premium ও Monthly Plan-এর মূল্য এখানে নির্ধারণ করুন। ০ রাখলে checkout বন্ধ থাকবে।</p>
+          <div class="settings-group">
+            <label>Premium Plan Price (৳)<input id="premiumPlanPrice" type="number" min="0" step="1" value="0"></label>
+            <label>Monthly Plan Price (৳)<input id="monthlyPlanPrice" type="number" min="0" step="1" value="0"></label>
+          </div>
+          <button type="button" class="refresh-btn" id="savePremiumPlanPrices">Save Plan Prices</button>
+          <p id="premiumPlanPriceMessage" class="message" role="status"></p>
           <h4 class="revenue-subtitle">Payment Gateway Settings</h4>
           <div class="premium-admin-notice">
             <p>যে Gateway চালু করবেন, Premium checkout-এ শুধু সেটিই দেখানোর জন্য সংরক্ষিত হবে। Gateway-এর merchant credentials Cloudflare Worker Secrets-এ দিতে হবে।</p>
