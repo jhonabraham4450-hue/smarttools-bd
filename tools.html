@@ -1,0 +1,906 @@
+<!doctype html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10152d">
+  <title>SmartTools BD — Tools, AI & Marketplace</title>
+  <meta name="description" content="SmartTools BD — everyday online tools, AI helpers, career resources and marketplace for Bangladesh.">
+  <link rel="stylesheet" href="style.css?v=marketplace-actions-20261228-1">
+  <link rel="stylesheet" href="homepage-cms.css?v=ticker-position-restore-1">
+  
+<style>
+/* SmartTools BD - 3D Neon Icon Design */
+
+/* Neon icon effect */
+.category-tabs .ui-icon,
+.tool-icon .ui-icon,
+.mini-tool .ui-icon,
+.market-cats .ui-icon,
+.trend-badge .ui-icon,
+.trend-card .ui-icon,
+.zone-grid .ui-icon {
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 0 3px currentColor)
+          drop-shadow(0 0 7px currentColor);
+}
+
+/* Category icons */
+.category-tabs button[data-cat="pdf"] { color:#ff5268; }
+.category-tabs button[data-cat="photo"] { color:#38bdf8; }
+.category-tabs button[data-cat="ai"] { color:#c084fc; }
+.category-tabs button[data-cat="career"] { color:#fbbf24; }
+.category-tabs button[data-cat="business"] { color:#4ade80; }
+.category-tabs button[data-cat="education"] { color:#22d3ee; }
+.category-tabs button[data-cat="creator"] { color:#fb923c; }
+
+/* Tool card icon backgrounds */
+.tool-icon {
+  border: 1px solid currentColor;
+  box-shadow: 0 0 12px currentColor;
+  border-radius: 15px;
+}
+
+/* PDF - Red */
+.tool-card[data-cat="pdf"] .tool-icon {
+  color:#ff5268;
+  background:linear-gradient(145deg,#ff526844,#7f102944);
+}
+
+/* Photo - Blue */
+.tool-card[data-cat="photo"] .tool-icon {
+  color:#38bdf8;
+  background:linear-gradient(145deg,#38bdf844,#07598544);
+}
+
+/* AI - Purple */
+.tool-card[data-cat="ai"] .tool-icon {
+  color:#c084fc;
+  background:linear-gradient(145deg,#c084fc44,#581c8744);
+}
+
+/* Calculator - Green */
+.tool-card[data-name="Salary Calculator"] .tool-icon {
+  color:#4ade80;
+  background:linear-gradient(145deg,#4ade8044,#16653444);
+}
+
+/* Marketplace - Orange */
+.mini-tool.green b,
+.market-cats span {
+  color:#fb923c;
+  background:linear-gradient(145deg,#fb923c44,#9a341244);
+  box-shadow:0 0 12px #fb923c55;
+}
+
+/* Education */
+.category-tabs button[data-cat="education"] .ui-icon,
+.zone-grid>div:nth-child(4)>.ui-icon {
+  color:#22d3ee;
+  filter:drop-shadow(0 0 5px #22d3ee)
+         drop-shadow(0 0 10px #22d3ee);
+}
+
+/* Trending flame */
+.trend-badge .ui-icon {
+  color:#c084fc;
+  filter:drop-shadow(0 0 5px #c084fc)
+         drop-shadow(0 0 12px #c084fc);
+}
+
+/* Bold, glossy hero shortcut icons */
+.mini-tool b{width:52px;height:52px;display:grid;place-items:center;border-radius:17px;font-size:25px;font-weight:900;color:#fff;background:linear-gradient(145deg,#ffffff35,#ffffff08);border:1px solid #ffffff55;box-shadow:0 8px 18px #0005,inset 0 1px #ffffff55;text-shadow:0 2px 7px #0008;transition:transform .2s,filter .2s}
+.mini-tool:hover b{transform:translateY(-3px) rotate(-4deg) scale(1.06);filter:brightness(1.2)}
+.mini-tool.purple b{background:linear-gradient(145deg,#a78bfa,#5b3dbb)}
+.mini-tool.blue b{background:linear-gradient(145deg,#60a5fa,#1555bd)}
+.mini-tool.pink b{background:linear-gradient(145deg,#fb7185,#be185d)}
+.mini-tool.green b{background:linear-gradient(145deg,#34d399,#047857);color:#fff}
+
+
+/* Trending Zone: expanded AI & Technology collection */
+.ai-trending-panel{margin-top:22px;padding:clamp(18px,3vw,28px);border:1px solid #8b5cf644;border-radius:22px;background:linear-gradient(145deg,#171536ee,#101a34ee);box-shadow:0 16px 38px #05081655}
+.ai-trending-heading{margin-bottom:18px}.ai-trending-heading>span{color:#c4b5fd;font-size:11px;font-weight:800;letter-spacing:1.4px}.ai-trending-heading h3{margin:8px 0;font-size:clamp(21px,3vw,28px);color:#fff}.ai-trending-heading p{margin:0;color:#b8c2dc;line-height:1.65}
+.ai-trending-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.ai-topic-card{display:flex;min-height:112px;flex-direction:column;justify-content:center;gap:9px;padding:15px;border:1px solid #ffffff18;border-radius:15px;background:linear-gradient(145deg,#ffffff0d,#ffffff05);text-decoration:none;transition:transform .2s,border-color .2s,background .2s}
+.ai-topic-card:hover{transform:translateY(-3px);border-color:#a78bfa99;background:#8b5cf622}.ai-topic-card b{color:#f3f0ff;font-size:14px}.ai-topic-card small{color:#aebbd5;font-size:12px;line-height:1.5}.ai-trending-note{margin:16px 0 0;color:#9eacc9;font-size:12px;line-height:1.6}
+@media(max-width:900px){.ai-trending-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:420px){.ai-trending-grid{grid-template-columns:1fr}.ai-topic-card{min-height:88px}}
+
+.trend-card{display:block;color:inherit;text-decoration:none;cursor:pointer}.trend-card:focus-visible{outline:3px solid #a78bfa;outline-offset:4px}
+</style>
+
+
+<style>
+ .footer-social-links .footer-social-icon{display:inline-grid;place-items:center;width:42px;height:42px;border-radius:50%;color:#fff!important;text-decoration:none!important;box-shadow:0 3px 10px #0002;transition:transform .18s ease,filter .18s ease}.footer-social-links .footer-social-icon:hover{transform:translateY(-3px);filter:brightness(1.08)}.footer-social-links .footer-social-icon svg{width:23px;height:23px;fill:currentColor}.footer-social-links .facebook{background:#1877f2}.footer-social-links .youtube{background:#ff0033}.footer-social-links .instagram{background:linear-gradient(45deg,#feda75,#d62976,#962fbf,#4f5bd5)}.footer-social-links .whatsapp{background:#25D366}.footer-social-links .linkedin{background:#0A66C2}.footer-social-links .telegram{background:#26A5E4}@media(max-width:480px){.footer-social-links .footer-social-icon{width:40px;height:40px}}
+.footer-social-links{display:flex;justify-content:center;gap:18px;margin:12px 0}.footer-social-links a{color:#9fc5ff;text-decoration:none;font-weight:700}.footer-social-links a:hover{text-decoration:underline}.footer-social-links .social-placeholder{color:#7f8da9;font-weight:600;opacity:.75;cursor:default}.social-float{position:fixed;right:16px;bottom:18px;z-index:999;display:flex;flex-direction:column;gap:10px}.social-float a,.social-float .social-icon-placeholder{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;text-decoration:none;font-weight:900;font-size:20px;box-shadow:0 5px 18px #0007;border:1px solid #ffffff55}.social-float .fb{background:linear-gradient(145deg,#60a5fa,#1555bd)}.social-float .yt{background:linear-gradient(145deg,#fb7185,#be123c)}.social-float .wa{background:linear-gradient(145deg,#4ade80,#128C7E)}.social-float .li{background:linear-gradient(145deg,#38bdf8,#0A66C2)}.social-float .social-icon-placeholder svg{width:23px;height:23px;fill:currentColor}@media(max-width:480px){.social-float{right:12px;bottom:14px}.social-float a{width:42px;height:42px}}
+</style>
+
+<style id="smarttools-daraz-inspired-homepage">
+/* Daraz-inspired orange + white homepage refresh. Preview branch only.
+   Presentation-only overrides; all existing markup, links, forms and scripts remain intact. */
+:root{--brand-orange:#f57224;--brand-orange-dark:#d94f00;--bg:#f5f5f5;--panel:#fff;--border:#e8e8e8;--muted:#666;--text:#222;--shadow:0 3px 14px rgba(0,0,0,.07)}
+html{scroll-behavior:smooth}
+body{background:#f5f5f5!important;color:#222!important}
+.topline{background:#f57224!important;color:#fff!important;padding:7px 5%!important}
+.site-header{background:#fff!important;color:#222!important;border-bottom:1px solid #eee!important;box-shadow:0 3px 14px #0000000b!important;padding:12px 5%!important}
+.brand,.brand span{color:#222!important}.brand b{color:#f57224!important}.brand small{color:#777!important}
+.brand-mark{background:linear-gradient(145deg,#ff9a52,#f57224)!important;box-shadow:0 5px 14px #f5722440!important}
+#mainNav{color:#333!important}#mainNav>a:not(.btn){color:#333!important}#mainNav>a:not(.btn):hover{color:#f57224!important}
+#mainNav .btn-outline{background:#fff!important;color:#333!important;border-color:#f57224!important}
+#mainNav .btn-outline:hover{background:#fff3eb!important;color:#d94f00!important}
+.btn-primary{background:linear-gradient(135deg,#ff8b3d,#f57224)!important;color:#fff!important;border-color:#f57224!important;box-shadow:0 5px 14px #f5722430!important}
+.btn-primary:hover{filter:brightness(1.04)!important}
+.btn-outline{background:#fff!important;color:#333!important;border-color:#ddd!important}
+.btn-glass{background:#fff!important;color:#f57224!important;border-color:#f57224!important}
+.menu-toggle{background:#fff!important;color:#333!important;border-color:#ddd!important}
+.hero{background:linear-gradient(115deg,#fff4eb 0%,#fff 55%,#ffe6d4 100%)!important;border-bottom:1px solid #f2dfd2!important}
+.hero h1,.hero-copy>p,.trust-row{color:#222!important}
+.hero h1 em,.section-heading h2 em{color:#f57224!important}
+.hero .eyebrow,.eyebrow{color:#d95d17!important}
+.pulse{background:#f57224!important;box-shadow:0 0 10px #f5722480!important}
+.trust-row .ui-icon{color:#f57224!important}
+.glass-panel{background:linear-gradient(145deg,#fff,#fff7f1)!important;border:1px solid #f2d8c7!important;box-shadow:0 18px 45px #a94c1c18!important}
+.panel-head,.panel-foot{color:#333!important}.live-dot{color:#239b61!important}
+.mini-tool{background:#fff!important;border:1px solid #f0e1d8!important;box-shadow:0 5px 14px #0000000b!important}
+.mini-tool span,.mini-tool small{color:#333!important}
+.float-chip{background:#fff!important;color:#333!important;border:1px solid #f0d5c3!important;box-shadow:0 5px 16px #00000012!important}
+.float-chip .ui-icon{color:#f57224!important}
+.search-wrap{max-width:1200px!important;padding:24px 5% 18px!important}
+.search-box{background:#fff!important;border:2px solid #f57224!important;border-radius:9px!important;box-shadow:0 4px 14px #0000000b!important}
+.search-box>span{color:#f57224!important}.search-box input{color:#222!important}.search-box input::placeholder{color:#999!important}
+.quick-tags{color:#666!important}.quick-tags button{background:#fff!important;color:#555!important;border-color:#e5e5e5!important}.quick-tags button:hover{color:#f57224!important;border-color:#f57224!important}
+.section,.trending-section,.pricing-section{background:#f5f5f5!important;color:#222!important}
+.section-heading h2,.section-heading p{color:#222!important}
+.market-section{background:#fff!important;color:#222!important;border:1px solid #eee!important;border-radius:12px!important;margin:20px 4%!important;padding:28px 3%!important;box-shadow:0 3px 14px #00000008!important}
+.market-section>.section-heading{background:#fff!important}
+.market-cats>div{background:#fff!important;border:1px solid #eee!important;border-radius:10px!important;box-shadow:0 2px 8px #00000008!important;transition:transform .2s,border-color .2s!important}
+.market-cats>div:hover{transform:translateY(-3px)!important;border-color:#f57224!important}
+.market-cats span,.market-cats>div:nth-child(n) span{background:#fff0e7!important;color:#f57224!important;box-shadow:none!important}
+.market-cats b,.market-list-head h3,.market-ad-body h4{color:#222!important}
+.market-cats small,.market-list-head p,.market-ad-description,.market-ad-meta{color:#777!important}
+.market-discovery-tools input,.market-discovery-tools select{background:#fff!important;color:#333!important;border-color:#ddd!important}
+.market-list-head{background:#fff!important;border-color:#eee!important}
+.market-ad-card{background:#fff!important;border:1px solid #eee!important;box-shadow:0 3px 12px #0000000b!important;border-radius:10px!important}
+.market-ad-card:hover{border-color:#f57224!important;box-shadow:0 8px 20px #f5722415!important}
+.market-ad-category{color:#f57224!important}.market-ad-price{color:#f57224!important}
+.market-ad-contact,.market-action-primary,.market-contact-btn{background:#f57224!important;border-color:#f57224!important;color:#fff!important}
+.market-note{background:#fff8f3!important;border-color:#f5d6c4!important;color:#333!important}
+.market-note p{color:#666!important}
+#tools{background:#f5f5f5!important}
+.category-tabs button{background:#fff!important;color:#444!important;border-color:#e5e5e5!important}
+.category-tabs button:hover,.category-tabs button.active{background:#f57224!important;color:#fff!important;border-color:#f57224!important}
+.tool-card{background:#fff!important;color:#222!important;border:1px solid #eee!important;box-shadow:0 3px 12px #00000008!important}
+.tool-card:hover{border-color:#f57224!important;box-shadow:0 9px 22px #f5722418!important}
+.tool-card h3{color:#222!important}.tool-card p{color:#777!important}.tool-tag,.tool-action{color:#e96319!important}
+.trending-section{border-top:1px solid #eee!important;border-bottom:1px solid #eee!important}
+.trend-card,.trend-ai,.trend-creator,.trend-career{background:#fff!important;color:#222!important;border:1px solid #eee!important;box-shadow:0 3px 12px #00000008!important}
+.trend-card>span,.trend-card h3,.trend-card p,.trend-card>b{color:#333!important}
+.trend-card>span .ui-icon{color:#f57224!important}
+.ai-trending-panel{background:#fff!important;border-color:#eee!important;box-shadow:0 3px 12px #00000008!important}
+.ai-trending-heading h3,.ai-trending-heading p,.ai-trending-heading>span,.ai-topic-card b,.ai-topic-card small,.ai-trending-note{color:#333!important}
+.ai-topic-card{background:#fff8f3!important;border-color:#f2dfd3!important}
+.pricing-section{background:#fff!important}.price-card{background:#fff!important;border-color:#eee!important}
+.price-card.featured{background:#fff8f3!important;border-color:#f57224!important}
+.price-card>span,.price-card>b{color:#f57224!important}
+.price-card .btn{background:#f57224!important;color:#fff!important;border-color:#f57224!important}
+footer{background:#fff!important;border-top:1px solid #eee!important;color:#333!important}
+footer p,footer>small{color:#777!important}.footer-social-links a{color:#f57224!important}
+.modal{background:#fff!important;color:#222!important;border-color:#eee!important}
+.modal h2,.modal label,.auth-tabs .auth-tab{color:#222!important}
+.modal input{background:#fff!important;color:#222!important;border-color:#ddd!important}
+.auth-tab{background:#fff7f1!important;border-color:#f0d8c8!important}
+.auth-tab.active{background:#f57224!important;color:#fff!important}
+.market-modal{background:#fff!important;color:#222!important;border-color:#eee!important}
+.market-modal h3,.market-detail-title{color:#222!important}
+.market-detail-description,.market-cart-note{color:#666!important}
+.market-cart-note{background:#fff7f1!important}
+.social-float a,.social-float .social-icon-placeholder{box-shadow:0 4px 14px #0002!important}
+.home-cms-slider{background:#fff!important;border-bottom:1px solid #eee!important}
+.home-cms-slide,.home-cms-slide.template-gradient-purple,.home-cms-slide.template-blue-tech,.home-cms-slide.template-marketplace,.home-cms-slide.template-festive{background:linear-gradient(120deg,#fff7f1,#fff)!important;color:#222!important}
+.home-cms-media-frame{background:#fff!important;border:1px solid #f1e3db!important;box-shadow:0 8px 24px #0000000b!important}
+.home-cms-copy h2{color:#222!important}.home-cms-copy p{color:#666!important}
+.home-cms-copy .home-cms-cta,.home-cms-cta{background:#f57224!important;border-color:#f57224!important;color:#fff!important;box-shadow:0 5px 14px #f5722430!important}
+.home-cms-ticker{background:#fff!important;color:#333!important;border-color:#eee!important}
+.home-cms-ticker-label{background:#f57224!important;color:#fff!important}
+.home-cms-ticker-track{color:#333!important}
+.home-cms-ticker-clock{background:#fff7f1!important;color:#333!important;border-color:#f0dfd5!important}
+.home-cms-ticker-clock small,.home-cms-ticker-clock [data-home-cms-date]{color:#777!important}
+.home-cms-offers{background:#f5f5f5!important}
+.home-cms-offers h2{color:#222!important}
+.home-cms-offer{background:#fff!important;border:1px solid #eee!important;box-shadow:0 4px 14px #0000000b!important}
+.home-cms-offer .home-cms-copy{background:#fff!important;border-color:#eee!important}
+.home-cms-offer .home-cms-copy h3,.home-cms-offer .home-cms-offer-details h3{color:#222!important}
+.home-cms-offer .home-cms-copy>p,.home-cms-offer .home-cms-offer-details p{color:#666!important}
+.home-cms-offer .home-cms-copy .home-cms-offer-price b{color:#f57224!important}
+.home-cms-offer-side{background:#fff7f1!important;border-color:#f2d8c7!important;color:#d95d17!important}
+.home-cms-offer-side>strong{color:#222!important}
+@media(max-width:760px){
+ .site-header{padding:10px 4%!important}
+ #mainNav{background:#fff!important;color:#222!important;border:1px solid #eee!important;box-shadow:0 8px 22px #00000012!important}
+ #mainNav>a:not(.btn){color:#333!important}
+ .hero{padding:42px 6%!important;grid-template-columns:1fr!important}
+ .hero-art{justify-self:center!important}
+ .market-section{margin:14px 3%!important;padding:22px 4%!important}
+ .market-cats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .tool-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ .trend-grid,.pricing-grid{grid-template-columns:1fr!important}
+}
+@media(max-width:420px){
+ .tool-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:7px!important}
+ #tools #toolGrid .tool-card{min-width:0!important;padding:8px 4px!important;text-align:center!important;overflow:hidden!important}
+ #tools #toolGrid .tool-card .tool-icon{width:34px!important;height:34px!important;margin:0 auto 5px!important}
+ #tools #toolGrid .tool-card .tool-icon .ui-icon{width:21px!important;height:21px!important}
+ #tools #toolGrid .tool-card .tool-tag{display:block!important;font-size:7px!important;line-height:1.15!important;white-space:normal!important;overflow-wrap:anywhere!important}
+ #tools #toolGrid .tool-card h3{font-size:9px!important;line-height:1.2!important;min-height:32px!important;margin:5px 0!important;white-space:normal!important;overflow-wrap:anywhere!important;word-break:normal!important}
+ #tools #toolGrid .tool-card p{display:none!important}
+ #tools #toolGrid .tool-card .tool-action{display:inline-flex!important;max-width:100%!important;justify-content:center!important;gap:2px!important;padding:4px 3px!important;font-size:8px!important;line-height:1.1!important;white-space:normal!important;overflow-wrap:anywhere!important}
+ .search-box{gap:5px;padding:6px 7px!important}
+ .search-box .btn{padding:9px 12px!important}
+}
+</style>
+
+
+<style id="popular-categories-heading-style">
+#marketplace #popularCategoriesHeading{display:block;width:100%;margin:26px auto 18px 0!important;padding:0!important;text-align:left!important;direction:ltr!important;font-size:clamp(34px,4vw,44px)!important;line-height:1.2!important;font-weight:800!important;color:#222!important}
+@media(max-width:760px){#marketplace #popularCategoriesHeading{margin:20px 0 14px!important;font-size:28px!important}}
+</style>
+
+<style id="marketplace-dynamic-category-style">
+.market-cats-dynamic{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;align-items:start}
+.market-dynamic-category{min-width:0;background:#fff;border:1px solid #eee;border-radius:12px;padding:12px;box-shadow:0 2px 8px #00000008}
+.market-dynamic-category-main{width:100%;display:flex;align-items:center;gap:10px;text-align:left;border:0;background:#fff;color:#222;padding:4px;cursor:pointer}
+.market-dynamic-category-main b{font-size:14px;overflow-wrap:anywhere}
+.market-dynamic-category-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border-radius:10px;background:#fff0e7;color:#f57224}
+.market-dynamic-category-icon .ui-icon{width:21px;height:21px}
+.market-dynamic-category-image{width:38px;height:38px;flex:0 0 38px;object-fit:cover;border-radius:10px}
+.market-dynamic-subcategories{display:grid;gap:7px;margin:10px 0 0;padding-top:9px;border-top:1px solid #f1eee9}
+.market-dynamic-subcategory{display:grid;gap:5px}
+.market-dynamic-subcategory>button,.market-dynamic-product-categories button{border:0;background:#fff7f1;color:#555;border-radius:7px;padding:7px 9px;text-align:left;font-size:12px;cursor:pointer}
+.market-dynamic-subcategory>button:hover,.market-dynamic-product-categories button:hover{background:#f57224;color:#fff}
+.market-dynamic-product-categories{display:flex;flex-wrap:wrap;gap:5px;padding-left:8px}
+.market-dynamic-product-categories button{background:#f5f5f5;font-size:11px}
+.market-cats-dynamic [data-market-category].selected{outline:2px solid #f57224;outline-offset:1px}
+</style>
+
+<style id="marketplace-category-browser-style">
+#marketplace .market-cats-dynamic{display:block!important;width:100%}
+.market-category-browser{display:grid;grid-template-columns:minmax(210px,28%) minmax(0,1fr);gap:16px;min-height:300px;background:#fff;border:1px solid #eee;border-radius:12px;padding:14px;box-shadow:0 3px 14px #00000008}
+.market-category-main-list{display:flex;flex-direction:column;gap:5px;border-right:1px solid #eee;padding-right:12px}
+.market-category-main-item{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;padding:13px 14px;border:0;border-radius:8px;background:#fff;color:#333;text-align:left;font-size:15px;cursor:pointer}
+.market-category-main-item span,.market-category-sub-icon{color:#f57224;font-size:22px}
+.market-category-main-item.active,.market-category-main-item:hover{background:#fff0e7;color:#d95d17}
+.market-category-sub-panel{padding:8px 10px;min-width:0}
+.market-category-sub-panel h3{margin:2px 0 16px;color:#222;font-size:23px;font-weight:800}
+.market-category-subgroup{padding:12px 0;border-bottom:1px solid #f1f1f1}
+.market-category-subtitle{display:flex;align-items:center;gap:10px;width:100%;border:0;background:transparent;color:#333;text-align:left;font-size:16px;cursor:pointer}
+.market-category-subtitle img{width:34px;height:34px;object-fit:cover;border-radius:8px}
+.market-category-subtitle>span:last-child{margin-left:auto;color:#f57224}
+.market-category-products{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0 44px}
+.market-category-products button{padding:8px 12px;border:1px solid #eee;border-radius:7px;background:#fafafa;color:#555;cursor:pointer}
+.market-category-products button:hover{border-color:#f57224;color:#d95d17;background:#fff7f1}
+.market-category-empty{color:#777;padding:12px}
+@media(max-width:650px){.market-category-browser{grid-template-columns:minmax(112px,38%) minmax(0,1fr);gap:8px;padding:8px}.market-category-main-list{padding-right:7px}.market-category-main-item{font-size:13px;padding:11px 8px}.market-category-sub-panel{padding:6px 4px}.market-category-sub-panel h3{font-size:18px}.market-category-products{margin-left:0}.market-category-products button{font-size:12px;padding:7px 9px}}
+</style>
+<style id="marketplace-category-horizontal-tiles">
+#marketplace .market-cats-dynamic{display:block!important;width:100%}
+.market-category-tile-row{display:flex;gap:12px;overflow-x:auto;overflow-y:hidden;padding:5px 2px 14px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.market-category-tile{flex:0 0 150px;min-height:112px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:13px 10px;border:1px solid #e9e9e9;border-radius:12px;background:#fff;color:#333;box-shadow:0 2px 9px #0000000a;cursor:pointer;scroll-snap-align:start}
+.market-category-tile img,.market-category-tile-symbol{width:48px;height:48px;object-fit:cover;border-radius:12px;background:#fff0e7;color:#f57224;display:grid;place-items:center;font-size:27px}
+.market-category-tile b{font-size:14px;line-height:1.3;text-align:center;overflow-wrap:anywhere}
+.market-category-tile.active,.market-category-tile:hover{border:2px solid #f57224;background:#fff7f1;color:#d95d17;padding:12px 9px}
+#marketplace .market-category-sub-panel{margin-top:8px;padding:16px;background:#fff;border:1px solid #eee;border-radius:12px}
+@media(max-width:600px){.market-category-tile{flex-basis:122px;min-height:100px}.market-category-tile img,.market-category-tile-symbol{width:42px;height:42px}}
+</style>
+
+<style id="marketplace-daraz-category-layout">
+/* Daraz-inspired category navigation: main list on the left, subcategories on the right. */
+#marketplace .market-cats-dynamic{display:block!important;width:100%}
+#marketplace .market-daraz-category-browser{display:grid;grid-template-columns:minmax(235px,29%) minmax(0,1fr);gap:0;min-height:360px;background:#fff;border:1px solid #eee;border-radius:5px;overflow:hidden;box-shadow:0 2px 10px #00000008}
+#marketplace .market-daraz-main-list{display:flex;flex-direction:column;gap:0;padding:8px 0;background:#fff;border-right:1px solid #eee;max-height:540px;overflow-y:auto}
+#marketplace .market-daraz-main-item{width:100%;min-height:43px;display:flex;align-items:center;gap:11px;padding:8px 15px;border:0;border-left:3px solid transparent;background:#fff;color:#444;text-align:left;font-size:14px;cursor:pointer}
+#marketplace .market-daraz-main-item>span:not(.market-daraz-category-icon){flex:1}
+#marketplace .market-daraz-main-item>b{font-size:22px;font-weight:400;color:#999}
+#marketplace .market-daraz-main-item:hover,#marketplace .market-daraz-main-item.active{background:#fff6f0;border-left-color:#f57224;color:#f57224}
+#marketplace .market-daraz-main-item.active>b{color:#f57224}
+#marketplace .market-daraz-category-image,#marketplace .market-daraz-category-icon{width:32px;height:32px;flex:0 0 32px;object-fit:cover;border-radius:5px}
+#marketplace .market-daraz-category-icon{display:grid;place-items:center;background:#fff0e7;color:#f57224;font-size:22px}
+#marketplace .market-daraz-sub-panel{min-width:0;padding:22px 24px;background:#fff}
+#marketplace .market-daraz-sub-panel>h3{margin:0 0 18px;padding:0 0 12px;border-bottom:1px solid #eee;color:#222;font-size:20px;font-weight:750}
+#marketplace .market-daraz-sub-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px 18px;align-items:start}
+#marketplace .market-daraz-subgroup{min-width:0}
+#marketplace .market-daraz-subtitle{display:flex;align-items:center;gap:9px;width:100%;padding:0 0 9px;border:0;background:transparent;color:#222;text-align:left;cursor:pointer}
+#marketplace .market-daraz-subtitle b{font-size:14px;font-weight:700;overflow-wrap:anywhere}
+#marketplace .market-daraz-subtitle:hover b,#marketplace .market-daraz-product-links button:hover{color:#f57224}
+#marketplace .market-daraz-product-links{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding-left:41px}
+#marketplace .market-daraz-product-links button{padding:0;border:0;background:transparent;color:#666;text-align:left;font-size:13px;cursor:pointer}
+#marketplace .market-daraz-empty{color:#888;font-size:14px}
+@media(max-width:760px){
+ #marketplace .market-daraz-category-browser{grid-template-columns:1fr;min-height:0}
+ #marketplace .market-daraz-main-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:260px;overflow-y:auto;border-right:0;border-bottom:1px solid #eee;padding:5px}
+ #marketplace .market-daraz-main-item{min-height:48px;padding:7px 8px;font-size:12px;gap:7px;border-left:0;border-bottom:2px solid transparent}
+ #marketplace .market-daraz-main-item.active{border-left:0;border-bottom-color:#f57224}
+ #marketplace .market-daraz-category-image,#marketplace .market-daraz-category-icon{width:28px;height:28px;flex-basis:28px}
+ #marketplace .market-daraz-sub-panel{padding:16px 13px}
+ #marketplace .market-daraz-sub-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
+}
+@media(max-width:390px){#marketplace .market-daraz-main-item{font-size:11px;padding:6px}#marketplace .market-daraz-sub-grid{grid-template-columns:1fr 1fr}}
+</style>
+
+<style id="market-category-compact-style">
+.market-category-compact{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0 18px;padding:13px 16px;background:#fffaf6;border:1px solid #f3e1d5;border-radius:10px}
+.market-category-compact>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.market-category-compact strong{color:#262626;font-size:16px}
+.market-category-compact span{color:#777;font-size:13px}
+.market-category-compact>a{flex:0 0 auto;text-decoration:none;white-space:nowrap}
+@media(max-width:520px){.market-category-compact{padding:11px;gap:8px}.market-category-compact strong{font-size:14px}.market-category-compact span{font-size:11px}.market-category-compact>a{font-size:12px;padding:9px 10px}}
+.market-category-compact{display:flex;flex-direction:column;align-items:stretch;gap:10px;margin:14px 0 12px;padding:0;background:transparent;border:0}
+.market-category-compact>div{display:flex;flex-direction:column;gap:3px}
+.market-category-compact strong{font-size:19px;color:#222}
+.market-category-compact span{font-size:13px;color:#777}
+.market-view-all-categories{display:flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:14px 18px;border-radius:11px;background:linear-gradient(135deg,#ff8b3d,#f57224);color:#fff!important;text-decoration:none;font-size:17px;font-weight:800;box-shadow:0 6px 16px #f5722440;border:1px solid #e96519}
+.market-view-all-categories span{color:#fff;font-size:24px;line-height:1}
+.market-home-category-picks{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 20px}
+.market-home-category{display:flex;min-height:104px;flex-direction:column;align-items:center;justify-content:center;gap:9px;padding:12px 8px;background:#fff;border:1px solid #eee;border-radius:12px;color:#222;text-align:center;text-decoration:none;box-shadow:0 3px 12px #00000008;transition:transform .18s,border-color .18s,box-shadow .18s}
+.market-home-category:hover{transform:translateY(-3px);border-color:#f57224;box-shadow:0 7px 18px #f5722418}
+.market-home-category-icon{display:grid;place-items:center;width:46px;height:46px;border-radius:14px;background:#fff0e7;font-size:25px}
+.market-home-category b{font-size:13px;line-height:1.3}
+@media(max-width:760px){.market-home-category-picks{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.market-home-category{min-height:94px;padding:9px 5px}.market-home-category b{font-size:12px}}
+@media(max-width:420px){.market-home-category-picks{grid-template-columns:repeat(2,minmax(0,1fr))}.market-view-all-categories{min-height:50px;font-size:16px}}
+
+</style>
+
+<style id="market-main-category-strip-style">
+#marketplace .market-main-category-strip{display:flex;align-items:stretch;gap:10px;width:100%;padding:10px 2px 14px;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x proximity;scrollbar-width:thin}
+#marketplace .market-main-category-strip .market-main-category-tile{display:flex;flex:0 0 112px;min-height:88px;flex-direction:column;align-items:center;justify-content:center;gap:7px;padding:10px 8px;border:1px solid #eee;border-radius:10px;background:#fff;color:#333;text-decoration:none;text-align:center;scroll-snap-align:start;box-shadow:0 2px 8px #00000008}
+#marketplace .market-main-category-strip .market-main-category-tile:hover{border-color:#f57224;background:#fff8f3;color:#e96319}
+#marketplace .market-main-category-strip .market-main-category-tile img,#marketplace .market-main-category-strip .market-main-category-tile .market-daraz-category-icon{width:34px;height:34px;flex:0 0 34px;object-fit:cover;border-radius:7px}
+#marketplace .market-main-category-strip .market-main-category-tile .market-daraz-category-icon{display:grid;place-items:center;background:#fff0e7;color:#f57224;font-size:22px}
+#marketplace .market-main-category-strip .market-main-category-tile b{font-size:12px;line-height:1.25;font-weight:700}
+@media(max-width:520px){#marketplace .market-main-category-strip{gap:8px}#marketplace .market-main-category-strip .market-main-category-tile{flex-basis:100px;min-height:82px}}
+</style>
+
+<style id="daraz-homepage-layout-v2">
+/* Daraz-inspired shopping homepage layout; keeps existing app sections and actions. */
+body{background:#f5f5f5!important}
+.topline{background:#f57224!important;color:#fff!important}
+.site-header{position:sticky!important;top:0!important;z-index:100!important;background:#fff!important}
+.search-wrap{max-width:1240px!important;padding:16px 18px 10px!important;margin:0 auto!important}
+.search-box{border-radius:8px!important}
+.hero{width:calc(100% - 36px)!important;max-width:1240px!important;min-height:360px!important;margin:16px auto 24px!important;padding:18px!important;display:grid!important;grid-template-columns:minmax(220px,250px) minmax(0,1.15fr) minmax(250px,.85fr)!important;gap:22px!important;align-items:stretch!important;background:#fff!important;border:1px solid #eee!important;border-radius:12px!important;box-shadow:0 3px 14px #0000000a!important}
+.home-category-sidebar{min-width:0;overflow:hidden;background:#fff;border:1px solid #eee;border-radius:9px;box-shadow:0 2px 9px #00000008}
+.home-category-sidebar h2{margin:0;padding:13px 15px;border-bottom:1px solid #eee;color:#222;font-size:15px;font-weight:800}
+.home-category-sidebar-list{display:flex;flex-direction:column;max-height:300px;overflow-y:auto}
+.home-category-sidebar-list a{display:flex;align-items:center;gap:10px;min-height:38px;padding:5px 12px;border-left:3px solid transparent;color:#444;text-decoration:none;font-size:12px;transition:background .15s,color .15s}
+.home-category-sidebar-list a:hover{background:#fff5ee;border-left-color:#f57224;color:#e96319}
+.home-category-sidebar-list a>span:not(.market-daraz-category-icon){flex:1;min-width:0}
+.home-category-sidebar-list a>b{color:#aaa;font-size:20px;font-weight:400}
+.home-category-sidebar-list .market-daraz-category-image,.home-category-sidebar-list .market-daraz-category-icon{width:25px;height:25px;flex:0 0 25px;object-fit:cover;border-radius:5px}
+.home-category-sidebar-list .market-daraz-category-icon{display:grid;place-items:center;background:#fff0e7;color:#f57224;font-size:17px}
+.home-category-sidebar-all{display:flex;justify-content:space-between;align-items:center;padding:11px 14px;border-top:1px solid #eee;color:#f57224;text-decoration:none;font-size:12px;font-weight:800}
+.home-category-sidebar-all span{font-size:20px}
+.hero-copy{align-self:center;max-width:600px}
+.hero h1{font-size:clamp(29px,3.4vw,44px)!important;line-height:1.2!important}
+.hero-copy>p{font-size:14px!important;line-height:1.7!important}
+.hero-art{max-width:360px!important;min-height:300px!important;justify-self:center!important;align-self:center}
+.glass-panel{width:min(100%,330px)!important;padding:16px!important}
+.mini-tool{min-height:96px!important}
+.market-section{max-width:1240px!important;margin:20px auto!important;width:calc(100% - 36px)!important;padding:24px!important}
+.market-category-compact{margin-top:4px!important}
+.market-category-compact strong{font-size:17px!important}
+.market-view-all-categories{min-height:46px!important;font-size:14px!important;padding:11px 16px!important}
+.market-list-head{border-radius:10px!important}
+.market-list-head h3{font-size:22px!important}
+.market-ad-grid{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:14px!important}
+.market-ad-card{overflow:hidden!important;border-radius:10px!important;background:#fff!important}
+.market-ad-photo{width:100%!important;height:175px!important;object-fit:cover!important}
+.market-ad-body{padding:12px!important}
+.market-ad-body h4{font-size:14px!important;line-height:1.4!important}
+.market-ad-price{font-size:17px!important;font-weight:800!important}
+.home-cms-offers{background:#fff7f1!important;padding:22px clamp(14px,4vw,42px)!important;border-block:1px solid #f1e1d7!important}
+.home-cms-offers h2{color:#222!important;font-size:22px!important;font-weight:850!important}
+.home-cms-offer{background:#fff!important;border:1px solid #eee!important;border-radius:11px!important;box-shadow:0 3px 12px #0000000a!important}
+.home-cms-offer h3{color:#222!important}
+.home-cms-offer p{color:#666!important}
+.home-cms-offer-side{background:#fff0e7!important;border-color:#f4d5c3!important;color:#d95d17!important}
+.home-cms-offer-side>strong{color:#222!important}
+.home-cms-offer-countdown{color:#d94f00!important;font-weight:800!important}
+@media(max-width:1020px){
+ .hero{grid-template-columns:minmax(205px,230px) minmax(0,1fr)!important}
+ .hero-art{display:none!important}
+ .home-category-sidebar-list{max-height:330px}
+ .market-ad-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:760px){
+ .search-wrap{padding:12px 10px 8px!important}
+ .hero{width:calc(100% - 20px)!important;margin:10px auto 16px!important;padding:10px!important;grid-template-columns:1fr!important;gap:12px!important}
+ .home-category-sidebar{order:0}
+ .home-category-sidebar-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:220px;overflow-y:auto}
+ .home-category-sidebar-list a{min-height:39px;padding:5px 7px;font-size:11px;gap:6px}
+ .home-category-sidebar-list a>b{font-size:17px}
+ .home-category-sidebar h2{padding:10px 12px;font-size:14px}
+ .home-category-sidebar-all{padding:9px 12px}
+ .hero-copy{order:1;padding:8px 6px 0}
+ .hero-art{display:grid!important;order:2;min-height:260px!important;width:100%;max-width:360px!important}
+ .hero h1{font-size:30px!important}
+ .hero-copy>p{font-size:13px!important}
+ .market-section{width:calc(100% - 20px)!important;margin:14px auto!important;padding:14px 10px!important}
+ .market-ad-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ .market-ad-photo{height:130px!important}
+ .market-ad-body{padding:9px!important}
+ .market-ad-body h4{font-size:12px!important}
+ .market-ad-price{font-size:15px!important}
+ .home-cms-offers{padding:16px 10px!important}
+}
+@media(max-width:390px){
+ .home-category-sidebar-list a{font-size:10px;gap:5px}
+ .market-ad-grid{gap:7px!important}
+ .market-ad-photo{height:112px!important}
+}
+</style>
+
+<style id="homepage-flash-sale-label-style">.home-cms-flash-subtitle{display:inline-block;margin-left:10px;color:#777;font-size:12px;font-weight:600;vertical-align:middle}@media(max-width:600px){.home-cms-flash-subtitle{display:block;margin:3px 0 0;font-size:11px}}</style>
+
+<style id="mobile-compact-layout-preview">
+@media(max-width:760px){
+  #tools{padding:24px 4%!important}
+  #tools .section-heading{margin-bottom:12px!important}
+  #tools #toolGrid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:8px!important}
+  #tools #toolGrid .tool-card{min-width:0!important;min-height:145px!important;height:auto!important;padding:9px 5px!important;display:flex!important;flex-direction:column!important;align-items:center!important;text-align:center!important;gap:3px!important}
+  #tools #toolGrid .tool-card .tool-icon{width:52px!important;height:52px!important;min-width:52px!important;min-height:52px!important;margin:0 auto 4px!important;border-radius:12px!important;box-shadow:0 3px 9px #0002!important}
+  #tools #toolGrid .tool-card .tool-icon .ui-icon{width:29px!important;height:29px!important}
+  #tools #toolGrid .tool-card .tool-tag{font-size:7px!important;line-height:1.15!important;letter-spacing:.3px!important;white-space:normal!important}
+  #tools #toolGrid .tool-card h3{font-size:10px!important;line-height:1.25!important;min-height:34px!important;margin:3px 0!important;overflow-wrap:anywhere!important}
+  #tools #toolGrid .tool-card p{display:none!important}
+  #tools #toolGrid .tool-card .tool-action{margin:4px 0 0!important;padding:4px 3px!important;font-size:9px!important;line-height:1.2!important;white-space:normal!important}
+  .market-section{margin:10px auto!important;padding:10px 8px!important}
+  .market-ad-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+  .market-ad-card{min-width:0!important;border-radius:10px!important}
+  .market-ad-photo,.market-ad-no-photo{height:96px!important;min-height:96px!important;object-fit:cover!important}
+  .market-ad-body{min-width:0!important;padding:7px!important}
+  .market-ad-category{font-size:9px!important;line-height:1.2!important;overflow-wrap:anywhere!important}
+  .market-ad-body h4{font-size:11px!important;line-height:1.25!important;margin:5px 0!important;overflow-wrap:anywhere!important}
+  .market-ad-description{font-size:9px!important;line-height:1.3!important;min-height:0!important;max-height:24px!important;overflow:hidden!important}
+  .market-ad-price{font-size:13px!important;line-height:1.2!important;margin:6px 0!important;overflow-wrap:anywhere!important}
+  .market-ad-meta{font-size:9px!important;line-height:1.2!important;margin:4px 0!important}
+  .market-card-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:5px!important;margin-top:7px!important}
+  .market-card-actions .market-action-btn{min-width:0!important;width:100%!important;padding:7px 3px!important;font-size:9px!important;line-height:1.15!important;white-space:normal!important}
+  .market-card-actions .market-icon-action{min-width:0!important}
+}
+@media(max-width:390px){
+  #tools #toolGrid{gap:6px!important}
+  #tools #toolGrid .tool-card{padding:7px 3px!important;min-height:138px!important}
+  #tools #toolGrid .tool-card .tool-icon{width:46px!important;height:46px!important;min-width:46px!important;min-height:46px!important}
+  #tools #toolGrid .tool-card .tool-icon .ui-icon{width:26px!important;height:26px!important}
+  .market-ad-grid{gap:6px!important}
+  .market-ad-photo,.market-ad-no-photo{height:84px!important;min-height:84px!important}
+  .market-ad-body{padding:6px!important}
+  .market-card-actions .market-action-btn{font-size:8px!important;padding:6px 2px!important}
+}
+</style>
+
+<style id="marketplace-tight-mobile-preview">
+@media(max-width:760px){
+ #marketplace.market-section{width:calc(100% - 12px)!important;max-width:none!important;margin:7px auto!important;padding:10px 8px!important;border-radius:12px!important}
+ #marketplace>.section-heading{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:10px!important;margin:0 0 9px!important;border-radius:11px!important;box-shadow:none!important}
+ #marketplace>.section-heading .eyebrow{font-size:9px!important;margin-bottom:3px!important}
+ #marketplace>.section-heading h2{font-size:19px!important;line-height:1.2!important;margin:0!important}
+ #marketplace>.section-heading p{display:none!important}
+ #marketplace>.section-heading #postAdBtn{font-size:10px!important;padding:8px 9px!important;min-height:34px!important}
+ #marketplace .market-discovery-tools{display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;gap:6px!important;margin:7px 0!important}
+ #marketplace .market-search-box{min-width:0!important;padding:7px!important}
+ #marketplace .market-search-box input{min-width:0!important;font-size:11px!important}
+ #marketplace .market-sort-box{padding:5px!important;gap:3px!important}
+ #marketplace .market-sort-box span{font-size:9px!important}
+ #marketplace .market-sort-box select{max-width:95px!important;font-size:9px!important}
+ #marketplace .market-list-head{display:flex!important;flex-wrap:wrap!important;gap:6px!important;padding:8px!important;margin:7px 0!important;border-radius:9px!important}
+ #marketplace .market-list-head h3{font-size:15px!important;margin:0 0 2px!important}
+ #marketplace .market-list-head p{font-size:9px!important;line-height:1.2!important;margin:0!important}
+ #marketplace .market-head-actions{width:100%!important;display:flex!important;gap:5px!important}
+ #marketplace .market-head-actions .btn{font-size:9px!important;padding:6px 7px!important;min-height:29px!important}
+ #marketplace .market-ad-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:7px!important;min-height:0!important}
+ #marketplace .market-ad-card{min-width:0!important;border-radius:9px!important;box-shadow:0 2px 7px #0000000a!important}
+ #marketplace .market-ad-photo,#marketplace .market-ad-no-photo{height:88px!important;min-height:88px!important;width:100%!important;object-fit:cover!important}
+ #marketplace .market-ad-body{display:flex!important;flex-direction:column!important;gap:2px!important;padding:6px!important}
+ #marketplace .market-ad-category{font-size:8px!important;line-height:1.15!important;padding:3px 4px!important;margin:0!important;max-width:100%!important;overflow-wrap:anywhere!important}
+ #marketplace .market-ad-body h4{font-size:10px!important;line-height:1.2!important;margin:3px 0!important;min-height:24px!important;overflow-wrap:anywhere!important}
+ #marketplace .market-ad-description{display:none!important}
+ #marketplace .market-ad-price{font-size:12px!important;line-height:1.2!important;margin:3px 0!important}
+ #marketplace .market-ad-meta{font-size:8px!important;line-height:1.15!important;margin:2px 0!important}
+ #marketplace .market-card-actions{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:4px!important;margin:5px 0 0!important;padding:0!important}
+ #marketplace .market-card-actions .market-action-btn{min-width:0!important;width:100%!important;min-height:27px!important;padding:5px 2px!important;font-size:8px!important;line-height:1.1!important;border-radius:6px!important;white-space:normal!important}
+ #marketplace .market-card-actions .market-icon-action{min-width:0!important}
+ #marketplace .market-note{display:flex!important;gap:8px!important;margin:9px 0 0!important;padding:9px!important;border-radius:9px!important}
+ #marketplace .market-note b{font-size:11px!important}
+ #marketplace .market-note p{font-size:9px!important;line-height:1.35!important;margin:3px 0 0!important}
+}
+@media(max-width:390px){
+ #marketplace.market-section{padding:8px 6px!important}
+ #marketplace .market-ad-grid{gap:5px!important}
+ #marketplace .market-ad-photo,#marketplace .market-ad-no-photo{height:76px!important;min-height:76px!important}
+ #marketplace .market-ad-body{padding:5px!important}
+ #marketplace .market-card-actions .market-action-btn{font-size:7px!important;padding:4px 1px!important}
+}
+</style>
+
+<style id="hero-ad-cta-style">
+.hero-ad-cta{width:100%;max-width:420px;justify-self:end;padding:22px;border:1px solid #ffffff24;border-radius:18px;background:linear-gradient(135deg,#ffffff16,#ffffff08);box-shadow:0 16px 42px #0003}
+.hero-ad-kicker{display:inline-block;margin-bottom:9px;color:#c4b5fd;font-size:9px;font-weight:800;letter-spacing:1.3px}
+.hero-ad-cta h2{margin:0 0 8px;color:#fff;font-size:clamp(20px,2.6vw,27px);line-height:1.25}
+.hero-ad-cta p{margin:0 0 14px;color:#c2cbe0;font-size:12px;line-height:1.6}
+.hero-ad-button{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 15px;border-radius:9px;background:linear-gradient(135deg,#8b5cf6,#5b4de8);color:#fff;font-size:12px;font-weight:800;box-shadow:0 6px 18px #7044d844;transition:transform .2s,filter .2s}
+.hero-ad-button:hover{transform:translateY(-2px);filter:brightness(1.12)}
+@media(max-width:760px){.hero-ad-cta{max-width:100%;justify-self:stretch;padding:16px}.hero-ad-cta h2{font-size:21px}.hero-ad-cta p{font-size:11px;margin-bottom:11px}.hero-ad-button{padding:8px 13px;font-size:11px}}
+</style>
+
+<style id="homepage-quick-side-panel">
+.side-panel-toggle{width:42px;height:42px;display:inline-grid;place-items:center;flex:0 0 42px;border:1px solid #e5e5e5;border-radius:9px;background:#fff;color:#333;cursor:pointer;transition:background .2s,border-color .2s}
+.side-panel-toggle:hover{background:#fff3eb;border-color:#f57224;color:#f57224}
+.side-panel-toggle .ui-icon{width:22px;height:22px;stroke-width:2.2}
+.quick-side-backdrop{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.48);opacity:1}
+.quick-side-backdrop[hidden]{display:none!important}
+.quick-side-panel{position:absolute;top:0;right:0;width:min(300px,82vw);height:100%;padding:16px;background:#fff;color:#222;box-shadow:-12px 0 35px #0002;transform:translateX(0);overflow-y:auto}
+.quick-side-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:12px;border-bottom:1px solid #eee}
+.quick-side-head small{font-size:10px;letter-spacing:1.5px;color:#f57224;font-weight:800}
+.quick-side-head h2{font-size:19px;margin-top:3px}
+.quick-side-head button{width:36px;height:36px;border:0;border-radius:9px;background:#f4f4f4;color:#333;font-size:27px;line-height:1;cursor:pointer}
+.quick-side-intro{margin:12px 0;color:#666;font-size:12px;line-height:1.6}
+.quick-side-content{display:grid;gap:8px}
+.quick-side-link{display:flex;align-items:center;gap:9px;padding:10px;border:1px solid #eee;border-radius:11px;background:#fff;color:#222;text-decoration:none;transition:background .18s,border-color .18s,transform .18s}
+.quick-side-link:hover{background:#fff7f1;border-color:#f57224;transform:translateX(-2px)}
+.quick-side-link-icon{width:34px;height:34px;display:grid;place-items:center;flex:0 0 34px;border-radius:10px;background:#fff0e7;color:#f57224;font-size:22px;font-weight:800}
+.quick-side-link>span:nth-child(2){display:grid;gap:2px;flex:1;min-width:0}
+.quick-side-link b{font-size:13px}.quick-side-link small{font-size:11px;color:#777}
+.quick-side-arrow{font-size:24px;color:#f57224;line-height:1}
+.quick-side-empty{padding:18px;border:1px dashed #e3c6b4;border-radius:10px;background:#fff8f3;color:#8a5a3d;font-size:13px;text-align:center}
+body.quick-side-open{overflow:hidden}
+@media(max-width:700px){#mainNav{gap:6px}#mainNav .side-panel-toggle{width:36px;height:36px;flex-basis:36px}.quick-side-panel{width:min(240px,45vw);padding:12px}.quick-side-link{gap:6px;padding:8px}.quick-side-link-icon{width:28px;height:28px;flex-basis:28px;font-size:17px}.quick-side-link b{font-size:11px}.quick-side-link small{font-size:9px}}
+</style>
+<style id="tools-standalone-view">main>*:not(#tools){display:none!important}#tools{display:block!important;max-width:1240px;margin:24px auto;padding:0 18px}.hero{grid-template-columns:minmax(0,1fr)!important}</style>
+</head>
+<body>
+
+
+  <div class="topline"><span><svg class="ui-icon inline-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 2 2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2L12 2Z" /></svg> Smart tools for everyday life</span><span>বাংলা + English</span></div>
+  <header class="site-header">
+    <a class="brand" href="#"><span class="brand-mark">S</span><span>SmartTools <b>BD</b><small>TOOLS • AI • MARKETPLACE</small></span></a>
+    <button class="menu-toggle" id="menuToggle" aria-label="Open menu"><svg class="ui-icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16" /></svg></button>
+    <nav id="mainNav">
+      <a href="#tools">Tools</a><a href="#trending">Trending</a><a href="#marketplace">Marketplace</a><a href="#pricing">Pricing</a><a href="/advertiser.html">Advertise With Us</a>
+      <a class="btn btn-outline" href="/admin/" aria-label="Admin Login">Admin Login</a>
+      <button class="btn btn-outline" id="loginBtn">Login / Register</button>
+      <button class="side-panel-toggle" id="sidePanelToggle" type="button" aria-label="Open quick menu" aria-controls="quickSidePanel" aria-expanded="false"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+    </nav>
+  </header>
+  <div class="quick-side-backdrop" id="quickSideBackdrop" hidden>
+    <aside class="quick-side-panel" id="quickSidePanel" aria-label="Quick menu" aria-hidden="true">
+      <div class="quick-side-head"><div><small>SMARTTOOLS BD</small><h2>Quick Menu</h2></div><button type="button" id="quickSideClose" aria-label="Close menu">×</button></div>
+      <p class="quick-side-intro">আপনার প্রয়োজনীয় নতুন ফিচারগুলো এখানে যোগ করা যাবে।</p>
+      <div class="quick-side-content" id="quickSideContent">
+        <a class="quick-side-link" href="tools.html"><span class="quick-side-link-icon">✦</span><span><b>Explore Tools</b><small>সব প্রয়োজনীয় Smart Tools দেখুন</small></span><span class="quick-side-arrow">›</span></a>
+        <a class="quick-side-link" href="categories.html"><span class="quick-side-link-icon">▦</span><span><b>Shop by Categories</b><small>পণ্য ও সার্ভিসের ক্যাটাগরি দেখুন</small></span><span class="quick-side-arrow">›</span></a>
+      </div>
+    </aside>
+  </div>
+
+  <main>
+    <section class="search-wrap">
+      <div class="search-box"><span><svg class="ui-icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg></span><input id="siteSearch" placeholder="কোন Tool বা পণ্য খুঁজছেন? Search tools, AI, products..."><button class="btn btn-primary" id="searchBtn">Search</button></div>
+      <div class="quick-tags"><span>Popular:</span><button data-search="PDF to Word">PDF to Word</button><button data-search="Background Remover">Background Remover</button><button data-search="AI Writing Studio">AI Writing Studio</button><button data-search="QR Code">QR Code</button></div>
+    </section>
+
+    <section class="hero">
+      <div class="hero-copy hero-ad-cta">
+        <span class="hero-ad-kicker">SMARTTOOLS BD MARKETPLACE</span>
+        <h2>আপনার পণ্য প্রচার করুন</h2>
+        <p>আরও ক্রেতার কাছে পৌঁছাতে SmartTools BD-তে বিজ্ঞাপন দিন।</p>
+        <a class="hero-ad-button" href="/advertiser.html">বিজ্ঞাপন দিন <span aria-hidden="true">→</span></a>
+      </div>
+          </section>
+
+
+    <section class="market-section section" id="marketplace">
+      <div class="section-heading"><div><div class="eyebrow">BUY • SELL • CONNECT</div><h2>Explore <em>Marketplace</em></h2><p>নিজের পণ্য বা সার্ভিসের বিজ্ঞাপন দিন, অথবা প্রয়োজনীয় কিছু খুঁজে নিন।</p></div><button class="btn btn-primary" id="postAdBtn"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z" /><path d="M3 8v9l9 5 9-5V8M12 13v9" /></svg> Post an Ad</button></div>
+      <div class="market-discovery-tools">
+        <label class="market-search-box" for="marketSearchInput"><span aria-hidden="true">⌕</span><input id="marketSearchInput" type="search" placeholder="পণ্যের নাম, বিবরণ বা লোকেশন খুঁজুন..." autocomplete="off"></label>
+        <label class="market-sort-box" for="marketSortSelect"><span>Sort:</span><select id="marketSortSelect"><option value="newest">নতুন আগে</option><option value="price-low">দাম: কম থেকে বেশি</option><option value="price-high">দাম: বেশি থেকে কম</option></select></label>
+      </div>
+      <div class="market-list-head">
+        <div><h3>Browse by Category</h3><p><span id="marketResultCount">পণ্য লোড হচ্ছে...</span> · নতুন পণ্য ও বিজ্ঞাপন দেখুন।</p></div>
+        <div class="market-head-actions">
+          <button class="btn btn-outline" type="button" id="marketWishlistBtn">♡ Wishlist <span id="marketWishlistCount">0</span></button>
+          <button class="btn btn-outline" type="button" id="marketCartBtn">🛒 Cart <span id="marketCartCount">0</span></button>
+          <button class="btn btn-outline" type="button" id="refreshMarketBtn">রিফ্রেশ</button>
+        </div>
+      </div>
+      <div id="marketAdGrid" class="market-ad-grid" aria-live="polite"><p class="market-loading">বিজ্ঞাপন লোড হচ্ছে...</p></div>
+      <div class="market-note"><span><svg class="ui-icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" /><path d="m9 12 2 2 4-4" /></svg></span><div><b>Admin-reviewed advertisements</b><p>প্রতিটি বিজ্ঞাপন যাচাইয়ের পর প্রকাশ করা হবে। ক্রেতা ও বিক্রেতার নিরাপদ যোগাযোগকে গুরুত্ব দেওয়া হবে।</p></div></div>
+    </section>
+
+    <section class="section" id="tools">
+      <div class="section-heading"><div><div class="eyebrow">DISCOVER YOUR WORKSPACE</div><h2>Explore <em>Tools</em></h2><p>দৈনন্দিন কাজ আরও সহজ ও দ্রুত করুন।</p></div></div>
+      
+<div class="category-tabs" id="categoryTabs">
+  <button class="active" data-cat="all">
+    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="3" width="8" height="8" rx="2"/>
+      <rect x="13" y="3" width="8" height="8" rx="2"/>
+      <rect x="3" y="13" width="8" height="8" rx="2"/>
+      <rect x="13" y="13" width="8" height="8" rx="2"/>
+    </svg> All Tools
+  </button>
+  <button data-cat="pdf">
+    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M6 2h8l5 5v14H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2Z"/>
+      <path d="M14 2v6h5M8 12h8M8 16h6M8 19h4"/>
+    </svg> PDF & Document
+  </button>
+  <button data-cat="photo">
+    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M3 8a2 2 0 0 1 2-2h3l2-3h4l2 3h3a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/>
+      <circle cx="12" cy="13" r="4"/>
+      <circle cx="12" cy="13" r="1.5"/>
+    </svg> Photo & Image
+  </button>
+  <button data-cat="ai">
+    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5Z"/>
+      <path d="m19 2 .8 2.2L22 5l-2.2.8L19 8l-.8-2.2L16 5l2.2-.8Z"/>
+    </svg> AI Tools
+  </button>
+  <button data-cat="career">
+    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="3" y="7" width="18" height="14" rx="2"/>
+      <path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 12h18M10 12v2h4v-2"/>
+    </svg> Career
+  </button>
+  <button data-cat="business">
+    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <rect x="4" y="2" width="16" height="20" rx="3"/>
+      <rect x="7" y="5" width="10" height="4" rx="1"/>
+      <path d="M8 13h2m4 0h2M8 17h2m4 0h2"/>
+    </svg> Business
+  </button>
+  <button data-cat="education">
+    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m2 9 10-6 10 6-10 6Z"/>
+      <path d="M6 12v5c4 3 8 3 12 0v-5M22 9v7"/>
+      <path d="M19 18h3"/>
+    </svg> Education
+  </button>
+  <button data-cat="creator">
+    <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true">
+      <path d="m14 4 6 6L9 21H3v-6Z"/>
+      <path d="m12 6 6 6M3 21l6-6"/>
+      <path d="m18 2 1 2 2 1-2 1-1 2-1-2-2-1 2-1Z"/>
+    </svg> Creator
+  </button>
+</div>
+
+        
+      <div class="tool-grid" id="toolGrid">
+        <article class="tool-card" data-cat="pdf" data-name="PDF to Word"><div class="tool-icon violet"><svg class="ui-icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" /><path d="M14 2v6h6M8 13h8M8 17h8" /></svg></div><span class="tool-tag">PDF & DOCS</span><h3>PDF to Word</h3><p>Convert PDF documents into editable Word files.</p><a href="pdf-to-word.html" class="tool-action">Open tool <b>→</b></a></article>
+        <article class="tool-card" data-cat="photo" data-name="Background Remover"><div class="tool-icon pink"><svg class="ui-icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><circle cx="6" cy="6" r="3" /><circle cx="6" cy="18" r="3" /><path d="m8.1 8.1 12 12M14 14l6-6" /></svg></div><span class="tool-tag">PHOTO STUDIO</span><h3>Background Remover</h3><p>Prepare clean product and profile photos.</p><a href="background-remover.html" class="tool-action">Open tool <b>→</b></a></article>
+        <article class="tool-card" data-cat="photo" data-name="Passport Photo Maker"><div class="tool-icon orange"><svg class="ui-icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></svg></div><span class="tool-tag">PHOTO STUDIO</span><h3>Passport Photo Maker</h3><p>Make ID and passport-size photo layouts.</p><a href="passport-photo-maker.html" class="tool-action">Open tool <b>→</b></a></article>
+        <article class="tool-card" data-cat="ai" data-name="AI Writing Studio"><div class="tool-icon purple"><svg class="ui-icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z" /><path d="m19 14 1 2.5 2.5 1-2.5 1L19 21l-1-2.5-2.5-1 2.5-1L19 14ZM5 2l.8 2.2L8 5l-2.2.8L5 8l-.8-2.2L2 5l2.2-.8L5 2Z" /></svg></div><span class="tool-tag">AI ZONE</span><h3>AI Writing Studio</h3><p>Email Reply, Business Name, YouTube Script, Product Description, Summary, Grammar ও Tone Change—সব এক জায়গায়।</p><a href="ai-writing-assistant.html" class="tool-action">Open tool <b>→</b></a></article>
+<article class="tool-card" data-cat="career" data-name="AI Career Objective Writer"><div class="tool-icon purple"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3Z"/><path d="m19 14 1 2.5 2.5 1-2.5 1L19 21l-1-2.5-2.5-1 2.5-1L19 14Z"/></svg></div><span class="tool-tag">CAREER · AI</span><h3>AI Career Objective Writer</h3><p>নিজের শিক্ষা, দক্ষতা ও চাকরির লক্ষ্য দিয়ে AI-এর সাহায্যে Professional Career Objective তৈরি করুন।</p><a href="career-objective-writer.html" class="tool-action">Open tool <b>→</b></a></article>
+                <article class="tool-card" data-cat="career" data-name="CV Maker ATS Friendly"><div class="tool-icon blue"><svg class="ui-icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M8 8h8M8 12h5M8 16h8M7 4V2h10v2"/></svg></div><span class="tool-tag">CAREER ZONE</span><h3>CV Maker & ATS-Friendly Builder</h3><p>Professional CV, ATS-friendly resume, Cover Letter ও সব CV templates এক জায়গায়।</p><a href="cv-maker.html" class="tool-action">Open tool <b>→</b></a></article>
+                <article class="tool-card" data-cat="business" data-name="Salary Calculator"><div class="tool-icon yellow"><svg class="ui-icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2" /><path d="M8 6h8M8 11h2m4 0h2M8 15h2m4 0h2M8 19h2m4 0h2" /></svg></div><span class="tool-tag">BUSINESS</span><h3>Salary Calculator</h3><p>Estimate salary components and deductions.</p><a href="salary-calculator.html" class="tool-action">Open tool <b>→</b></a></article>
+        <article class="tool-card" data-cat="education" data-name="GPA Calculator"><div class="tool-icon blue"><svg class="ui-icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="4" y="2" width="16" height="20" rx="2" /><path d="M8 6h8M8 11h2m4 0h2M8 15h2m4 0h2M8 19h2m4 0h2" /></svg></div><span class="tool-tag">EDUCATION</span><h3>GPA Calculator</h3><p>Calculate GPA and CGPA with ease.</p><a href="gpa-calculator.html" class="tool-action">Open tool <b>→</b></a></article>
+        <article class="tool-card" data-cat="creator" data-name="Caption Generator"><div class="tool-icon pink"><svg class="ui-icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m16 4 4 4L8 20H4v-4L16 4Z" /><path d="m14 6 4 4" /></svg></div><span class="tool-tag">CREATOR ZONE</span><h3>Caption Generator</h3><p>Ideas for social posts, reels and shorts.</p><a href="caption-generator.html" class="tool-action">Open tool <b>→</b></a></article>
+        <article class="tool-card" data-cat="business" data-name="QR Code Generator"><div class="tool-icon violet"><svg class="ui-icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM19 14v3m-5 4h3m3-3v3" /></svg></div><span class="tool-tag">DAILY UTILITIES</span><h3>QR Code Generator</h3><p>Create QR codes for links and contact details.</p><a href="qr-code-generator.html" class="qr-tool-action">Open tool <b>→</b></a></article>
+        <article class="tool-card" data-cat="education" data-name="Typing Speed Test"><div class="tool-icon green"><svg class="ui-icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M6 9h.01M10 9h.01M14 9h.01M18 9h.01M6 13h.01M10 13h.01M14 13h.01M18 13h.01M8 16h8" /></svg></div><span class="tool-tag">EDUCATION</span><h3>Typing Speed Test</h3><p>Practice typing and check your speed.</p><a href="typing-test.html" class="tool-action">Open tool <b>→</b></a></article>
+        <article class="tool-card" data-cat="creator" data-name="Poster Maker"><div class="tool-icon orange"><svg class="ui-icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="8.5" cy="8.5" r="1.5" /><path d="m21 15-5-5L5 21" /></svg></div><span class="tool-tag">CREATOR ZONE</span><h3>Poster Maker</h3><p>Design simple promotional posters.</p><a href="poster-maker.html" class="tool-action">Open tool <b>→</b></a></article>
+      </div>
+      <div class="empty-state" id="emptyState" hidden>No matching tools found. Try another search.</div>
+    </section>
+
+    <section class="trending-section" id="trending">
+      <div class="section-heading"><div><div class="eyebrow">WHAT'S POPULAR</div><h2>Trending <em>Zone</em></h2><p>জনপ্রিয় টুলস, নতুন পণ্য, চাকরি ও ক্রিয়েটর আইডিয়া এক জায়গায়।</p></div><span class="trend-badge"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22c4.4 0 7-3.1 7-7.1 0-3.1-1.7-5.6-4.5-8.9.1 2.5-1 3.8-2.1 4.5C12.3 6.8 10.5 3.9 8 2 8.4 6.4 5 9.1 5 14.3 5 18.7 7.8 22 12 22Z"/><path d="M12 22c-1.8-1-2.5-2.5-2.2-4.1.2-1.2 1-2.1 2.2-3.2 1.4 1.4 2.3 2.7 2.3 4.1 0 1.3-.8 2.5-2.3 3.2Z"/></svg> Updated collection</span></div>
+      <div class="trend-grid">
+<a class="trend-card trend-ai" href="ai-technology.html"><span>✦ AI & TECHNOLOGY</span><h3>All AI Tools & Technology</h3><p>সব AI বিভাগ ও ব্যবহারযোগ্য টুল এক জায়গায়</p><b>ভিতরে প্রবেশ করুন →</b></a>
+        <a class="trend-card trend-creator" href="creator-video-hub.html"><span><svg class="ui-icon " aria-hidden="true" focusable="false" viewBox="0 0 24 24"><path d="m8 5 12 7-12 7V5Z" /></svg> CREATOR TREND</span><h3>Creator Video Hub</h3><p>পছন্দের ভিডিও দেখুন ও ডাউনলোড করুন</p><b>ভিডিও দেখুন →</b></a>
+        <a class="trend-card trend-career" href="jobs-skills.html"><span><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2" /><path d="M8 7V4h8v3M3 12h18M10 12v2h4v-2" /></svg> CAREER</span><h3>Jobs & Skills</h3><p>চাকরি, CV, News ও দক্ষতা উন্নয়ন</p><b>Explore →</b></a>
+      </div>
+   </section>
+
+
+
+    
+
+    <section class="pricing-section" id="pricing"><div class="section-heading"><div><div class="eyebrow">SIMPLE & FLEXIBLE</div><h2>Choose Your <em>Plan</em></h2><p>প্রথমে প্রয়োজন অনুযায়ী ব্যবহার করুন, পরে সুবিধা বাড়ান।</p></div></div><div class="pricing-grid"><div class="price-card"><span>STARTER</span><h3>Free</h3><p>Basic tools and limited daily use.</p><ul><li>✓ Selected basic tools</li><li>✓ Marketplace browsing</li><li>✓ Standard support</li></ul><b>৳0</b></div><div class="price-card featured"><span>FLEXIBLE ACCESS</span><h3>Premium</h3><p>Pay only when you need selected advanced tools.</p><ul><li>✓ Advanced tool access</li><li>✓ Higher quality processing</li><li>✓ Pay per use</li></ul><b>Pay per use</b></div><div class="price-card"><span>REGULAR USER</span><h3>Monthly</h3><p>For people who use tools regularly.</p><ul><li>✓ Eligible premium tools</li><li>✓ Higher usage limits</li><li>✓ Ad-free experience</li></ul><b>Monthly plan</b></div></div><p class="price-footnote">প্যাকেজের মূল্য ও ব্যবহারসীমা চালুর আগে নির্ধারণ করা হবে।</p></section>
+  </main>
+
+  <footer><a class="brand" href="#"><span class="brand-mark">S</span><span>SmartTools <b>BD</b><small>TOOLS • AI • MARKETPLACE</small></span></a><p>এক প্ল্যাটফর্মে আপনার প্রয়োজনীয় ডিজিটাল সেবা।</p><p class="footer-social-links" style="display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:12px 0"><a class="footer-social-icon facebook" href="https://www.facebook.com/share/1K4DLN1hxU/" target="_blank" rel="noopener noreferrer" aria-label="Facebook" title="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.4 21v-8h2.7l.4-3.1h-3.1v-2c0-.9.3-1.5 1.6-1.5h1.7V3.6c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.1H7.2V13H10v8h3.4Z"/></svg></a><a class="footer-social-icon youtube" href="https://www.youtube.com/@Smarttoolsbd-s2k" target="_blank" rel="noopener noreferrer" aria-label="YouTube" title="YouTube"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M23 7.1a3 3 0 0 0-2.1-2.1C19 4.5 12 4.5 12 4.5s-7 0-8.9.5A3 3 0 0 0 1 7.1 31 31 0 0 0 .5 12 31 31 0 0 0 1 16.9a3 3 0 0 0 2.1 2.1c1.9.5 8.9.5 8.9.5s7 0 8.9-.5a3 3 0 0 0 2.1-2.1 31 31 0 0 0 .5-4.9 31 31 0 0 0-.5-4.9ZM9.8 15.3V8.7l5.8 3.3-5.8 3.3Z"/></svg></a><span class="footer-social-icon instagram" role="img" aria-label="Instagram" title="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5Zm0 2.2A2.8 2.8 0 0 0 4.2 7v10A2.8 2.8 0 0 0 7 19.8h10a2.8 2.8 0 0 0 2.8-2.8V7A2.8 2.8 0 0 0 17 4.2H7Zm5 2.3a5.5 5.5 0 1 1 0 11 5.5 5.5 0 0 1 0-11Zm0 2.2a3.3 3.3 0 1 0 0 6.6 3.3 3.3 0 0 0 0-6.6Zm5.7-3.1a1.3 1.3 0 1 1 0 2.6 1.3 1.3 0 0 1 0-2.6Z"/></svg></span><span class="footer-social-icon telegram" role="img" aria-label="Telegram" title="Telegram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.8 3.2 18.6 20c-.2 1.2-.9 1.5-1.8.9l-5-3.7-2.4 2.3c-.3.3-.6.6-1.2.6l.4-5.1 9.3-8.4c.4-.4-.1-.6-.6-.2L6 13.8 1.1 12.3c-1.1-.3-1.1-1 .2-1.5L20.4 3.4c.9-.3 1.7.2 1.4-.2Z"/></svg></span><span class="footer-social-icon whatsapp" role="img" aria-label="WhatsApp" title="WhatsApp"><svg aria-hidden="true" viewBox="0 0 24 24" width="19" height="19" fill="currentColor"><path d="M20.52 3.48A11.86 11.86 0 0 0 12.08 0C5.5 0 .14 5.35.14 11.94c0 2.1.55 4.15 1.6 5.96L0 24l6.26-1.64a11.9 11.9 0 0 0 5.82 1.48h.01c6.58 0 11.94-5.36 11.94-11.94 0-3.19-1.24-6.19-3.51-8.42ZM12.09 21.8h-.01a9.9 9.9 0 0 1-5.04-1.38l-.36-.21-3.72.98.99-3.63-.24-.37a9.88 9.88 0 0 1-1.52-5.25c0-5.46 4.45-9.9 9.91-9.9a9.84 9.84 0 0 1 7.01 2.9 9.84 9.84 0 0 1 2.9 7.01c0 5.46-4.45 9.9-9.92 9.9Zm5.43-7.42c-.3-.15-1.77-.87-2.04-.97-.27-.1-.47-.15-.67.15-.2.3-.77.97-.94 1.17-.17.2-.35.22-.65.07-.3-.15-1.26-.46-2.4-1.47-.89-.79-1.49-1.77-1.66-2.07-.17-.3-.02-.46.13-.61.13-.13.3-.35.45-.52.15-.17.2-.3.3-.5.1-.2.05-.37-.02-.52-.07-.15-.67-1.62-.92-2.22-.24-.58-.49-.5-.67-.51h-.57c-.2 0-.52.07-.79.37-.27.3-1.04 1.02-1.04 2.49s1.07 2.89 1.22 3.09c.15.2 2.1 3.2 5.08 4.49.71.31 1.26.5 1.69.64.71.23 1.36.2 1.87.12.57-.08 1.77-.72 2.02-1.42.25-.7.25-1.3.17-1.42-.08-.12-.27-.2-.57-.35Z"/></svg></span><span class="footer-social-icon linkedin" role="img" aria-label="LinkedIn" title="LinkedIn"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="currentColor"><path d="M20.45 2H3.55C2.69 2 2 2.68 2 3.52v16.96c0 .84.69 1.52 1.55 1.52h16.9c.86 0 1.55-.68 1.55-1.52V3.52c0-.84-.69-1.52-1.55-1.52ZM8.06 18.34H5.1V9.02h2.96v9.32ZM6.58 7.75a1.72 1.72 0 1 1 0-3.44 1.72 1.72 0 0 1 0 3.44Zm11.76 10.59h-2.95v-4.53c0-1.08-.02-2.47-1.5-2.47-1.5 0-1.73 1.17-1.73 2.39v4.61H9.2V9.02h2.84v1.27h.04c.4-.73 1.36-1.5 2.8-1.5 2.99 0 3.55 1.97 3.55 4.53v5.02Z"/></svg></span></p><small>© 2026 SmartTools BD. All rights reserved.</small></footer>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <section class="modal account-modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <button class="modal-close" id="modalClose" type="button" aria-label="Close">×</button>
+      <div class="eyebrow">SMARTTOOLS BD ACCOUNT</div>
+      <h2 id="modalTitle">Welcome to SmartTools BD</h2>
+      <div id="authArea">
+        <div class="auth-tabs"><button type="button" class="auth-tab active" id="loginTab">Login</button><button type="button" class="auth-tab" id="registerTab">Register</button></div>
+        <form id="authForm">
+          <div id="fullNameWrap" hidden><label for="fullName">Full Name</label><input id="fullName" name="full_name" autocomplete="name" placeholder="আপনার পুরো নাম"></div>
+          <label for="identifier" id="identifierLabel">Username / Email / Mobile</label>
+          <input id="identifier" name="identifier" autocomplete="username" placeholder="Username, email or mobile" required>
+          <div id="registerExtra" hidden>
+            <label for="newUsername">Username</label><input id="newUsername" name="username" autocomplete="username" placeholder="৩-৩০ অক্ষর, ইংরেজি/সংখ্যা/_">
+            <label for="phone">Mobile Number (optional)</label><input id="phone" name="phone" type="tel" autocomplete="tel" placeholder="01XXXXXXXXX">
+            <label for="email">Email (optional)</label><input id="email" name="email" type="email" autocomplete="email" placeholder="name@example.com">
+          </div>
+          <label for="password">Password</label><input id="password" name="password" type="password" autocomplete="current-password" placeholder="কমপক্ষে ৮ অক্ষর" minlength="8" required>
+          <button class="btn btn-primary full" id="authSubmit" type="submit">Login</button>
+        </form>
+        <button type="button" id="forgotPasswordBtn" class="text-link" style="margin-top:10px">Forgot Password?</button>
+        <p id="forgotPasswordNotice" class="auth-message" hidden>পাসওয়ার্ড পুনরুদ্ধারের সুবিধাটি শীঘ্রই চালু হবে।</p>
+        <p class="auth-message" id="authMessage" role="status" aria-live="polite"></p>
+      </div>
+      <div id="accountArea" hidden>
+        <p>স্বাগতম, <strong id="accountName"></strong></p>
+        <p class="account-meta">Username: <span id="accountUsername"></span></p>
+        <button class="btn btn-outline full" id="logoutBtn" type="button">Logout</button>
+      </div>
+    </section>
+  </div>
+  <div class="market-modal-backdrop" id="marketActionModal" hidden>
+    <section class="market-modal" role="dialog" aria-modal="true" aria-labelledby="marketModalTitle">
+      <button class="modal-close" id="marketModalClose" type="button" aria-label="Close">×</button>
+      <h3 id="marketModalTitle">Marketplace</h3>
+      <div id="marketModalContent"></div>
+    </section>
+  </div>
+  <div style="text-align:center;padding:10px"><a href="/admin/" style="color:#8290b5;font-size:11px;text-decoration:none">Admin</a></div>
+  <script src="app.js?v=marketplace-order-routing-20261228-1"></script>
+  <script src="marketplace-categories-home.js?v=daraz-home-layout-20261228-2" defer></script>
+  <script src="homepage-cms.js?v=daraz-flash-sale-20261228-1" defer></script>
+  <script src="display-ads.js?v=20261227-frequency-daily" defer></script>
+  <!-- Marketplace listings are rendered inside the Marketplace section by app.js. -->
+
+  <script>
+  // Connect the four floating social icons to the URLs saved in Admin > Settings.
+  (async function loadFloatingSocialLinks() {
+    const container = document.querySelector(".social-float");
+    if (!container) return;
+    try {
+      const response = await fetch("https://smarttools-bd-cms-preview.jhonabraham4450.workers.dev/api/public-settings");
+      if (!response.ok) return;
+      const payload = await response.json();
+      const links = payload && payload.settings && Array.isArray(payload.settings.socialLinks)
+        ? payload.settings.socialLinks : [];
+      const byPlatform = {};
+      links.forEach(item => {
+        if (item && item.enabled === false) return;
+        const url = String(item && item.url || "").trim();
+        if (!url) return;
+        let host = "";
+        try { host = new URL(url).hostname.toLowerCase(); } catch (_) { return; }
+        const label = String(item.name || "").toLowerCase();
+        let platform = "";
+        if (host === "wa.me" || host.includes("whatsapp") || label.includes("whatsapp")) platform = "whatsapp";
+        else if (host.includes("facebook") || label.includes("facebook")) platform = "facebook";
+        else if (host.includes("youtube") || host === "youtu.be" || label.includes("youtube")) platform = "youtube";
+        else if (host.includes("linkedin") || label.includes("linkedin")) platform = "linkedin";
+        if (platform && !byPlatform[platform]) byPlatform[platform] = url;
+      });
+      Object.entries(byPlatform).forEach(([platform, url]) => {
+        const current = container.querySelector('[data-social-network="' + platform + '"]');
+        if (!current) return;
+        let link = current;
+        if (current.tagName !== "A") {
+          link = document.createElement("a");
+          link.className = current.className.replace("social-icon-placeholder", "").trim() + " " + (platform === "whatsapp" ? "wa" : "li");
+          link.innerHTML = current.innerHTML;
+          link.setAttribute("aria-label", platform === "whatsapp" ? "WhatsApp" : "LinkedIn");
+          current.replaceWith(link);
+        }
+        link.href = url;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        link.title = platform.charAt(0).toUpperCase() + platform.slice(1);
+      });
+    } catch (error) {
+      console.warn("Floating social links could not be loaded.", error);
+    }
+  })();
+  </script>
+
+
+<style id="marketplace-daraz-compact-preview">
+/* Clean Daraz-style unified product listing for desktop and mobile. */
+#marketplace #marketAdGrid.market-ad-grid{
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  align-items:stretch!important;
+  gap:14px!important;
+  width:100%!important;
+}
+#marketplace .market-ad-card.market-compact-product-card{
+  position:relative!important;min-width:0!important;overflow:hidden!important;
+  display:flex!important;flex-direction:column!important;height:100%!important;
+  border:1px solid #e7e7e7!important;border-radius:9px!important;
+  background:#fff!important;box-shadow:0 2px 8px #0000000a!important;
+  transition:box-shadow .18s ease,transform .18s ease!important;
+}
+#marketplace .market-ad-card.market-compact-product-card:hover{
+  box-shadow:0 5px 16px #00000016!important;transform:translateY(-2px)!important;
+}
+#marketplace .market-compact-product-card .market-ad-photo,
+#marketplace .market-compact-product-card .market-ad-no-photo{
+  display:block!important;width:100%!important;height:auto!important;aspect-ratio:1/1!important;
+  min-height:0!important;object-fit:cover!important;background:#f6f6f6!important;
+}
+#marketplace .market-compact-product-card .market-ad-no-photo{
+  display:grid!important;place-items:center!important;color:#888!important;font-size:12px!important;
+}
+#marketplace .market-compact-product-card .market-ad-body{
+  display:flex!important;flex:1!important;flex-direction:column!important;gap:6px!important;
+  min-width:0!important;padding:10px!important;
+}
+#marketplace .market-compact-product-card .market-ad-category{
+  overflow:hidden!important;margin:0!important;color:#888!important;font-size:10px!important;
+  line-height:1.25!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+#marketplace .market-compact-product-card .market-ad-title,
+#marketplace .market-compact-product-card .market-ad-body h4{
+  display:-webkit-box!important;-webkit-line-clamp:2!important;-webkit-box-orient:vertical!important;
+  overflow:hidden!important;min-height:32px!important;margin:0!important;padding:0!important;
+  color:#252525!important;font-size:13px!important;font-weight:600!important;line-height:1.35!important;
+  overflow-wrap:anywhere!important;
+}
+#marketplace .market-compact-product-card .market-ad-price{
+  margin:0!important;color:#f57224!important;font-size:17px!important;font-weight:800!important;line-height:1.25!important;
+}
+#marketplace .market-compact-product-card .market-ad-meta{
+  overflow:hidden!important;margin:0!important;color:#777!important;font-size:11px!important;
+  line-height:1.3!important;text-overflow:ellipsis!important;white-space:nowrap!important;
+}
+#marketplace .market-compact-product-card .market-ad-description{display:none!important}
+#marketplace .market-compact-product-card .market-compact-actions{
+  display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr)!important;
+  gap:6px!important;margin:6px 0 0!important;padding:0!important;
+}
+#marketplace .market-compact-product-card .market-compact-actions .market-action-btn{
+  display:flex!important;align-items:center!important;justify-content:center!important;
+  min-width:0!important;width:100%!important;min-height:34px!important;padding:6px 5px!important;
+  overflow:visible!important;border:1px solid #e5e5e5!important;border-radius:5px!important;
+  background:#fff!important;color:#444!important;font-size:11px!important;font-weight:700!important;
+  line-height:1.2!important;white-space:nowrap!important;
+}
+#marketplace .market-compact-product-card .market-compact-actions .market-compact-buy{
+  border-color:#f57224!important;background:#f57224!important;color:#fff!important;
+}
+#marketplace .market-compact-product-card .market-compact-icon{
+  position:absolute!important;z-index:2!important;top:8px!important;right:8px!important;
+  display:grid!important;place-items:center!important;width:30px!important;height:30px!important;
+  min-width:30px!important;min-height:30px!important;padding:6px!important;
+  border:1px solid #e8e8e8!important;border-radius:50%!important;
+  background:#ffffffed!important;color:#444!important;box-shadow:0 1px 5px #0002!important;
+}
+#marketplace .market-compact-product-card .market-compact-cart{top:44px!important}
+#marketplace .market-compact-product-card .market-compact-icon svg{
+  display:block!important;width:16px!important;height:16px!important;fill:none!important;
+  stroke:currentColor!important;stroke-width:1.8!important;stroke-linecap:round!important;stroke-linejoin:round!important;
+}
+@media(max-width:1100px){
+  #marketplace #marketAdGrid.market-ad-grid{grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important}
+}
+@media(max-width:760px){
+  #marketplace #marketAdGrid.market-ad-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+  #marketplace .market-compact-product-card .market-ad-body{padding:8px!important;gap:5px!important}
+  #marketplace .market-compact-product-card .market-ad-title,
+  #marketplace .market-compact-product-card .market-ad-body h4{font-size:12px!important;min-height:32px!important}
+  #marketplace .market-compact-product-card .market-ad-price{font-size:15px!important}
+  #marketplace .market-compact-product-card .market-compact-actions{gap:5px!important}
+  #marketplace .market-compact-product-card .market-compact-actions .market-action-btn{min-height:32px!important;font-size:10px!important;padding:5px 3px!important}
+}
+@media(max-width:360px){
+  #marketplace #marketAdGrid.market-ad-grid{gap:7px!important}
+  #marketplace .market-compact-product-card .market-ad-body{padding:6px!important}
+  #marketplace .market-compact-product-card .market-compact-actions .market-action-btn{font-size:9px!important}
+}
+</style>
+
+</body>
+</html>
