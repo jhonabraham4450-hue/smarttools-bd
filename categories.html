@@ -599,6 +599,74 @@
       }
     }
 
+
+    /* Center every subcategory and product-category icon with its label underneath. */
+    #marketplace .market-daraz-child-list{
+      display:grid!important;
+      grid-template-columns:repeat(3,minmax(0,1fr))!important;
+      gap:12px!important;
+      align-items:stretch!important;
+    }
+    #marketplace .market-daraz-child-list>.market-daraz-main-item,
+    #marketplace .market-daraz-product-grid>.market-daraz-product-item{
+      display:flex!important;
+      flex-direction:column!important;
+      align-items:center!important;
+      justify-content:center!important;
+      text-align:center!important;
+      gap:10px!important;
+      min-width:0!important;
+      min-height:116px!important;
+      padding:14px 9px!important;
+    }
+    #marketplace .market-daraz-child-list>.market-daraz-main-item>.market-daraz-category-icon,
+    #marketplace .market-daraz-product-grid>.market-daraz-product-item>.market-daraz-category-icon{
+      display:grid!important;
+      place-items:center!important;
+      margin:0 auto!important;
+      width:58px!important;height:58px!important;
+      min-width:58px!important;max-width:58px!important;
+      flex:0 0 58px!important;
+    }
+    #marketplace .market-daraz-child-list>.market-daraz-main-item>span:not(.market-daraz-category-icon),
+    #marketplace .market-daraz-product-grid>.market-daraz-product-item>span:not(.market-daraz-category-icon){
+      display:block!important;
+      width:100%!important;min-width:0!important;max-width:100%!important;
+      margin:0!important;padding:0 2px!important;
+      text-align:center!important;
+      color:#875033!important;
+      font-size:13px!important;font-weight:700!important;
+      line-height:1.35!important;
+      white-space:normal!important;overflow-wrap:anywhere!important;
+      text-shadow:none!important;
+    }
+    #marketplace .market-daraz-child-list>.market-daraz-main-item>b{
+      position:absolute!important;
+      top:7px!important;right:8px!important;
+      width:20px!important;height:20px!important;min-width:20px!important;
+      margin:0!important;
+    }
+    @media(max-width:760px){
+      #marketplace .market-daraz-child-list,
+      #marketplace .market-daraz-product-grid{
+        grid-template-columns:repeat(2,minmax(0,1fr))!important;
+        gap:9px!important;
+      }
+      #marketplace .market-daraz-child-list>.market-daraz-main-item,
+      #marketplace .market-daraz-product-grid>.market-daraz-product-item{
+        min-height:106px!important;padding:12px 7px!important;gap:8px!important;
+      }
+      #marketplace .market-daraz-child-list>.market-daraz-main-item>.market-daraz-category-icon,
+      #marketplace .market-daraz-product-grid>.market-daraz-product-item>.market-daraz-category-icon{
+        width:52px!important;height:52px!important;
+        min-width:52px!important;max-width:52px!important;flex-basis:52px!important;
+      }
+      #marketplace .market-daraz-child-list>.market-daraz-main-item>span:not(.market-daraz-category-icon),
+      #marketplace .market-daraz-product-grid>.market-daraz-product-item>span:not(.market-daraz-category-icon){
+        font-size:12px!important;
+      }
+    }
+
   </style>
 </head>
 <body>
