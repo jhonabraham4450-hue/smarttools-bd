@@ -695,7 +695,7 @@ function createMarketplaceAdCard(ad) {
     button.innerHTML = icon;
     button.setAttribute("aria-label", ariaLabel);
     button.title = ariaLabel;
-    card.appendChild(button);
+    actions.appendChild(button);
   };
 
   addTextAction("Details", "details", "পণ্যের বিস্তারিত", "market-compact-details");
@@ -742,7 +742,7 @@ function ensureFashionHomeSection() {
   });
   const style = document.createElement("style");
   style.id = "home-fashion-section-style";
-  style.textContent = '.home-fashion-section{width:min(1200px,92%);margin:18px auto;padding:18px;border:1px solid #f1d9c9;border-radius:14px;background:linear-gradient(135deg,#fff8f2,#fff 55%,#fff3e8);box-shadow:0 5px 18px #8b45130d}.home-fashion-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.home-fashion-heading span{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#c05a24}.home-fashion-heading h2{margin:3px 0;color:#38251c;font-size:23px}.home-fashion-heading p{margin:0;color:#806b5d;font-size:12px}.home-fashion-heading>b{padding:6px 10px;border-radius:20px;background:#ffe8d8;color:#a94718;font-size:11px;white-space:nowrap}.home-fashion-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.home-fashion-grid .market-ad-card{min-width:0}@media(max-width:760px){.home-fashion-section{width:calc(100% - 12px);margin:10px auto;padding:10px 8px;border-radius:12px}.home-fashion-heading{margin-bottom:9px}.home-fashion-heading h2{font-size:19px}.home-fashion-heading p{font-size:10px}.home-fashion-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}';
+  style.textContent = '.home-fashion-section{width:min(1200px,92%);margin:18px auto;padding:18px;border:1px solid #f1d9c9;border-radius:14px;background:linear-gradient(135deg,#fff8f2,#fff 55%,#fff3e8);box-shadow:0 5px 18px #8b45130d}.home-fashion-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.home-fashion-heading span{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#c05a24}.home-fashion-heading h2{margin:3px 0;color:#38251c;font-size:23px}.home-fashion-heading p{margin:0;color:#806b5d;font-size:12px}.home-fashion-heading>b{padding:6px 10px;border-radius:20px;background:#ffe8d8;color:#a94718;font-size:11px;white-space:nowrap}.home-fashion-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.home-fashion-grid .market-ad-card{min-width:0}.home-fashion-grid .market-compact-actions{display:flex;align-items:center;gap:5px;flex-wrap:nowrap;margin-top:8px}.home-fashion-grid .market-compact-icon{width:28px;height:28px;min-width:28px;padding:4px;border:1px solid #f0cbb5;border-radius:7px;background:#fff4eb;color:#a94718;flex:0 0 28px}.home-fashion-grid .market-compact-icon svg{display:block;width:15px;height:15px;max-width:15px;max-height:15px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.home-fashion-grid .market-compact-details,.home-fashion-grid .market-compact-buy{min-height:28px;padding:5px 7px;font-size:10px;line-height:1.1;white-space:nowrap}.home-fashion-grid .market-compact-actions .market-action-btn{box-sizing:border-box}@media(max-width:760px){.home-fashion-section{width:calc(100% - 12px);margin:10px auto;padding:10px 8px;border-radius:12px}.home-fashion-heading{margin-bottom:9px}.home-fashion-heading h2{font-size:19px}.home-fashion-heading p{font-size:10px}.home-fashion-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}';
   document.head.appendChild(style);
   return section;
 }
