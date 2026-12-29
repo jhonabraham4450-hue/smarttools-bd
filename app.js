@@ -33,8 +33,8 @@ mobileAccountButton?.addEventListener('click', () => {
 function openMobileAuth(tab) {
   if (mobileAccountMenu) mobileAccountMenu.hidden = true;
   mobileAccountButton?.setAttribute('aria-expanded', 'false');
-  $('#loginBtn')?.click();
-  if (tab === 'register') $('#registerTab')?.click();
+  openModal();
+  setAuthMode(tab === 'register' ? 'register' : 'login');
 }
 $('#mobileLoginChoice')?.addEventListener('click', () => openMobileAuth('login'));
 $('#mobileRegisterChoice')?.addEventListener('click', () => openMobileAuth('register'));
