@@ -4024,6 +4024,33 @@ if(d.success)document.getElementById('f').reset();
 
 
   // Preview Premium payment and subscription management. All routes are admin-authenticated by the middleware above.
+  if (path === "/api/admin/premium/gateways" && method === "GET") {
+    try {
+      const rows = await env.DB.prepare("SELECT gateway, enabled FROM premium_gateway_settings ORDER BY gateway").all();
+      const settings = await env.DB.prepare("SELECT value FROM app_settings WHERE key='premium_primary_gateway'").first().catch(() => null);
+      return json({success:true,enabled_gateways:(rows.results||[]).filter(x=>Number(x.enabled)===1).map(x=>x.gateway),primary_gateway:settings?.value||"sslcommerz"});
+    } catch(error) {
+      return json({success:false,message:"Gateway settings table is not ready in Preview yet."},503);
+    }
+  }
+  if (path === "/api/admin/premium/gateways" && method === "POST") {
+    try {
+      const body = await readJson(request);
+      const allowed = ["sslcommerz","bkash","nagad","rocket"];
+      const enabled = Array.isArray(body?.enabled_gateways) ? [...new Set(body.enabled_gateways.filter(x=>allowed.includes(x)))] : [];
+      const primary = String(body?.primary_gateway||"");
+      if (!enabled.length || !allowed.includes(primary) || !enabled.includes(primary)) return json({success:false,message:"Select at least one Gateway and make the Primary Gateway enabled."},400);
+      for (const gateway of allowed) {
+        await env.DB.prepare("INSERT INTO premium_gateway_settings (gateway,enabled) VALUES (?,?) ON CONFLICT(gateway) DO UPDATE SET enabled=excluded.enabled,updated_at=CURRENT_TIMESTAMP").bind(gateway,enabled.includes(gateway)?1:0).run();
+      }
+      await env.DB.prepare("INSERT INTO app_settings (key,value) VALUES ('premium_primary_gateway',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(primary).run();
+      return json({success:true,message:"Premium Gateway settings saved."});
+    } catch(error) {
+      console.error("Premium gateway settings save error:",String(error.message||error));
+      return json({success:false,message:"Gateway settings could not be saved."},500);
+    }
+  }
+
   if (method === "GET" && path === "/api/admin/premium") {
     try {
       const orders = await env.DB.prepare(`SELECT po.*, u.username, u.full_name, u.email FROM premium_orders po LEFT JOIN users u ON u.id=po.user_id ORDER BY po.id DESC LIMIT 500`).all();
