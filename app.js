@@ -627,6 +627,8 @@ function createMarketplaceAdCard(ad) {
   }
 
   const body = marketElement("div", "market-ad-body");
+  const category = marketMainCategory(ad);
+  if (category) body.appendChild(marketElement("p", "market-ad-category", category));
   body.appendChild(marketElement("h4", "market-ad-title", ad.title || "বিজ্ঞাপন"));
   const price = ad.price === null || ad.price === undefined || ad.price === ""
     ? "দাম আলোচনা সাপেক্ষে"
@@ -645,19 +647,18 @@ function createMarketplaceAdCard(ad) {
   };
   const heartIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z"/></svg>';
   const cartIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 1.9-1.4L22 8H6"/><circle cx="10" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>';
-  const addImageAction = (action, icon, ariaLabel, className, offset) => {
+  const addImageAction = (action, icon, ariaLabel, className) => {
     const button = marketActionButton("", action, key, "market-action-btn market-compact-icon " + className);
     button.innerHTML = icon;
     button.setAttribute("aria-label", ariaLabel);
     button.title = ariaLabel;
-    button.style.setProperty("--market-icon-offset", offset);
     card.appendChild(button);
   };
 
   addTextAction("Details", "details", "পণ্যের বিস্তারিত", "market-compact-details");
   addTextAction("Buy Now", "buy", "এখনই কিনুন", "market-compact-buy");
-  addImageAction("wishlist", heartIcon, "Wishlist-এ রাখুন", "market-compact-wishlist", "0px");
-  addImageAction("cart", cartIcon, "Cart-এ যোগ করুন", "market-compact-cart", "30px");
+  addImageAction("wishlist", heartIcon, "Wishlist-এ রাখুন", "market-compact-wishlist");
+  addImageAction("cart", cartIcon, "Cart-এ যোগ করুন", "market-compact-cart");
 
   body.appendChild(actions);
   card.appendChild(body);
@@ -693,49 +694,17 @@ function renderMarketplaceAds(ads) {
   const count = document.getElementById("marketResultCount");
   if (count) count.textContent = visibleAds.length + "টি পণ্য পাওয়া গেছে";
 
-  const grouped = new Map(MARKET_MAIN_CATEGORIES.map(category => [category, []]));
-  const otherAds = [];
-  visibleAds.forEach(ad => {
-    const mainCategory = marketMainCategory(ad);
-    if (grouped.has(mainCategory)) grouped.get(mainCategory).push(ad);
-    else otherAds.push(ad);
-  });
-
-  // Show only categories that currently have approved ads.
-  // Empty category buttons remain available in the category filter above.
-  const categoriesToShow = MARKET_MAIN_CATEGORIES.filter(
-    category => (grouped.get(category) || []).length > 0
-  );
-
-  categoriesToShow.forEach(category => {
-    const section = marketElement("section", "market-category-section");
-    section.appendChild(marketElement("h4", "market-category-title", category));
-    const categoryGrid = marketElement("div", "market-category-grid");
-    const categoryAds = grouped.get(category) || [];
-    if (categoryAds.length) {
-      categoryAds.forEach(ad => categoryGrid.appendChild(createMarketplaceAdCard(ad)));
-    } else {
-      categoryGrid.appendChild(marketElement("p", "market-empty market-category-empty", "এই ক্যাটাগরিতে এখনো কোনো অনুমোদিত বিজ্ঞাপন নেই।"));
-    }
-    section.appendChild(categoryGrid);
-    grid.appendChild(section);
-  });
-
-  if (otherAds.length) {
-    const section = marketElement("section", "market-category-section");
-    section.appendChild(marketElement("h4", "market-category-title", "অন্যান্য"));
-    const categoryGrid = marketElement("div", "market-category-grid");
-    otherAds.forEach(ad => categoryGrid.appendChild(createMarketplaceAdCard(ad)));
-    section.appendChild(categoryGrid);
-    grid.appendChild(section);
-  }
-
+  // Daraz-style listing: keep every matching product in one continuous grid.
+  // Category navigation and filtering remain available above the product list.
   if (!visibleAds.length) {
     grid.replaceChildren(marketElement("p", "market-empty",
       activeMarketCategory
         ? "এই ক্যাটাগরিতে এখনো কোনো অনুমোদিত বিজ্ঞাপন নেই।"
         : "এখনো কোনো বিজ্ঞাপন প্রকাশিত হয়নি। Admin অনুমোদন দিলে এখানে দেখা যাবে।"));
+    return;
   }
+
+  visibleAds.forEach(ad => grid.appendChild(createMarketplaceAdCard(ad)));
 }
 
 async function loadMarketplaceAds() {
