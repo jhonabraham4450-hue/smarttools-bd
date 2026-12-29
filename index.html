@@ -566,8 +566,11 @@ body.quick-side-open{overflow:hidden}
   .mobile-bottom-item{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;border:0;background:transparent;color:#333;text-decoration:none;font:inherit;cursor:pointer}
   .mobile-bottom-icon{font-size:21px;line-height:1.1;font-weight:700}
   .mobile-bottom-item small{font-size:10px;font-weight:700;line-height:1.2}
-  .mobile-account-menu{position:fixed;right:10px;bottom:calc(70px + env(safe-area-inset-bottom));z-index:160;display:grid;gap:5px;min-width:140px;padding:7px;background:#fff;border:1px solid #eee;border-radius:12px;box-shadow:0 5px 22px #0002}
-  .mobile-account-menu[hidden]{display:none!important}
+  .mobile-account-dropdown{position:relative;min-width:0}
+  .mobile-account-dropdown>summary{list-style:none}
+  .mobile-account-dropdown>summary::-webkit-details-marker{display:none}
+  .mobile-account-menu{position:absolute;right:5px;bottom:calc(100% + 10px);z-index:170;display:none;gap:5px;min-width:140px;padding:7px;background:#fff;border:1px solid #eee;border-radius:12px;box-shadow:0 5px 22px #0002}
+  .mobile-account-dropdown[open] .mobile-account-menu{display:grid}
   .mobile-account-menu button{padding:11px 14px;border:0;border-radius:8px;background:#fff7f1;color:#333;text-align:left;font:600 13px inherit;cursor:pointer}
   .mobile-account-menu button:active{background:#ffe6d5}
   .mobile-bottom-item i{position:absolute;top:0;left:calc(50% + 8px);min-width:15px;height:15px;padding:0 4px;border-radius:10px;background:#f57224;color:#fff;font-size:9px;font-style:normal;line-height:15px}
@@ -927,11 +930,13 @@ body.quick-side-open{overflow:hidden}
     <a href="/" class="mobile-bottom-item" aria-label="Home"><span class="mobile-bottom-icon">⌂</span><small>Home</small></a>
     <a href="categories.html" class="mobile-bottom-item" aria-label="Categories"><span class="mobile-bottom-icon">▦</span><small>Categories</small></a>
     <button type="button" class="mobile-bottom-item" id="mobileCartBtn" aria-label="Cart"><span class="mobile-bottom-icon">🛒</span><small>Cart</small><i id="mobileCartCount">0</i></button>
-    <button type="button" class="mobile-bottom-item" id="mobileAccountBtn" aria-label="Accounts" aria-expanded="false" aria-controls="mobileAccountMenu"><span class="mobile-bottom-icon">♙</span><small>Accounts</small></button>
-    <div class="mobile-account-menu" id="mobileAccountMenu" hidden>
-      <button type="button" id="mobileLoginChoice">Login</button>
-      <button type="button" id="mobileRegisterChoice">Register</button>
-    </div>
+    <details class="mobile-account-dropdown" id="mobileAccountDropdown">
+      <summary class="mobile-bottom-item" id="mobileAccountBtn" aria-label="Accounts"><span class="mobile-bottom-icon">♙</span><small>Accounts</small></summary>
+      <div class="mobile-account-menu" id="mobileAccountMenu">
+        <button type="button" id="mobileLoginChoice">Login</button>
+        <button type="button" id="mobileRegisterChoice">Register</button>
+      </div>
+    </details>
   </nav>
 
 </body>
