@@ -574,7 +574,7 @@ async function submitMarketOrder(ad) {
 
 /* Direct checkout entry for Flash Sale cards; uses the existing Admin Orders API. */
 window.submitHomepageOfferOrder = async function (offerTitle, offerAdId) {
-  const normalizeTitle = value => String(value || "").normalize("NFKC").trim().replace(/\\s+/g, " ").toLocaleLowerCase();
+  const normalizeTitle = value => String(value || "").normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase();
   const findAd = () => {
     let found = offerAdId ? currentMarketAds.find(item => String(item.id) === String(offerAdId)) : null;
     if (!found) found = currentMarketAds.find(item => normalizeTitle(item.title) === normalizeTitle(offerTitle));
