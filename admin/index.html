@@ -472,11 +472,17 @@
               <option value="rocket">Rocket</option>
             </select>
             <div id="premiumGatewayChoices">
-              <label><input type="checkbox" value="sslcommerz" checked> SSLCOMMERZ চালু</label>
+              <label><input type="checkbox" value="sslcommerz" checked> SSLCOMMERZ চালু <small>Hosted Checkout — নম্বর প্রয়োজন নেই</small></label>
               <label><input type="checkbox" value="bkash"> bKash চালু</label>
               <label><input type="checkbox" value="nagad"> Nagad চালু</label>
               <label><input type="checkbox" value="rocket"> Rocket চালু</label>
             </div>
+            <div class="settings-group" id="premiumGatewayNumbers">
+              <label>bKash Merchant/Payment Number<input id="premiumBkashNumber" type="tel" maxlength="30" placeholder="01XXXXXXXXX" autocomplete="off"></label>
+              <label>Nagad Merchant/Payment Number<input id="premiumNagadNumber" type="tel" maxlength="30" placeholder="01XXXXXXXXX" autocomplete="off"></label>
+              <label>Rocket Merchant/Payment Number<input id="premiumRocketNumber" type="tel" maxlength="30" placeholder="01XXXXXXXXX" autocomplete="off"></label>
+            </div>
+            <p class="settings-note">bKash, Nagad ও Rocket-এর পেমেন্ট নম্বর Admin এখানে সেট করবেন। SSLCOMMERZ Checkout-এ আলাদা নম্বর লাগে না।</p>
             <button type="button" class="refresh-btn" id="savePremiumGatewaySettings">Save Gateway Settings</button>
             <p id="premiumGatewayMessage" class="message" role="status"></p>
           </div>
