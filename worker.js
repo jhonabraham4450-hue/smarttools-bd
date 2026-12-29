@@ -4138,6 +4138,24 @@ if(d.success)document.getElementById('f').reset();
 
 
 
+
+  if (path === "/api/admin/premium/prices" && method === "GET") {
+    try {
+      const result=await env.DB.prepare("SELECT plan_key,amount FROM premium_plan_prices ORDER BY plan_key").all();
+      return json({success:true,prices:Object.fromEntries((result.results||[]).map(x=>[x.plan_key,Number(x.amount)]))});
+    } catch(error) { return json({success:false,message:"Premium pricing migration is required on Preview D1."},503); }
+  }
+  if (path === "/api/admin/premium/prices" && method === "POST") {
+    const body=await readJson(request);
+    const premium=Number(body?.premium), monthly=Number(body?.monthly);
+    if (!Number.isFinite(premium)||premium<0||premium>10000000||!Number.isFinite(monthly)||monthly<0||monthly>10000000) return json({success:false,message:"দুইটি Plan-এর সঠিক মূল্য দিন।"},400);
+    try {
+      await env.DB.prepare("INSERT INTO premium_plan_prices (plan_key,amount) VALUES ('premium',?) ON CONFLICT(plan_key) DO UPDATE SET amount=excluded.amount,updated_at=CURRENT_TIMESTAMP").bind(premium).run();
+      await env.DB.prepare("INSERT INTO premium_plan_prices (plan_key,amount) VALUES ('monthly',?) ON CONFLICT(plan_key) DO UPDATE SET amount=excluded.amount,updated_at=CURRENT_TIMESTAMP").bind(monthly).run();
+      return json({success:true,message:"Premium Plan prices saved."});
+    } catch(error) { return json({success:false,message:"Plan prices save হয়নি। Preview D1 migration চালান।"},503); }
+  }
+
   // Preview Premium payment and subscription management. All routes are admin-authenticated by the middleware above.
   if (path === "/api/admin/premium/gateways" && method === "GET") {
     try {
