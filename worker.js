@@ -2998,6 +2998,105 @@ if(d.success)document.getElementById('f').reset();
     }
   }
 
+
+  // Preview Premium checkout: prices are admin-configured; SSLCommerz credentials stay in Worker Secrets.
+  if (method === "GET" && path === "/api/public/premium-plans") {
+    try {
+      const prices = await env.DB.prepare("SELECT plan_key,amount FROM premium_plan_prices").all();
+      const gateways = await env.DB.prepare("SELECT gateway FROM premium_gateway_settings WHERE enabled=1 ORDER BY is_primary DESC").all();
+      return json({success:true,prices:Object.fromEntries((prices.results||[]).map(x=>[x.plan_key,Number(x.amount)])),gateways:(gateways.results||[]).map(x=>x.gateway)});
+    } catch (error) {
+      return json({success:false,message:"Premium plan pricing is not ready. Apply the Preview Premium migration."},503);
+    }
+  }
+
+  if (method === "POST" && path === "/api/premium/checkout") {
+    const auth = await getAuth(request, env);
+    if (auth.error) return auth.error;
+    const body = await readJson(request);
+    const plan = String(body?.plan_key||"").toLowerCase();
+    if (!["premium","monthly"].includes(plan)) return json({success:false,message:"Select a paid plan."},400);
+    try {
+      const price = await env.DB.prepare("SELECT amount FROM premium_plan_prices WHERE plan_key=?").bind(plan).first();
+      const amount = Number(price?.amount||0);
+      if (!(amount > 0)) return json({success:false,message:"এই Plan-এর মূল্য Admin Panel থেকে নির্ধারণ করা হয়নি।"},409);
+      const gatewayRow = await env.DB.prepare("SELECT gateway FROM premium_gateway_settings WHERE enabled=1 AND is_primary=1 LIMIT 1").first();
+      const gateway = gatewayRow?.gateway || "sslcommerz";
+      if (gateway !== "sslcommerz") return json({success:false,message:"এই Preview checkout-এ বর্তমানে শুধু SSLCommerz hosted checkout সংযুক্ত করা হচ্ছে।"},503);
+      if (!env.SSLCOMMERZ_STORE_ID || !env.SSLCOMMERZ_STORE_PASSWORD) return json({success:false,message:"SSLCommerz Merchant Store ID ও Store Password Cloudflare Preview Worker Secrets-এ সেট করা হয়নি।"},503);
+      const orderNumber = "STB-"+Date.now()+"-"+Math.random().toString(36).slice(2,8).toUpperCase();
+      const tranId = "STB"+crypto.randomUUID().replace(/-/g,"").slice(0,24).toUpperCase();
+      await env.DB.prepare("INSERT INTO premium_orders (order_number,user_id,plan_key,amount,currency,gateway,transaction_id,payment_status,activation_status) VALUES (?,?,?,?,'BDT','sslcommerz',?,'pending','inactive')").bind(orderNumber,auth.user.id,plan,amount,tranId).run();
+      const origin = new URL(request.url).origin;
+      const live = String(env.SSLCOMMERZ_IS_LIVE||"").toLowerCase()==="true";
+      const endpoint = live ? "https://securepay.sslcommerz.com/gwprocess/v4/api.php" : "https://sandbox.sslcommerz.com/gwprocess/v4/api.php";
+      const form = new URLSearchParams({
+        store_id:env.SSLCOMMERZ_STORE_ID,store_passwd:env.SSLCOMMERZ_STORE_PASSWORD,
+        total_amount:amount.toFixed(2),currency:"BDT",tran_id:tranId,
+        success_url:origin+"/api/premium/ssl/success",
+        fail_url:origin+"/api/premium/ssl/fail",
+        cancel_url:origin+"/api/premium/ssl/cancel",
+        ipn_url:origin+"/api/premium/ssl/ipn",
+        product_name:plan==="monthly"?"SmartTools BD Monthly Plan":"SmartTools BD Premium Plan",
+        product_category:"Digital Service",product_profile:"non-physical-goods",
+        cus_name:String(auth.user.full_name||auth.user.username||"Customer").slice(0,50),
+        cus_email:String(auth.user.email||"customer@smarttoolsbd.com").slice(0,80),
+        cus_add1:"Bangladesh",cus_city:"Dhaka",cus_postcode:"1000",cus_country:"Bangladesh",
+        cus_phone:String(auth.user.phone||"01700000000").replace(/[^0-9+]/g,"").slice(0,20),
+        shipping_method:"NO",num_of_item:"1"
+      });
+      const response = await fetch(endpoint,{method:"POST",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:form.toString()});
+      const gatewayData = await response.json().catch(()=>({}));
+      if (!response.ok || gatewayData.status!=="SUCCESS" || !gatewayData.GatewayPageURL) {
+        await env.DB.prepare("UPDATE premium_orders SET payment_status='failed',updated_at=CURRENT_TIMESTAMP WHERE transaction_id=?").bind(tranId).run();
+        return json({success:false,message:"SSLCommerz checkout session তৈরি করা যায়নি। Merchant configuration যাচাই করুন."},502);
+      }
+      await env.DB.prepare("UPDATE premium_orders SET session_key=?,updated_at=CURRENT_TIMESTAMP WHERE transaction_id=?").bind(gatewayData.sessionkey||null,tranId).run();
+      return json({success:true,checkout_url:gatewayData.GatewayPageURL,order_number:orderNumber});
+    } catch(error) {
+      console.error("Premium checkout error:",String(error.message||error));
+      return json({success:false,message:"Premium checkout তৈরি করা যায়নি। Preview migration ও Worker Secrets যাচাই করুন।"},503);
+    }
+  }
+
+  // SSLCommerz return/IPN validation is server-to-server; browser return alone never activates a plan.
+  if (method === "POST" && ["/api/premium/ssl/success","/api/premium/ssl/ipn","/api/premium/ssl/fail","/api/premium/ssl/cancel"].includes(path)) {
+    const form = await request.formData().catch(()=>null);
+    const tranId = String(form?.get("tran_id")||"");
+    if (!tranId) return new Response("Missing transaction", {status:400});
+    try {
+      const order = await env.DB.prepare("SELECT * FROM premium_orders WHERE transaction_id=?").bind(tranId).first();
+      if (!order) return new Response("Order not found",{status:404});
+      if (path.endsWith("/fail") || path.endsWith("/cancel")) {
+        await env.DB.prepare("UPDATE premium_orders SET payment_status=?,updated_at=CURRENT_TIMESTAMP WHERE transaction_id=? AND payment_status='pending'").bind(path.endsWith("/fail")?"failed":"cancelled",tranId).run();
+        return Response.redirect(new URL("/?premium_payment=not_completed",request.url).toString(),303);
+      }
+      const valId = String(form?.get("val_id")||"");
+      if (!valId || !env.SSLCOMMERZ_STORE_ID || !env.SSLCOMMERZ_STORE_PASSWORD) return new Response("Validation unavailable",{status:503});
+      const live = String(env.SSLCOMMERZ_IS_LIVE||"").toLowerCase()==="true";
+      const validateUrl = live ? "https://securepay.sslcommerz.com/validator/api/validationserverAPI.php" : "https://sandbox.sslcommerz.com/validator/api/validationserverAPI.php";
+      const validation = await fetch(validateUrl+"?"+new URLSearchParams({val_id:valId,store_id:env.SSLCOMMERZ_STORE_ID,store_passwd:env.SSLCOMMERZ_STORE_PASSWORD,format:"json"}));
+      const verified = await validation.json().catch(()=>({}));
+      const validStatus = ["VALID","VALIDATED"].includes(String(verified.status||"").toUpperCase());
+      const validAmount = Math.abs(Number(verified.amount)-Number(order.amount))<0.01 && String(verified.currency||"").toUpperCase()==="BDT";
+      const validTran = String(verified.tran_id||"")===tranId;
+      if (!validStatus || !validAmount || !validTran) {
+        await env.DB.prepare("UPDATE premium_orders SET payment_status='review',admin_note='Gateway validation requires manual review',updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(order.id).run();
+        return Response.redirect(new URL("/?premium_payment=review",request.url).toString(),303);
+      }
+      const now = new Date().toISOString();
+      const days = order.plan_key==="monthly" ? 30 : 30;
+      const expiry = new Date(Date.now()+days*86400000).toISOString();
+      await env.DB.prepare("UPDATE premium_orders SET payment_status='paid',activation_status='active',validation_id=?,verified_at=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND payment_status IN ('pending','review')").bind(valId,now,order.id).run();
+      await env.DB.prepare("UPDATE premium_subscriptions SET status='expired',updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND status='active'").bind(order.user_id).run();
+      await env.DB.prepare("INSERT INTO premium_subscriptions (user_id,plan_key,status,starts_at,expires_at,source_order_id,activation_source) VALUES (?,?,'active',?,?,?,'gateway')").bind(order.user_id,order.plan_key,now,expiry,order.id).run();
+      return Response.redirect(new URL("/?premium_payment=success",request.url).toString(),303);
+    } catch(error) {
+      console.error("SSLCommerz validation error:",String(error.message||error));
+      return new Response("Payment verification pending",{status:503});
+    }
+  }
+
   // Authenticated user's Premium plan summary for the dashboard (Preview).
   if (method === "GET" && path === "/api/my-premium") {
     const auth = await getAuth(request, env);
