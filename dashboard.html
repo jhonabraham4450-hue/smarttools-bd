@@ -490,12 +490,13 @@ function updatePremiumCheckoutPrice(){
   const plan=document.getElementById("premiumCheckoutPlan")?.value||"monthly";
   const price=Number(premiumPlanPrices[plan]||0);
   const target=document.getElementById("premiumCheckoutPrice");
-  if(target)target.textContent=price>0?"Payable Amount: ৳"+price.toLocaleString("en-BD"):"এই Plan-এর মূল্য Admin Panel থেকে এখনো নির্ধারণ করা হয়নি।";
+  if(target)target.textContent=plan==="premium"?(price>0?"Premium Pay-per-use: প্রতি Advanced Tool ব্যবহারে ৳"+price.toLocaleString("en-BD")+" (Tool checkout এখনো সংযুক্ত হচ্ছে)।":"Premium-এর per-use fee Admin Panel থেকে নির্ধারণ করা হয়নি।"):(price>0?"Monthly Plan (30 Days): ৳"+price.toLocaleString("en-BD"):"Monthly Plan-এর মূল্য Admin Panel থেকে এখনো নির্ধারণ করা হয়নি।");
 }
 async function startPremiumCheckout(){
   const button=document.getElementById("premiumCheckoutButton");
   const message=document.getElementById("premiumCheckoutMessage");
   const plan=document.getElementById("premiumCheckoutPlan")?.value||"";
+  if(plan==="premium"){if(message)message.textContent="Premium হলো Pay-per-use Plan। Homepage থেকে এটি নির্বাচন করে রাখুন; Advanced Tool-এর payment option আলাদাভাবে যুক্ত করতে হবে।";return;}
   if(button){button.disabled=true;button.textContent="Connecting...";}
   if(message)message.textContent="SSLCommerz Checkout তৈরি হচ্ছে...";
   try{
