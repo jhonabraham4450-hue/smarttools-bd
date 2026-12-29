@@ -461,6 +461,25 @@
             <strong>Admin control enabled — Preview</strong>
             <p>Payment request এখানে দেখা যাবে। SSLCOMMERZ payment verification সম্পন্ন হওয়ার পর Admin Approve &amp; Activate করতে পারবেন। Manual approval-এর আগে Transaction ID যাচাই করুন।</p>
           </div>
+          <h4 class="revenue-subtitle">Payment Gateway Settings</h4>
+          <div class="premium-admin-notice">
+            <p>যে Gateway চালু করবেন, Premium checkout-এ শুধু সেটিই দেখানোর জন্য সংরক্ষিত হবে। Gateway-এর merchant credentials Cloudflare Worker Secrets-এ দিতে হবে।</p>
+            <label for="premiumPrimaryGateway">Primary Gateway</label>
+            <select id="premiumPrimaryGateway">
+              <option value="sslcommerz">SSLCOMMERZ</option>
+              <option value="bkash">bKash</option>
+              <option value="nagad">Nagad</option>
+              <option value="rocket">Rocket</option>
+            </select>
+            <div id="premiumGatewayChoices">
+              <label><input type="checkbox" value="sslcommerz" checked> SSLCOMMERZ চালু</label>
+              <label><input type="checkbox" value="bkash"> bKash চালু</label>
+              <label><input type="checkbox" value="nagad"> Nagad চালু</label>
+              <label><input type="checkbox" value="rocket"> Rocket চালু</label>
+            </div>
+            <button type="button" class="refresh-btn" id="savePremiumGatewaySettings">Save Gateway Settings</button>
+            <p id="premiumGatewayMessage" class="message" role="status"></p>
+          </div>
           <h4 class="revenue-subtitle">Premium Payment Requests</h4>
           <div class="table-container">
             <table>
