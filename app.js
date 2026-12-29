@@ -21,6 +21,20 @@ function setQuickSidePanel(open) {
   document.body.classList.toggle('quick-side-open', open);
 }
 sidePanelToggle?.addEventListener('click', () => setQuickSidePanel(true));
+const mobileCartButton = $('#mobileCartBtn');
+mobileCartButton?.addEventListener('click', () => $('#marketCartBtn')?.click());
+$('#mobileAccountBtn')?.addEventListener('click', () => $('#loginBtn')?.click());
+const syncMobileCartCount = () => {
+  const source = $('#marketCartCount');
+  const target = $('#mobileCartCount');
+  if (source && target) target.textContent = source.textContent || '0';
+};
+syncMobileCartCount();
+const mobileCartObserver = $('#marketCartCount');
+if (mobileCartObserver && window.MutationObserver) {
+  new MutationObserver(syncMobileCartCount).observe(mobileCartObserver,{childList:true,subtree:true,characterData:true});
+}
+
 sidePanelClose?.addEventListener('click', () => setQuickSidePanel(false));
 sidePanelBackdrop?.addEventListener('click', (event) => {
   if (event.target === sidePanelBackdrop) setQuickSidePanel(false);
