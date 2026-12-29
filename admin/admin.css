@@ -632,3 +632,10 @@ footer {
 .social-setting-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.1)}
 .social-setting-row label{min-width:0}
 @media(max-width:640px){.social-setting-row{grid-template-columns:1fr;gap:4px}}
+
+
+/* Premium payments admin panel - Preview only */
+.premium-admin-stats { margin: 18px 0; }
+.premium-admin-notice { margin: 16px 0 22px; padding: 16px 18px; border: 1px solid #f0c36d; border-radius: 12px; background: #fff9e9; color: #594116; }
+.premium-admin-notice p { margin: 7px 0 0; line-height: 1.6; }
+#premiumPaymentsPage .table-container { margin: 12px 0 24px; }
