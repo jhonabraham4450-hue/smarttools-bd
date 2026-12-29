@@ -65,7 +65,7 @@
         ];
         const theme = themes.find(t=>t.test.test(name)) || {bg:"#e7efff",a:"#60a5fa",b:"#4f46e5",path:'<path d="M20 5l4 9 10 1-7 7 2 10-9-5-9 5 2-10-7-7 10-1 4-9z" fill="url(#g)"/>'};
         const gradientId = "market-icon-gradient-" + String(item.id || name.replace(/[^a-z0-9]+/g,"-"));
-        const artwork = theme.path.replace(/url\\(#g\\)/g, "url(#" + gradientId + ")");
+        const artwork = theme.path.replace(/url\(#g\)/g, "url(#" + gradientId + ")");
         return '<span class="market-daraz-category-icon market-category-art" aria-hidden="true" style="--icon-bg:'+theme.bg+';--icon-a:'+theme.a+';--icon-b:'+theme.b+'"><svg viewBox="0 0 40 40" width="40" height="40" focusable="false" aria-hidden="true"><defs><linearGradient id="'+gradientId+'" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="'+theme.a+'"/><stop offset="1" stop-color="'+theme.b+'"/></linearGradient></defs>'+artwork+'</svg></span>';
       };
       const categoryPath = item => {
