@@ -3072,9 +3072,10 @@ if(d.success)document.getElementById('f').reset();
     try {
       const order = await env.DB.prepare("SELECT * FROM premium_orders WHERE transaction_id=?").bind(tranId).first();
       if (!order) return new Response("Order not found",{status:404});
+      if (order.payment_status==="paid") return Response.redirect((order.frontend_url||new URL("/",request.url).origin)+"/?premium_payment=success",303);
       if (path.endsWith("/fail") || path.endsWith("/cancel")) {
         await env.DB.prepare("UPDATE premium_orders SET payment_status=?,updated_at=CURRENT_TIMESTAMP WHERE transaction_id=? AND payment_status='pending'").bind(path.endsWith("/fail")?"failed":"cancelled",tranId).run();
-        return Response.redirect((order.frontend_url||"https://smarttools-bd-1nk.pages.dev")+"/?premium_payment=not_completed",303);
+        return Response.redirect((order.frontend_url||new URL("/",request.url).origin)+"/?premium_payment=not_completed",303);
       }
       const valId = String(form?.get("val_id")||"");
       if (!valId || !env.SSLCOMMERZ_STORE_ID || !env.SSLCOMMERZ_STORE_PASSWORD) return new Response("Validation unavailable",{status:503});
