@@ -1246,5 +1246,81 @@ footer .brand b{color:#65b4ff!important}
 
 </style>
 
+
+<!-- SmartTools BD responsive viewport repair: Preview-only -->
+<style id="smarttools-responsive-viewport-repair">
+/* Final responsive pass: keep the page inside the real viewport on phones,
+   while retaining a centered, capped desktop layout. No content or behavior changes. */
+html,body{width:100%;max-width:100%;min-width:0;overflow-x:hidden}
+body{margin:0}
+.site-header,.topline,main,footer{width:100%;max-width:100%;min-width:0}
+.site-header{box-sizing:border-box;flex-wrap:nowrap}
+main>*{min-width:0}
+#homeCmsSlider,.home-cms-slider,.home-cms-ticker,.home-cms-offers,
+.search-wrap,.home-shortcut-bar,.hero,.market-section,#tools,
+.trending-section,.pricing-section{
+  box-sizing:border-box!important;
+  max-width:1240px!important;
+  margin-left:auto!important;margin-right:auto!important;
+}
+#homeCmsSlider,.home-cms-slider,.home-cms-ticker,.home-cms-offers,
+.search-wrap,.home-shortcut-bar,.hero,.market-section,#tools,
+.trending-section,.pricing-section{width:calc(100% - 32px)!important}
+#marketplace,#marketplace *{min-width:0}
+#marketplace #marketAdGrid.market-ad-grid{
+  display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  width:100%!important;max-width:100%!important
+}
+#marketplace .market-ad-card{width:100%!important;max-width:100%!important}
+.home-cms-slide{min-width:0!important}
+.home-cms-media-frame{min-width:0!important}
+.home-cms-media{max-width:100%!important}
+@media(max-width:760px){
+  .topline{padding:5px 12px!important;font-size:10px!important}
+  .site-header{min-height:58px!important;padding:7px 10px!important;gap:7px!important}
+  .brand{min-width:0!important;font-size:14px!important;gap:6px!important}
+  .brand small{font-size:7px!important;letter-spacing:.7px!important}
+  #mainNav{min-width:0!important;max-width:100%!important;gap:5px!important}
+  #mainNav .btn{padding:7px 8px!important;font-size:10px!important}
+  .search-wrap,.home-shortcut-bar,.hero,.market-section,#tools,
+  .trending-section,.pricing-section,.home-cms-slider,#homeCmsSlider,
+  .home-cms-ticker,.home-cms-offers{width:calc(100% - 16px)!important}
+  .home-cms-slider,#homeCmsSlider{border-radius:13px!important}
+  #homeCmsSlider .home-cms-media-frame{width:100%!important;aspect-ratio:16/9!important}
+  #homeCmsSlider .home-cms-media{width:100%!important;height:100%!important;min-height:0!important;max-height:none!important;object-fit:cover!important}
+  #homeCmsSlider video.home-cms-media{aspect-ratio:16/9!important;object-fit:contain!important}
+  #homeCmsSlider .home-cms-copy{padding:11px 13px 13px!important}
+  #homeCmsSlider .home-cms-copy h2{font-size:clamp(18px,5vw,24px)!important}
+  .home-cms-slide{grid-template-columns:minmax(0,1fr)!important}
+  .home-cms-offer-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .home-cms-offer{grid-template-columns:minmax(0,1fr)!important}
+  .home-cms-offer-media{height:100px!important;min-height:100px!important}
+  .home-cms-offer-media .home-cms-media{height:100px!important;min-height:100px!important}
+  .market-section,#tools,.trending-section,.pricing-section{padding:12px 9px!important}
+  #marketplace #marketAdGrid.market-ad-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:8px!important}
+  #marketplace .market-ad-card{overflow:hidden!important}
+  #marketplace .market-ad-photo,#marketplace .market-ad-no-photo{width:100%!important;height:auto!important;aspect-ratio:1/1!important;min-height:0!important}
+  #marketplace .market-ad-body{padding:7px!important}
+  #marketplace .market-compact-product-card .market-ad-title,
+  #marketplace .market-compact-product-card .market-ad-body h4{font-size:11px!important}
+  .market-cats{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  .market-home-category-picks{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  #tools .tool-grid,#tools .tool-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .home-shortcut-bar{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+  .home-shortcut-bar a{min-width:0!important}
+  .home-shortcut-bar a b{white-space:normal!important;text-align:center!important}
+  footer{width:100%!important;max-width:100%!important;box-sizing:border-box!important}
+}
+@media(max-width:390px){
+  #homeCmsSlider .home-cms-media-frame{aspect-ratio:4/3!important}
+  .home-cms-offer-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #marketplace #marketAdGrid.market-ad-grid{gap:6px!important}
+  #tools .tool-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+@media(min-width:761px){
+  .site-header{padding-left:max(24px,calc((100% - 1240px)/2))!important;padding-right:max(24px,calc((100% - 1240px)/2))!important}
+}
+</style>
+
 </body>
 </html>
