@@ -23,16 +23,9 @@ function setQuickSidePanel(open) {
 sidePanelToggle?.addEventListener('click', () => setQuickSidePanel(true));
 const mobileCartButton = $('#mobileCartBtn');
 mobileCartButton?.addEventListener('click', () => $('#marketCartBtn')?.click());
-const mobileAccountButton = $('#mobileAccountBtn');
-const mobileAccountMenu = $('#mobileAccountMenu');
-mobileAccountButton?.addEventListener('click', () => {
-  const open = mobileAccountMenu?.hidden;
-  if (mobileAccountMenu) mobileAccountMenu.hidden = !open;
-  mobileAccountButton.setAttribute('aria-expanded', String(Boolean(open)));
-});
+const mobileAccountDropdown = $('#mobileAccountDropdown');
 function openMobileAuth(tab) {
-  if (mobileAccountMenu) mobileAccountMenu.hidden = true;
-  mobileAccountButton?.setAttribute('aria-expanded', 'false');
+  if (mobileAccountDropdown) mobileAccountDropdown.open = false;
   openModal();
   setAuthMode(tab === 'register' ? 'register' : 'login');
 }
