@@ -1040,6 +1040,41 @@ function initializeCareerNews() {
   });
 }
 
+async function loadPremiumGatewaySettings() {
+  const messageEl = $("premiumGatewayMessage");
+  try {
+    const data = await api("/api/admin/premium/gateways");
+    const enabled = new Set(data.enabled_gateways || ["sslcommerz"]);
+    document.querySelectorAll("#premiumGatewayChoices input[type=checkbox]").forEach(input => {
+      input.checked = enabled.has(input.value);
+    });
+    const primary = $("premiumPrimaryGateway");
+    if (primary) primary.value = data.primary_gateway || "sslcommerz";
+  } catch (error) {
+    if (messageEl) messageEl.textContent = error.message || "Gateway settings load হয়নি।";
+  }
+}
+
+async function savePremiumGatewaySettings() {
+  const button = $("savePremiumGatewaySettings");
+  const messageEl = $("premiumGatewayMessage");
+  const enabled = Array.from(document.querySelectorAll("#premiumGatewayChoices input:checked")).map(input => input.value);
+  const primary = $("premiumPrimaryGateway")?.value || "sslcommerz";
+  if (!enabled.length || !enabled.includes(primary)) {
+    if (messageEl) messageEl.textContent = "Primary Gateway অবশ্যই Enabled থাকতে হবে।";
+    return;
+  }
+  if (button) { button.disabled = true; button.textContent = "Saving..."; }
+  try {
+    const result = await api("/api/admin/premium/gateways", {method:"POST", body:JSON.stringify({enabled_gateways:enabled,primary_gateway:primary})});
+    if (messageEl) { messageEl.textContent = result.message || "Gateway settings saved."; messageEl.style.color = "#16a34a"; }
+  } catch (error) {
+    if (messageEl) messageEl.textContent = error.message || "Gateway settings save হয়নি।";
+  } finally {
+    if (button) { button.disabled = false; button.textContent = "Save Gateway Settings"; }
+  }
+}
+
 async function loadPremiumManagement() {
   const ordersBody = $("premiumPaymentsTableBody");
   const subsBody = $("premiumSubscriptionsTableBody");
@@ -1123,6 +1158,9 @@ function initializeAdmin() {
       message("loginMessage", "");
     });
   }
+
+  const saveGatewayButton = $("savePremiumGatewaySettings");
+  if (saveGatewayButton) saveGatewayButton.addEventListener("click", savePremiumGatewaySettings);
 
   const loginForm = $("adminLoginForm");
   if (loginForm) {
