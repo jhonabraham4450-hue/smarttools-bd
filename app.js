@@ -708,26 +708,11 @@ function createMarketplaceAdCard(ad) {
   return card;
 }
 
-/* Homepage marketplace category-wise product sections */
-(function addMarketplaceCategorySectionStyles() {
-  if (document.getElementById("marketHomeCategorySectionStyles")) return;
-  const style = document.createElement("style");
-  style.id = "marketHomeCategorySectionStyles";
-  style.textContent = `
-    #marketAdGrid.market-home-category-mode{display:block!important}
-    .market-home-category-section{width:100%;margin:0 0 24px;padding:0 0 18px;border-bottom:1px solid #eee}
-    .market-home-category-title{margin:0 0 13px;padding:0 0 9px;border-bottom:2px solid #f57224;color:#222;font-size:20px;font-weight:800}
-    .market-home-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-    @media(max-width:700px){.market-home-category-title{font-size:18px}.market-home-category-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}
-  `;
-  document.head.appendChild(style);
-})();
 
 function renderMarketplaceAds(ads) {
   const grid = $("#marketAdGrid");
   if (!grid) return;
   grid.replaceChildren();
-  grid.classList.toggle("market-home-category-mode", !activeMarketCategory);
 
   let visibleAds = activeMarketCategory
     ? ads.filter(ad => {
@@ -761,33 +746,8 @@ function renderMarketplaceAds(ads) {
     return;
   }
 
-  // Homepage view: group every approved ad under its main category.
-  // Selecting a category above keeps the existing single-category listing.
-  if (!activeMarketCategory) {
-    const grouped = new Map();
-    visibleAds.forEach(ad => {
-      const category = marketMainCategory(ad) || "Other";
-      if (!grouped.has(category)) grouped.set(category, []);
-      grouped.get(category).push(ad);
-    });
-
-    const categoryOrder = [...MARKET_MAIN_CATEGORIES, "Other"];
-    const orderedCategories = categoryOrder.filter(category => grouped.has(category));
-    grouped.forEach((items, category) => {
-      if (!categoryOrder.includes(category)) orderedCategories.push(category);
-    });
-
-    orderedCategories.forEach(category => {
-      const categorySection = marketElement("section", "market-home-category-section");
-      categorySection.appendChild(marketElement("h3", "market-home-category-title", category));
-      const categoryGrid = marketElement("div", "market-home-category-grid");
-      grouped.get(category).forEach(ad => categoryGrid.appendChild(createMarketplaceAdCard(ad)));
-      categorySection.appendChild(categoryGrid);
-      grid.appendChild(categorySection);
-    });
-    return;
-  }
-
+  // Daraz-style listing: keep every matching product in one continuous grid.
+  // Category navigation and filtering remain available above the product list.
   visibleAds.forEach(ad => grid.appendChild(createMarketplaceAdCard(ad)));
 }
 
