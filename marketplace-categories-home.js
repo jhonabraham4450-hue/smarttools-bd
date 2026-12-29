@@ -269,11 +269,14 @@
             if (imageUrl.startsWith("https://res.cloudinary.com/") || imageUrl.startsWith("https://images.pexels.com/")) { const img = document.createElement("img"); img.src = imageUrl; img.alt = ad.title || "বিজ্ঞাপনের ছবি"; img.loading = "lazy"; card.appendChild(img); }
             const title = document.createElement("h4"); title.textContent = ad.title || "বিজ্ঞাপন";
             const price = document.createElement("p"); price.className = "category-ad-price"; price.textContent = ad.price === null || ad.price === undefined || ad.price === "" ? "দাম আলোচনা সাপেক্ষে" : "৳" + Number(ad.price).toLocaleString("en-BD");
-            const desc = document.createElement("p"); desc.textContent = ad.description || ""; card.append(title, price, desc);
+            const desc = document.createElement("p"); desc.className = "category-ad-description"; desc.textContent = ad.description || "বিস্তারিত তথ্য দেওয়া হয়নি।"; card.append(title, price, desc);
             if (ad.location) { const loc = document.createElement("small"); loc.textContent = "📍 " + ad.location; card.appendChild(loc); }
             const actions = document.createElement("div"); actions.className = "category-ad-actions";
+            const details = document.createElement("button"); details.type = "button"; details.textContent = "Details"; details.dataset.categoryCardAction = "details"; details.dataset.adId = String(ad.id);
+            const wish = document.createElement("button"); wish.type = "button"; wish.textContent = "♡ Wishlist"; wish.dataset.categoryCardAction = "wishlist"; wish.dataset.adId = String(ad.id);
+            const cart = document.createElement("button"); cart.type = "button"; cart.textContent = "🛒 Cart"; cart.dataset.categoryCardAction = "cart"; cart.dataset.adId = String(ad.id);
             const buy = document.createElement("button"); buy.type = "button"; buy.className = "category-ad-buy"; buy.textContent = "Buy Now"; buy.dataset.buyAdId = String(ad.id);
-            actions.appendChild(buy); card.appendChild(actions);
+            actions.append(details, wish, cart, buy); card.appendChild(actions);
             grid.appendChild(card);
           });
           results.appendChild(grid);
@@ -284,6 +287,28 @@
         if (buyButton) {
           const selectedAd = adsForCurrentCategory.find(item => Number(item.id) === Number(buyButton.dataset.buyAdId));
           if (selectedAd) submitCategoryAdOrder(selectedAd);
+          return;
+        }
+        const cardAction = event.target.closest("[data-category-card-action]");
+        if (cardAction) {
+          const adId = String(cardAction.dataset.adId || "");
+          const cardAd = adsForCurrentCategory.find(item => String(item.id) === adId);
+          if (!cardAd) return;
+          if (cardAction.dataset.categoryCardAction === "details") {
+            const card = cardAction.closest(".category-ad-card");
+            const opened = card.classList.toggle("details-open");
+            cardAction.textContent = opened ? "Hide Details" : "Details";
+          } else {
+            const storageKey = cardAction.dataset.categoryCardAction === "wishlist" ? "smarttools_market_wishlist" : "smarttools_market_cart";
+            try {
+              const saved = JSON.parse(localStorage.getItem(storageKey) || "[]");
+              const values = Array.isArray(saved) ? saved.map(String) : [];
+              if (!values.includes(adId)) values.push(adId);
+              localStorage.setItem(storageKey, JSON.stringify(values));
+              cardAction.textContent = cardAction.dataset.categoryCardAction === "wishlist" ? "♥ Saved" : "✓ Added";
+              alert(cardAction.dataset.categoryCardAction === "wishlist" ? "Wishlist-এ যোগ হয়েছে।" : "Cart-এ যোগ হয়েছে।");
+            } catch (_) { alert("এই মুহূর্তে সংরক্ষণ করা যায়নি।"); }
+          }
           return;
         }
         const main = event.target.closest("[data-main-category]");
