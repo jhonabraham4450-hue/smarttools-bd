@@ -499,7 +499,7 @@ async function startPremiumCheckout(){
   if(button){button.disabled=true;button.textContent="Connecting...";}
   if(message)message.textContent="SSLCommerz Checkout তৈরি হচ্ছে...";
   try{
-    const result=await api("/api/premium/checkout",{method:"POST",body:JSON.stringify({plan_key:plan})});
+    const result=await api("/api/premium/checkout",{method:"POST",body:JSON.stringify({plan_key:plan,frontend_url:location.origin})});
     if(!result.checkout_url)throw new Error(result.message||"Checkout URL পাওয়া যায়নি।");
     localStorage.setItem("smarttools_pending_plan",plan);
     location.href=result.checkout_url;
