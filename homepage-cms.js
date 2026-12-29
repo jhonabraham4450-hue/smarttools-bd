@@ -30,6 +30,25 @@
       return url.protocol==="https:"?url.href:"#marketplace";
     }catch(_){return "#marketplace";}
   }
+  window.syncHomepageOfferCategories=function(ads){
+    const list=Array.isArray(ads)?ads:[];
+    const normalize=value=>String(value||"").normalize("NFKC").trim().replace(/\\s+/g," ").toLocaleLowerCase();
+    const ids=[];
+    document.querySelectorAll(".home-cms-offer").forEach(card=>{
+      const wantedId=String(card.dataset.marketAdId||"").trim();
+      const title=normalize(card.dataset.marketTitle||card.querySelector("h3")?.textContent||"");
+      let match=wantedId?list.find(ad=>String(ad.id??ad.ad_id??"")===wantedId):null;
+      if(!match&&title)match=list.find(ad=>normalize(ad.title)===title);
+      if(!match)return;
+      const id=String(match.id??match.ad_id??"");
+      if(!id)return;
+      card.dataset.marketAdId=id;
+      card.dataset.marketCategory=String(match.category||"");
+      if(!ids.includes(id))ids.push(id);
+    });
+    window.__smarttoolsFlashSaleAdIds=ids;
+    document.dispatchEvent(new Event("smarttools:flash-sale-linked"));
+  };
   function render(items){
     const banners=items.filter(x=>x.content_type==="banner" && String(x.title||"").trim()).slice(0,10);
     const offers=items.filter(x=>x.content_type==="offer");
@@ -95,6 +114,9 @@
       const updateOfferTimers=()=>{section.querySelectorAll("[data-offer-ends]").forEach(card=>{const out=card.querySelector(".home-cms-offer-countdown");if(!out)return;const end=new Date(card.getAttribute("data-offer-ends")).getTime();if(!Number.isFinite(end)){out.remove();return;}const left=end-Date.now();if(left<=0){out.textContent="Offer ended";card.classList.add("offer-expired");return;}const days=Math.floor(left/86400000),hours=Math.floor(left%86400000/3600000),mins=Math.floor(left%3600000/60000),secs=Math.floor(left%60000/1000);out.textContent="⏳ Ends in "+(days?days+"d ":"")+hours+"h "+mins+"m "+secs+"s";});};
       updateOfferTimers();setInterval(updateOfferTimers,1000);
       const target=document.querySelector(".home-shortcut-bar")||oldHero;if(target)target.insertAdjacentElement("afterend",section);
+    }
+    if(typeof window.syncHomepageOfferCategories==="function") {
+      window.syncHomepageOfferCategories(window.__smarttoolsApprovedAds||[]);
     }
     // Keep the ticker directly below the featured image-and-copy banner.
     if(tickerElement){
