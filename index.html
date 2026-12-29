@@ -586,6 +586,66 @@ body.quick-side-open{overflow:hidden}
 
 <style id="hide-marketplace-listing-before-trending">#marketplace{display:none!important}</style>
 <style id="hide-home-search-when-tools-hidden">.search-wrap{display:none!important}</style>
+
+<style id="smarttools-premium-homepage-preview">
+/* Premium homepage finish — visual-only, Preview branch. */
+:root{--premium-orange:#f57224;--premium-ink:#202633;--premium-muted:#667085}
+body{background:#f4f6fa!important;color:var(--premium-ink)!important}
+.topline{min-height:32px;display:flex;align-items:center;justify-content:space-between;padding:6px clamp(14px,5vw,64px)!important;background:#202633!important;color:#fff!important;font-size:11px!important;letter-spacing:.15px}
+.site-header{position:relative;z-index:30;min-height:70px;padding:12px clamp(14px,5vw,64px)!important;background:#fff!important;border-bottom:1px solid #e9edf2!important;box-shadow:0 4px 18px #1720330a!important}
+.brand{gap:10px!important;font-weight:850!important;letter-spacing:-.35px}
+.brand-mark{width:42px!important;height:42px!important;border-radius:13px!important;background:linear-gradient(145deg,#ffad70,#f57224)!important;box-shadow:0 7px 16px #f5722435!important}
+.brand small{margin-top:3px!important;font-size:9px!important;letter-spacing:1.25px!important;color:#8a93a3!important}
+.hero{position:relative!important;isolation:isolate!important;display:grid!important;grid-template-columns:minmax(0,1fr)!important;align-items:center!important;min-height:260px!important;margin:22px auto 30px!important;padding:clamp(24px,5vw,52px)!important;width:min(1200px,92%)!important;overflow:hidden!important;border:1px solid #f3d7c6!important;border-radius:26px!important;background:radial-gradient(ellipse at 90% 12%,#ffd8bf 0,transparent 38%),linear-gradient(115deg,#fff8f3 0%,#fff 52%,#fff0e5 100%)!important;box-shadow:0 16px 42px #27364b12!important}
+.hero:before{content:"";position:absolute;z-index:-1;right:7%;top:50%;width:190px;height:190px;border:1px solid #f5722426;border-radius:42px;transform:translateY(-50%) rotate(22deg);box-shadow:0 0 0 22px #f5722408,0 0 0 46px #f5722405}
+.hero:after{content:"✦";position:absolute;right:13%;top:24%;color:#f57224;font-size:34px;opacity:.45}
+.hero .hero-ad-cta{justify-self:start!important;width:min(100%,760px)!important;max-width:760px!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
+.hero-ad-kicker{display:inline-flex!important;align-items:center!important;gap:8px!important;margin:0 0 13px!important;padding:7px 11px!important;border:1px solid #f6d6c3!important;border-radius:999px!important;background:#fff!important;color:#c45313!important;font-size:10px!important;font-weight:850!important;letter-spacing:1.2px!important}
+.hero-ad-kicker:before{content:"";width:7px;height:7px;border-radius:50%;background:#f57224;box-shadow:0 0 0 4px #f572241c}
+.hero-ad-cta h2{max-width:680px!important;margin:0 0 12px!important;color:#202633!important;font-size:clamp(30px,5vw,48px)!important;font-weight:850!important;letter-spacing:-1.5px!important;line-height:1.13!important}
+.hero-ad-cta p{max-width:560px!important;margin:0 0 22px!important;color:#667085!important;font-size:clamp(13px,1.5vw,16px)!important;line-height:1.8!important}
+.hero-ad-button{min-height:48px!important;padding:0 22px!important;border:1px solid #e85e12!important;border-radius:12px!important;background:linear-gradient(135deg,#ff914d,#f57224)!important;color:#fff!important;font-size:14px!important;font-weight:850!important;box-shadow:0 9px 20px #f5722438!important}
+.hero-ad-button:hover{transform:translateY(-2px)!important;box-shadow:0 12px 24px #f5722445!important}
+.trending-section{width:min(1200px,92%)!important;margin:0 auto 34px!important;padding:clamp(20px,3vw,34px)!important;border:1px solid #e9edf2!important;border-radius:22px!important;background:#fff!important;box-shadow:0 10px 30px #27364b0b!important}
+.trending-section .section-heading{align-items:center!important;margin-bottom:20px!important}
+.trending-section .section-heading h2{color:#202633!important;font-size:clamp(25px,3vw,34px)!important;font-weight:850!important;letter-spacing:-.7px!important}
+.trending-section .section-heading h2 em{color:#f57224!important}
+.trending-section .section-heading p{color:#778195!important;font-size:13px!important}
+.trend-badge{padding:8px 12px!important;border:1px solid #f5dfd1!important;border-radius:999px!important;background:#fff8f3!important;color:#c45313!important;font-size:10px!important;font-weight:800!important}
+.trend-grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:14px!important}
+.trend-card{position:relative!important;min-height:160px!important;padding:20px!important;overflow:hidden!important;border:1px solid #e9edf2!important;border-radius:16px!important;background:linear-gradient(145deg,#fff,#fff9f5)!important;box-shadow:0 5px 16px #27364b0b!important;transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease!important}
+.trend-card:after{content:"";position:absolute;right:-22px;bottom:-35px;width:105px;height:105px;border-radius:50%;background:#f572240d}
+.trend-card:hover{transform:translateY(-4px)!important;border-color:#f4c6a9!important;box-shadow:0 12px 25px #27364b14!important}
+.trend-card>span{color:#d45d19!important;font-size:10px!important;font-weight:850!important;letter-spacing:.8px!important}
+.trend-card h3{margin:13px 0 7px!important;color:#202633!important;font-size:17px!important;font-weight:800!important}
+.trend-card p{margin:0 0 14px!important;color:#788294!important;font-size:12px!important;line-height:1.6!important}
+.trend-card>b{color:#e7651b!important;font-size:11px!important}
+footer{margin-top:30px!important}
+@media(max-width:760px){
+ .topline{padding:6px 4%!important;font-size:10px!important}
+ .site-header{min-height:62px!important;padding:9px 4%!important}
+ .brand-mark{width:38px!important;height:38px!important}
+ .hero{width:92%!important;min-height:0!important;margin:14px auto 20px!important;padding:26px 20px!important;border-radius:20px!important}
+ .hero:before{right:-28px;width:130px;height:130px}
+ .hero:after{right:10%;top:15%;font-size:25px}
+ .hero .hero-ad-cta{width:100%!important}
+ .hero-ad-kicker{font-size:8px!important;padding:6px 9px!important}
+ .hero-ad-cta h2{max-width:90%!important;font-size:clamp(27px,8vw,36px)!important;letter-spacing:-.8px!important}
+ .hero-ad-cta p{max-width:95%!important;font-size:12px!important;line-height:1.7!important;margin-bottom:17px!important}
+ .hero-ad-button{min-height:44px!important;padding:0 17px!important;font-size:13px!important}
+ .trending-section{width:92%!important;margin:0 auto 24px!important;padding:19px 14px!important;border-radius:18px!important}
+ .trending-section .section-heading{gap:10px!important;margin-bottom:14px!important}
+ .trending-section .section-heading h2{font-size:26px!important}
+ .trending-section .section-heading p{font-size:11px!important}
+ .trend-badge{font-size:8px!important;padding:6px 8px!important;white-space:nowrap!important}
+ .trend-grid{grid-template-columns:1fr!important;gap:9px!important}
+ .trend-card{min-height:0!important;padding:16px!important}
+ .trend-card h3{margin:8px 0 5px!important;font-size:15px!important}
+ .trend-card p{margin-bottom:9px!important;font-size:11px!important}
+}
+@media(prefers-reduced-motion:reduce){.trend-card,.hero-ad-button{transition:none!important}}
+</style>
+
 </head>
 <body>
 
