@@ -412,6 +412,18 @@
       #marketplace .market-daraz-main-list:not(.market-daraz-child-list)>.market-daraz-main-item>span:not(.market-daraz-category-icon){font-size:12px!important}
     }
 
+  
+    /* Remove dark text effects from category names for clear Daraz-style labels. */
+    #marketplace .market-daraz-main-list:not(.market-daraz-child-list)>.market-daraz-main-item,
+    #marketplace .market-daraz-main-list:not(.market-daraz-child-list)>.market-daraz-main-item>span:not(.market-daraz-category-icon){
+      text-shadow:none!important;filter:none!important;-webkit-filter:none!important;
+      -webkit-text-stroke:0!important;
+    }
+    #marketplace .market-daraz-main-list:not(.market-daraz-child-list)>.market-daraz-main-item>span:not(.market-daraz-category-icon){
+      color:#222!important;background:transparent!important;box-shadow:none!important;
+      opacity:1!important;font-weight:700!important;
+    }
+
   </style>
 </head>
 <body>
