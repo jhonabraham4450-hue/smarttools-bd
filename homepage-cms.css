@@ -953,3 +953,20 @@
   .home-cms-offers .home-cms-offer .home-cms-copy{padding:5px 3px!important}
   .home-cms-offers .home-cms-offer .home-cms-cta{font-size:7px!important}
 }
+
+
+/* Improve readability of Special Offer / Flash Sale detail text */
+.home-cms-offers .home-cms-offer .home-cms-offer-details>p{
+  color:#242424!important;
+  font-weight:500!important;
+  text-shadow:none!important;
+}
+.home-cms-offers .home-cms-offer .home-cms-offer-details .home-cms-offer-price b{
+  color:#b94708!important;
+  font-weight:800!important;
+}
+.home-cms-offers .home-cms-offer .home-cms-offer-details .home-cms-offer-old-price,
+.home-cms-offers .home-cms-offer .home-cms-offer-details .home-cms-offer-coupon,
+.home-cms-offers .home-cms-offer .home-cms-offer-details .home-cms-offer-countdown{
+  color:#303030!important;
+}
