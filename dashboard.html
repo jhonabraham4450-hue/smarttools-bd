@@ -104,6 +104,7 @@ nav button{margin:0}
 
 <div class="layout">
 <nav>
+<button onclick="showPage('plan',this)">My Plan & Benefits</button>
 <button class="active" onclick="showPage('profile',this)">My Profile</button>
 <button onclick="showPage('ads',this)">My Ads</button>
 <button onclick="showPage('post',this)">Post New Ad</button>
@@ -122,6 +123,25 @@ nav button{margin:0}
 <div class="info">Username: <strong id="username">—</strong></div>
 <div class="info">Email: <strong id="email">—</strong></div>
 <div class="info">Phone: <strong id="phone">—</strong></div>
+</section>
+
+<section class="page" id="plan">
+<h2>My Plan & Benefits</h2>
+<div id="premiumPlanSummary" class="info">আপনার Plan Status লোড হচ্ছে...</div>
+<div id="premiumPlanBenefits" class="ad">
+  <h3>Monthly Plan Benefits</h3>
+  <ul>
+    <li>সকল Premium Tools অন্তর্ভুক্ত</li>
+    <li>Premium Plan চলাকালে আলাদা Pay-per-use Fee নেই</li>
+    <li>Advanced Processing সুবিধা</li>
+    <li>Starter Plan-এর সব সুবিধা</li>
+    <li>Ad-free সুবিধা (প্ল্যান নীতিমালা অনুযায়ী)</li>
+  </ul>
+  <p class="muted">সুবিধাগুলো সফল পেমেন্ট ও Activation-এর পর প্রযোজ্য হবে। প্রতিটি Tool-এর বাস্তব Access Control আলাদাভাবে সংযুক্ত করতে হবে।</p>
+</div>
+<h3>Premium Payment History</h3>
+<div id="premiumPaymentHistory" class="muted">Payment History লোড হচ্ছে...</div>
+<button type="button" class="home-btn" onclick="location.href='/#plans'">Upgrade / Choose Plan</button>
 </section>
 
 <section class="page" id="ads">
@@ -421,6 +441,7 @@ function showPage(id,button){
 
   const back=document.getElementById("backPageBtn");
   back.classList.toggle("visible",!!previousPage);
+  if(id==="plan") loadPremiumPlan();
   if(id==="ads") loadAds();
   if(id==="displayAds"){loadDisplayAdPackages();loadMyDisplayAdCampaigns();}
   if(id==="payments") loadPayments();
@@ -434,6 +455,38 @@ function goBackPage(){
   const target=previousPage;
   previousPage=currentPage;
   showPage(target);
+}
+
+async function loadPremiumPlan(){
+  const summary=document.getElementById("premiumPlanSummary");
+  const history=document.getElementById("premiumPaymentHistory");
+  if(!summary||!history)return;
+  summary.textContent="আপনার Plan Status লোড হচ্ছে...";
+  history.textContent="Payment History লোড হচ্ছে...";
+  try{
+    const data=await api("/api/my-premium");
+    const sub=data.subscription;
+    const planName=String(data.current_plan||"starter").toLowerCase()==="monthly"?"Monthly Plan":String(data.current_plan||"").toLowerCase()==="premium"?"Premium Plan":"Starter (Free)";
+    summary.innerHTML="";
+    const heading=document.createElement("h3");heading.textContent=planName;
+    const status=document.createElement("p");status.textContent=sub?"Status: Active":"Status: Free / No active subscription";
+    const dates=document.createElement("p");dates.textContent=sub?"Start: "+(sub.starts_at||"—")+" · Expiry: "+(sub.expires_at||"—"):"কোনো Paid Subscription চালু নেই।";
+    summary.append(heading,status,dates);
+    const orders=data.orders||[];
+    if(!orders.length){history.textContent="এখনও কোনো Premium Payment নেই।";return;}
+    history.innerHTML="";
+    orders.forEach(order=>{
+      const item=document.createElement("div");item.className="ad";
+      const title=document.createElement("strong");title.textContent=(order.plan_key||"Plan")+" · ৳"+Number(order.amount||0).toLocaleString("en-BD");
+      const detail=document.createElement("p");detail.textContent="Order: "+(order.order_number||"—")+" · Gateway: "+(order.gateway||"—");
+      const state=document.createElement("p");state.textContent="Payment: "+(order.payment_status||"pending")+" · Activation: "+(order.activation_status||"inactive");
+      const date=document.createElement("p");date.className="muted";date.textContent="Date: "+(order.created_at||"—");
+      item.append(title,detail,state,date);history.appendChild(item);
+    });
+  }catch(error){
+    summary.textContent=error.message||"Plan Status লোড করা যায়নি।";
+    history.textContent="Payment History পাওয়া যায়নি।";
+  }
 }
 
 async function loadProfile(){
@@ -454,6 +507,7 @@ async function loadProfile(){
     document.getElementById("welcomeText").textContent=
       "স্বাগতম, " + (user.full_name || user.username || "User");
     fillAccountForm(user);
+    loadPremiumPlan();
 
   }catch(error){
     document.getElementById("welcomeText").textContent=error.message;
