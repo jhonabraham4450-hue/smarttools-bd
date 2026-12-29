@@ -469,6 +469,16 @@
           </div>
           <button type="button" class="refresh-btn" id="savePremiumPlanPrices">Save Plan Prices</button>
           <p id="premiumPlanPriceMessage" class="message" role="status"></p>
+          <h4 class="revenue-subtitle">Advanced Tool — আলাদা Pay-per-use মূল্য</h4>
+          <p>প্রতিটি Advanced Tool-এর Tool Key ও একবার ব্যবহারের মূল্য দিন। Tool Key অবশ্যই পেজের নির্ধারিত key-এর সঙ্গে মিলতে হবে।</p>
+          <div class="settings-group">
+            <label>Tool Key<input id="premiumToolKey" maxlength="80" placeholder="যেমন ai-writing-assistant"></label>
+            <label>প্রতি ব্যবহারের মূল্য (৳)<input id="premiumToolAmount" type="number" min="0" step="1" value="0"></label>
+            <label><input id="premiumToolEnabled" type="checkbox" checked> Tool Payment চালু</label>
+          </div>
+          <button type="button" class="refresh-btn" id="savePremiumToolPrice">Save Tool Price</button>
+          <p id="premiumToolPriceMessage" class="message" role="status"></p>
+          <div class="table-container"><table><thead><tr><th>Tool Key</th><th>Fee (৳)</th><th>Status</th></tr></thead><tbody id="premiumToolPricesBody"><tr><td colspan="3">Tool prices লোড হচ্ছে...</td></tr></tbody></table></div>
           <h4 class="revenue-subtitle">Payment Gateway Settings</h4>
           <div class="premium-admin-notice">
             <p>যে Gateway চালু করবেন, Premium checkout-এ শুধু সেটিই দেখানোর জন্য সংরক্ষিত হবে। Gateway-এর merchant credentials Cloudflare Worker Secrets-এ দিতে হবে।</p>
