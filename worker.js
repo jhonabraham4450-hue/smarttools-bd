@@ -3024,7 +3024,7 @@ if(d.success)document.getElementById('f').reset();
     if(!toolKey)return json({success:false,message:"Tool key required."},400);
     try {
       const subscription=await env.DB.prepare("SELECT id FROM premium_subscriptions WHERE user_id=? AND status='active' AND (expires_at IS NULL OR datetime(expires_at)>=datetime('now')) LIMIT 1").bind(auth.user.id).first();
-      const purchase=await env.DB.prepare("SELECT id FROM premium_tool_purchases WHERE user_id=? AND tool_key=? AND status='active' LIMIT 1").bind(auth.user.id,toolKey).first();
+      const purchase=await env.DB.prepare("SELECT id FROM premium_tool_purchases WHERE user_id=? AND tool_key=? AND status='paid' LIMIT 1").bind(auth.user.id,toolKey).first();
       const price=await env.DB.prepare("SELECT amount FROM premium_tool_prices WHERE tool_key=? AND enabled=1").bind(toolKey).first();
       return json({success:true,allowed:!!(subscription||purchase),price:Number(price?.amount||0),reason:subscription?"subscription":purchase?"purchase":"payment_required"});
     } catch(error) { return json({success:false,message:"Tool access check failed. Preview migration required."},503); }
@@ -3119,7 +3119,7 @@ if(d.success)document.getElementById('f').reset();
       await env.DB.prepare("UPDATE premium_orders SET payment_status='paid',activation_status='active',validation_id=?,verified_at=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND payment_status IN ('pending','review')").bind(valId,now,order.id).run();
       if (String(order.plan_key||"").startsWith("tool:")) {
         const purchasedTool = String(order.plan_key).slice(5);
-        await env.DB.prepare("INSERT INTO premium_tool_purchases (user_id,tool_key,amount,order_id,status) VALUES (?,?,?,?,'active')").bind(order.user_id,purchasedTool,order.amount,order.id).run();
+        await env.DB.prepare("INSERT INTO premium_tool_purchases (user_id,tool_key,amount,order_id,status) VALUES (?,?,?,?,'paid')").bind(order.user_id,purchasedTool,order.amount,order.id).run();
       } else {
         const expiry = new Date(Date.now()+30*86400000).toISOString();
         await env.DB.prepare("UPDATE premium_subscriptions SET status='expired',updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND status='active'").bind(order.user_id).run();
@@ -4262,7 +4262,7 @@ if(d.success)document.getElementById('f').reset();
         if(String(order.plan_key||"").startsWith("tool:")){
           const toolKey=String(order.plan_key).slice(5);
           const existingPurchase=await env.DB.prepare("SELECT id FROM premium_tool_purchases WHERE order_id=? LIMIT 1").bind(orderId).first();
-          if(existingPurchase) await env.DB.prepare("UPDATE premium_tool_purchases SET status='active' WHERE id=?").bind(existingPurchase.id).run();
+          if(existingPurchase) await env.DB.prepare("UPDATE premium_tool_purchases SET status='paid' WHERE id=?").bind(existingPurchase.id).run();
           else await env.DB.prepare("INSERT INTO premium_tool_purchases (user_id,tool_key,amount,order_id,status) VALUES (?,?,?,?,'active')").bind(order.user_id,toolKey,order.amount,orderId).run();
         } else {
           const days=Math.max(1,Math.min(3650,Number(body?.days)||30));
