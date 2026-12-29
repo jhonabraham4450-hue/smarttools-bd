@@ -32,7 +32,7 @@
   }
   window.syncHomepageOfferCategories=function(ads){
     const list=Array.isArray(ads)?ads:[];
-    const normalize=value=>String(value||"").normalize("NFKC").trim().replace(/\\s+/g," ").toLocaleLowerCase();
+    const normalize=value=>String(value||"").normalize("NFKC").trim().replace(/\s+/g," ").toLocaleLowerCase();
     const ids=[];
     document.querySelectorAll(".home-cms-offer").forEach(card=>{
       const wantedId=String(card.dataset.marketAdId||"").trim();
