@@ -4261,7 +4261,9 @@ if(d.success)document.getElementById('f').reset();
         await env.DB.prepare("UPDATE premium_orders SET payment_status='paid',activation_status='active',verified_at=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(start,orderId).run();
         if(String(order.plan_key||"").startsWith("tool:")){
           const toolKey=String(order.plan_key).slice(5);
-          await env.DB.prepare("INSERT INTO premium_tool_purchases (user_id,tool_key,amount,order_id,status) VALUES (?,?,?,?,'active') ON CONFLICT(user_id,tool_key,order_id) DO UPDATE SET status='active'").bind(order.user_id,toolKey,order.amount,orderId).run();
+          const existingPurchase=await env.DB.prepare("SELECT id FROM premium_tool_purchases WHERE order_id=? LIMIT 1").bind(orderId).first();
+          if(existingPurchase) await env.DB.prepare("UPDATE premium_tool_purchases SET status='active' WHERE id=?").bind(existingPurchase.id).run();
+          else await env.DB.prepare("INSERT INTO premium_tool_purchases (user_id,tool_key,amount,order_id,status) VALUES (?,?,?,?,'active')").bind(order.user_id,toolKey,order.amount,orderId).run();
         } else {
           const days=Math.max(1,Math.min(3650,Number(body?.days)||30));
           const expiry=new Date(Date.now()+days*86400000).toISOString();
