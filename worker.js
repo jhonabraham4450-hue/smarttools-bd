@@ -3015,7 +3015,7 @@ if(d.success)document.getElementById('f').reset();
     if (auth.error) return auth.error;
     const body = await readJson(request);
     const plan = String(body?.plan_key||"").toLowerCase();
-    if (!["premium","monthly"].includes(plan)) return json({success:false,message:"Select a paid plan."},400);
+    if (plan !== "monthly") return json({success:false,message:"Premium হলো Pay-per-use Plan। Advanced Tool ব্যবহারের সময় আলাদা Payment চালু হবে; এখন শুধু Monthly Plan checkout করা যাবে।"},400);
     try {
       const price = await env.DB.prepare("SELECT amount FROM premium_plan_prices WHERE plan_key=?").bind(plan).first();
       const amount = Number(price?.amount||0);
@@ -3091,7 +3091,7 @@ if(d.success)document.getElementById('f').reset();
         return Response.redirect((order.frontend_url||"https://smarttools-bd-1nk.pages.dev")+"/?premium_payment=review",303);
       }
       const now = new Date().toISOString();
-      const days = order.plan_key==="monthly" ? 30 : 30;
+      const days = 30;
       const expiry = new Date(Date.now()+days*86400000).toISOString();
       await env.DB.prepare("UPDATE premium_orders SET payment_status='paid',activation_status='active',validation_id=?,verified_at=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND payment_status IN ('pending','review')").bind(valId,now,order.id).run();
       await env.DB.prepare("UPDATE premium_subscriptions SET status='expired',updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND status='active'").bind(order.user_id).run();
