@@ -3010,6 +3010,26 @@ if(d.success)document.getElementById('f').reset();
     }
   }
 
+  if (method === "GET" && path === "/api/public/premium-tool-prices") {
+    try {
+      const rows=await env.DB.prepare("SELECT tool_key,amount FROM premium_tool_prices WHERE enabled=1 AND amount>0 ORDER BY tool_key").all();
+      return json({success:true,prices:rows.results||[]});
+    } catch(error) { return json({success:false,message:"Tool pricing is not configured on Preview."},503); }
+  }
+
+  if (method === "GET" && path === "/api/premium/tool-access") {
+    const auth=await getAuth(request,env);
+    if(auth.error)return auth.error;
+    const toolKey=String(new URL(request.url).searchParams.get("tool_key")||"").toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,80);
+    if(!toolKey)return json({success:false,message:"Tool key required."},400);
+    try {
+      const subscription=await env.DB.prepare("SELECT id FROM premium_subscriptions WHERE user_id=? AND status='active' AND (expires_at IS NULL OR datetime(expires_at)>=datetime('now')) LIMIT 1").bind(auth.user.id).first();
+      const purchase=await env.DB.prepare("SELECT id FROM premium_tool_purchases WHERE user_id=? AND tool_key=? AND status='active' LIMIT 1").bind(auth.user.id,toolKey).first();
+      const price=await env.DB.prepare("SELECT amount FROM premium_tool_prices WHERE tool_key=? AND enabled=1").bind(toolKey).first();
+      return json({success:true,allowed:!!(subscription||purchase),price:Number(price?.amount||0),reason:subscription?"subscription":purchase?"purchase":"payment_required"});
+    } catch(error) { return json({success:false,message:"Tool access check failed. Preview migration required."},503); }
+  }
+
   if (method === "POST" && path === "/api/premium/checkout") {
     const auth = await getAuth(request, env);
     if (auth.error) return auth.error;
