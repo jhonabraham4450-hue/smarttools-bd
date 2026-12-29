@@ -128,6 +128,7 @@
           <button class="nav-btn" data-page="displayAdsPage">Display Ads</button>
           <button class="nav-btn" data-page="ordersPage">Orders</button>
           <button class="nav-btn" data-page="paymentsPage">Payments</button>
+          <button class="nav-btn" data-page="premiumPaymentsPage">Premium &amp; Payments</button>
           <button class="nav-btn" data-page="revenuePage">Revenue</button>
           <button class="nav-btn" data-page="analyticsPage">Visitor Analytics</button>
           <button class="nav-btn" data-page="settingsPage">Settings</button>
@@ -446,6 +447,35 @@
         </section>
 
 
+
+
+        <section id="premiumPaymentsPage" class="admin-page" hidden>
+          <h3>Premium &amp; Payments Management</h3>
+          <p>SSLCOMMERZ Premium subscription এবং Pay-per-use payment পরিচালনা করুন।</p>
+          <div class="stats-grid premium-admin-stats">
+            <div class="stat-card"><span>Pending Premium Payments</span><strong>—</strong></div>
+            <div class="stat-card"><span>Active Subscriptions</span><strong>—</strong></div>
+            <div class="stat-card"><span>Expired / Suspended</span><strong>—</strong></div>
+          </div>
+          <div class="premium-admin-notice" role="status">
+            <strong>Preview setup in progress</strong>
+            <p>Database প্রস্তুত হয়েছে। SSLCOMMERZ verification এবং Admin approval API যুক্ত না হওয়া পর্যন্ত এখানে কোনো payment approve বা Premium activate করা যাবে না।</p>
+          </div>
+          <h4 class="revenue-subtitle">Premium Payment Requests</h4>
+          <div class="table-container">
+            <table>
+              <thead><tr><th>User</th><th>Plan</th><th>Amount</th><th>Gateway</th><th>Transaction ID</th><th>Payment Status</th><th>Premium Status</th><th>Action</th></tr></thead>
+              <tbody id="premiumPaymentsTableBody"><tr><td colspan="8">Premium payment API সংযুক্ত হলে এখানে তথ্য দেখা যাবে।</td></tr></tbody>
+            </table>
+          </div>
+          <h4 class="revenue-subtitle">Subscription Management</h4>
+          <div class="table-container">
+            <table>
+              <thead><tr><th>User</th><th>Plan</th><th>Start Date</th><th>Expiry Date</th><th>Status</th><th>Admin Action</th></tr></thead>
+              <tbody id="premiumSubscriptionsTableBody"><tr><td colspan="6">Subscription API সংযুক্ত হলে এখানে Active / Suspend / Extend অপশন আসবে।</td></tr></tbody>
+            </table>
+          </div>
+        </section>
         <section id="creatorVideosPage" class="admin-page" hidden>
           <h3>Creator Video Hub — Manage Videos</h3>
           <p>এই ভিডিওগুলো শুধু Creator Video Hub-এ প্রকাশিত হবে। Top Banner ও Display Ads থেকে সম্পূর্ণ আলাদা। শুধু Admin ভিডিও আপলোড ও পরিচালনা করতে পারবেন।</p>
