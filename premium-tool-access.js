@@ -25,13 +25,17 @@
   }
   async function init(){
     try{
+      const pricingResponse=await fetch(API+"/api/public/premium-tool-prices");
+      if(!pricingResponse.ok)return;
+      const pricing=await pricingResponse.json();
+      const configured=(pricing.prices||[]).find(x=>x.tool_key===key);
+      if(!configured||Number(configured.amount)<=0)return;
       const response=await fetch(API+"/api/premium/tool-access?tool_key="+encodeURIComponent(key),{credentials:"include",headers:authHeaders()});
       const data=await response.json();
-      if(response.status===401||response.status===403){gate("এই Advanced Tool ব্যবহার করতে Login করুন।",0,true);return;}
+      if(response.status===401||response.status===403){gate("এই Advanced Tool ব্যবহার করতে Login করুন।",Number(configured.amount),true);return;}
       if(!response.ok)throw new Error(data.message||"Access check unavailable");
-      if(Number(data.price)<=0)return;
       if(data.allowed)return;
-      gate("এই Advanced Tool ব্যবহার করতে একবারের Pay-per-use Payment প্রয়োজন।",data.price,false);
+      gate("এই Advanced Tool ব্যবহার করতে একবারের Pay-per-use Payment প্রয়োজন।",Number(data.price||configured.amount),false);
     }catch(e){console.warn("Premium tool access check:",e);}
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
