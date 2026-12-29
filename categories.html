@@ -108,6 +108,36 @@
       #marketplace .market-daraz-main-item>span:not(.market-daraz-category-icon){font-size:11px}
     }
 
+
+    /* Premium category icon palette — decorative only; category data and navigation unchanged. */
+    #marketplace .market-daraz-main-item .market-daraz-category-icon{
+      display:grid;place-items:center;overflow:hidden;
+      border:1px solid #ffffffb8;
+      box-shadow:0 5px 13px #26334a12,inset 0 1px 0 #ffffffb8;
+      font-family:"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif;
+      font-size:27px;line-height:1;
+      transition:transform .22s ease,box-shadow .22s ease;
+    }
+    #marketplace .market-daraz-main-item:hover .market-daraz-category-icon{
+      transform:translateY(-2px) rotate(-4deg) scale(1.06);
+      box-shadow:0 8px 17px #26334a20,inset 0 1px 0 #ffffffc9;
+    }
+    #marketplace .market-daraz-main-item:nth-child(12n+1) .market-daraz-category-icon{background:linear-gradient(145deg,#ffe2ef,#ffc0dc);color:#bd3978}
+    #marketplace .market-daraz-main-item:nth-child(12n+2) .market-daraz-category-icon{background:linear-gradient(145deg,#dff0ff,#b9dcff);color:#2873b9}
+    #marketplace .market-daraz-main-item:nth-child(12n+3) .market-daraz-category-icon{background:linear-gradient(145deg,#e4f7e9,#bcebd0);color:#25845a}
+    #marketplace .market-daraz-main-item:nth-child(12n+4) .market-daraz-category-icon{background:linear-gradient(145deg,#ffe5e8,#ffc4cb);color:#c34c67}
+    #marketplace .market-daraz-main-item:nth-child(12n+5) .market-daraz-category-icon{background:linear-gradient(145deg,#fff0d8,#ffdaa0);color:#b87820}
+    #marketplace .market-daraz-main-item:nth-child(12n+6) .market-daraz-category-icon{background:linear-gradient(145deg,#e5e4ff,#c9c8ff);color:#5e58b8}
+    #marketplace .market-daraz-main-item:nth-child(12n+7) .market-daraz-category-icon{background:linear-gradient(145deg,#e1f5ff,#b9e7f6);color:#287f9b}
+    #marketplace .market-daraz-main-item:nth-child(12n+8) .market-daraz-category-icon{background:linear-gradient(145deg,#fff0d9,#ffdda9);color:#b97826}
+    #marketplace .market-daraz-main-item:nth-child(12n+9) .market-daraz-category-icon{background:linear-gradient(145deg,#e8eaff,#cbd2ff);color:#5366b5}
+    #marketplace .market-daraz-main-item:nth-child(12n+10) .market-daraz-category-icon{background:linear-gradient(145deg,#f0e5ff,#ddc6ff);color:#8151b5}
+    #marketplace .market-daraz-main-item:nth-child(12n+11) .market-daraz-category-icon{background:linear-gradient(145deg,#e1f7f2,#b6ebdf);color:#278675}
+    #marketplace .market-daraz-main-item:nth-child(12n+12) .market-daraz-category-icon{background:linear-gradient(145deg,#ffe8dc,#ffc9ad);color:#bd633c}
+    @media(max-width:760px){
+      #marketplace .market-daraz-main-item .market-daraz-category-icon{font-size:23px}
+    }
+
   </style>
 </head>
 <body>
