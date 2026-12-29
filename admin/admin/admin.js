@@ -1050,6 +1050,10 @@ async function loadPremiumGatewaySettings() {
     });
     const primary = $("premiumPrimaryGateway");
     if (primary) primary.value = data.primary_gateway || "sslcommerz";
+    const numbers = data.payment_numbers || {};
+    if ($("premiumBkashNumber")) $("premiumBkashNumber").value = numbers.bkash || "";
+    if ($("premiumNagadNumber")) $("premiumNagadNumber").value = numbers.nagad || "";
+    if ($("premiumRocketNumber")) $("premiumRocketNumber").value = numbers.rocket || "";
   } catch (error) {
     if (messageEl) messageEl.textContent = error.message || "Gateway settings load হয়নি।";
   }
@@ -1066,7 +1070,12 @@ async function savePremiumGatewaySettings() {
   }
   if (button) { button.disabled = true; button.textContent = "Saving..."; }
   try {
-    const result = await api("/api/admin/premium/gateways", {method:"POST", body:JSON.stringify({enabled_gateways:enabled,primary_gateway:primary})});
+    const payment_numbers = {
+      bkash: $("premiumBkashNumber")?.value.trim() || "",
+      nagad: $("premiumNagadNumber")?.value.trim() || "",
+      rocket: $("premiumRocketNumber")?.value.trim() || ""
+    };
+    const result = await api("/api/admin/premium/gateways", {method:"POST", body:JSON.stringify({enabled_gateways:enabled,primary_gateway:primary,payment_numbers})});
     if (messageEl) { messageEl.textContent = result.message || "Gateway settings saved."; messageEl.style.color = "#16a34a"; }
   } catch (error) {
     if (messageEl) messageEl.textContent = error.message || "Gateway settings save হয়নি।";
