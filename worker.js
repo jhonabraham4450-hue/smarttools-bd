@@ -4027,8 +4027,8 @@ if(d.success)document.getElementById('f').reset();
   if (path === "/api/admin/premium/gateways" && method === "GET") {
     try {
       const rows = await env.DB.prepare("SELECT gateway, enabled FROM premium_gateway_settings ORDER BY gateway").all();
-      const settings = await env.DB.prepare("SELECT value FROM app_settings WHERE key='premium_primary_gateway'").first().catch(() => null);
-      return json({success:true,enabled_gateways:(rows.results||[]).filter(x=>Number(x.enabled)===1).map(x=>x.gateway),primary_gateway:settings?.value||"sslcommerz"});
+      const primaryRow = await env.DB.prepare("SELECT gateway FROM premium_gateway_settings WHERE is_primary=1 LIMIT 1").first();
+      return json({success:true,enabled_gateways:(rows.results||[]).filter(x=>Number(x.enabled)===1).map(x=>x.gateway),primary_gateway:primaryRow?.gateway||"sslcommerz"});
     } catch(error) {
       return json({success:false,message:"Gateway settings table is not ready in Preview yet."},503);
     }
@@ -4041,9 +4041,8 @@ if(d.success)document.getElementById('f').reset();
       const primary = String(body?.primary_gateway||"");
       if (!enabled.length || !allowed.includes(primary) || !enabled.includes(primary)) return json({success:false,message:"Select at least one Gateway and make the Primary Gateway enabled."},400);
       for (const gateway of allowed) {
-        await env.DB.prepare("INSERT INTO premium_gateway_settings (gateway,enabled) VALUES (?,?) ON CONFLICT(gateway) DO UPDATE SET enabled=excluded.enabled,updated_at=CURRENT_TIMESTAMP").bind(gateway,enabled.includes(gateway)?1:0).run();
+        await env.DB.prepare("INSERT INTO premium_gateway_settings (gateway,enabled,is_primary) VALUES (?,?,?) ON CONFLICT(gateway) DO UPDATE SET enabled=excluded.enabled,is_primary=excluded.is_primary,updated_at=CURRENT_TIMESTAMP").bind(gateway,enabled.includes(gateway)?1:0,gateway===primary?1:0).run();
       }
-      await env.DB.prepare("INSERT INTO app_settings (key,value) VALUES ('premium_primary_gateway',?) ON CONFLICT(key) DO UPDATE SET value=excluded.value").bind(primary).run();
       return json({success:true,message:"Premium Gateway settings saved."});
     } catch(error) {
       console.error("Premium gateway settings save error:",String(error.message||error));
