@@ -19,6 +19,7 @@ CREATE TABLE IF NOT EXISTS premium_orders (
   activation_status TEXT NOT NULL DEFAULT 'inactive'
     CHECK (activation_status IN ('inactive','active','expired','suspended')),
   admin_note TEXT,
+  frontend_url TEXT,
   verified_at TEXT,
   created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
