@@ -701,6 +701,12 @@ function createMarketplaceAdCard(ad) {
   const body = marketElement("div", "market-ad-body");
   const category = marketMainCategory(ad);
   if (category) body.appendChild(marketElement("p", "market-ad-category", category));
+  const flashSaleIds = Array.isArray(window.__smarttoolsFlashSaleAdIds) ? window.__smarttoolsFlashSaleAdIds : [];
+  if (flashSaleIds.includes(String(ad.id ?? ad.ad_id ?? ""))) {
+    const flashBadge = marketElement("span", "market-flash-sale-badge", "⚡ FLASH SALE");
+    flashBadge.style.cssText = "display:inline-flex;align-self:flex-start;margin:2px 0;padding:3px 7px;border-radius:20px;background:#fff0df;color:#c65312;font-size:9px;font-weight:900;letter-spacing:.3px";
+    body.appendChild(flashBadge);
+  }
   body.appendChild(marketElement("h4", "market-ad-title", ad.title || "বিজ্ঞাপন"));
   const price = ad.price === null || ad.price === undefined || ad.price === ""
     ? "দাম আলোচনা সাপেক্ষে"
@@ -884,6 +890,10 @@ function renderFashionHomeSection(ads) {
     }
   });
 }
+document.addEventListener("smarttools:flash-sale-linked", () => {
+  if (currentMarketAds.length) renderFashionHomeSection(currentMarketAds);
+});
+
 function renderMarketplaceAds(ads) {
   const grid = $("#marketAdGrid");
   if (!grid) return;
@@ -950,6 +960,10 @@ async function loadMarketplaceAds() {
       throw new Error(data?.message || ("HTTP " + response.status));
     }
     currentMarketAds = data.ads.map(ad => ({ ...ad, _marketSource: "preview" }));
+    window.__smarttoolsApprovedAds = currentMarketAds;
+    if (typeof window.syncHomepageOfferCategories === "function") {
+      window.syncHomepageOfferCategories(currentMarketAds);
+    }
     renderFashionHomeSection(currentMarketAds);
     renderMarketplaceAds(currentMarketAds);
     updateMarketCounts();
