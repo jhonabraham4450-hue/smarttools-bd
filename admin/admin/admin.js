@@ -1040,6 +1040,28 @@ function initializeCareerNews() {
   });
 }
 
+async function loadPremiumManagement() {
+  const ordersBody = $("premiumPaymentsTableBody");
+  const subsBody = $("premiumSubscriptionsTableBody");
+  if (!ordersBody || !subsBody) return;
+  ordersBody.innerHTML = '<tr><td colspan="8">Loading Premium payments...</td></tr>';
+  subsBody.innerHTML = '<tr><td colspan="6">Loading subscriptions...</td></tr>';
+  try {
+    const data = await api("/api/admin/premium");
+    const counts = data.counts || {};
+    const statCards = document.querySelectorAll("#premiumPaymentsPage .premium-admin-stats .stat-card strong");
+    if (statCards[0]) statCards[0].textContent = counts.pending_payments ?? 0;
+    if (statCards[1]) statCards[1].textContent = counts.active_subscriptions ?? 0;
+    if (statCards[2]) statCards[2].textContent = counts.expired_suspended ?? 0;
+    const orders = data.orders || [];
+    ordersBody.innerHTML = orders.length ? orders.map(o => '<tr><td>' + safe(o.full_name || o.username || ('User #' + o.user_id)) + '<br><small>' + safe(o.email || '') + '</small></td><td>' + safe(o.plan_key) + '</td><td>৳' + safe(o.amount) + '</td><td>' + safe(o.gateway) + '</td><td>' + safe(o.transaction_id) + '</td><td>' + safe(o.payment_status) + '</td><td>' + safe(o.activation_status) + '</td><td>' + (o.activation_status === 'active' ? 'Active' : '<button type="button" class="refresh-btn" data-premium-action="approve" data-order-id="' + Number(o.id) + '">Approve &amp; Activate</button> <button type="button" class="refresh-btn" data-premium-action="reject" data-order-id="' + Number(o.id) + '">Reject</button>') + '</td></tr>').join('') : '<tr><td colspan="8">কোনো Premium payment request পাওয়া যায়নি।</td></tr>';
+    const subs = data.subscriptions || [];
+    subsBody.innerHTML = subs.length ? subs.map(x => '<tr><td>' + safe(x.full_name || x.username || ('User #' + x.user_id)) + '</td><td>' + safe(x.plan_key) + '</td><td>' + safe(x.starts_at) + '</td><td>' + safe(x.expires_at || 'No expiry') + '</td><td>' + safe(x.status) + '</td><td>' + (x.status === 'active' ? '<button type="button" class="refresh-btn" data-premium-action="suspend" data-subscription-id="' + Number(x.id) + '">Suspend</button> ' : '') + '<button type="button" class="refresh-btn" data-premium-action="extend" data-subscription-id="' + Number(x.id) + '">Extend</button></td></tr>').join('') : '<tr><td colspan="6">এখনো কোনো Premium subscription নেই।</td></tr>';
+  } catch (error) {
+    ordersBody.innerHTML = '<tr><td colspan="8">' + safe(error.message || 'Premium payment data load করা যায়নি।') + '</td></tr>';
+    subsBody.innerHTML = '<tr><td colspan="6">Subscription data load করা যায়নি।</td></tr>';
+  }
+}
 function openPage(pageId) {
   document.querySelectorAll(".admin-page").forEach(page => {
     page.hidden = page.id !== pageId;
@@ -1049,7 +1071,7 @@ function openPage(pageId) {
     button.classList.toggle("active", button.dataset.page === pageId);
   });
 
-  if (pageId === "paymentsPage") {
+  if (pageId === "premiumPaymentsPage") {\n    loadPremiumManagement();\n  }\n\n  if (pageId === "paymentsPage") {
     loadDashboard();
   }
 
