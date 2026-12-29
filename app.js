@@ -714,7 +714,7 @@ function createMarketplaceAdCard(ad) {
   const style = document.createElement("style");
   style.id = "marketHomeCategorySectionStyles";
   style.textContent = `
-    #marketAdGrid:has(.market-home-category-section){display:block!important}
+    #marketAdGrid.market-home-category-mode{display:block!important}
     .market-home-category-section{width:100%;margin:0 0 24px;padding:0 0 18px;border-bottom:1px solid #eee}
     .market-home-category-title{margin:0 0 13px;padding:0 0 9px;border-bottom:2px solid #f57224;color:#222;font-size:20px;font-weight:800}
     .market-home-category-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
@@ -727,6 +727,7 @@ function renderMarketplaceAds(ads) {
   const grid = $("#marketAdGrid");
   if (!grid) return;
   grid.replaceChildren();
+  grid.classList.toggle("market-home-category-mode", !activeMarketCategory);
 
   let visibleAds = activeMarketCategory
     ? ads.filter(ad => {
