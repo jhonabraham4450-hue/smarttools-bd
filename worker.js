@@ -4263,7 +4263,7 @@ if(d.success)document.getElementById('f').reset();
           const toolKey=String(order.plan_key).slice(5);
           const existingPurchase=await env.DB.prepare("SELECT id FROM premium_tool_purchases WHERE order_id=? LIMIT 1").bind(orderId).first();
           if(existingPurchase) await env.DB.prepare("UPDATE premium_tool_purchases SET status='paid' WHERE id=?").bind(existingPurchase.id).run();
-          else await env.DB.prepare("INSERT INTO premium_tool_purchases (user_id,tool_key,amount,order_id,status) VALUES (?,?,?,?,'active')").bind(order.user_id,toolKey,order.amount,orderId).run();
+          else await env.DB.prepare("INSERT INTO premium_tool_purchases (user_id,tool_key,amount,order_id,status) VALUES (?,?,?,?,'paid')").bind(order.user_id,toolKey,order.amount,orderId).run();
         } else {
           const days=Math.max(1,Math.min(3650,Number(body?.days)||30));
           const expiry=new Date(Date.now()+days*86400000).toISOString();
