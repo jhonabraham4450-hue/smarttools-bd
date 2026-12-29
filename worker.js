@@ -3014,10 +3014,15 @@ if(d.success)document.getElementById('f').reset();
     const auth = await getAuth(request, env);
     if (auth.error) return auth.error;
     const body = await readJson(request);
-    const plan = String(body?.plan_key||"").toLowerCase();
-    if (plan !== "monthly") return json({success:false,message:"Premium হলো Pay-per-use Plan। Advanced Tool ব্যবহারের সময় আলাদা Payment চালু হবে; এখন শুধু Monthly Plan checkout করা যাবে।"},400);
+    const requestedPlan = String(body?.plan_key||"").toLowerCase();
+    const toolKey = String(body?.tool_key||"").toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,80);
+    const isToolPurchase = requestedPlan === "premium" && !!toolKey;
+    if (requestedPlan !== "monthly" && !isToolPurchase) return json({success:false,message:"Premium হলো Pay-per-use Plan। নির্দিষ্ট Advanced Tool নির্বাচন করে পেমেন্ট করুন।"},400);
+    const plan = isToolPurchase ? "tool:"+toolKey : "monthly";
     try {
-      const price = await env.DB.prepare("SELECT amount FROM premium_plan_prices WHERE plan_key=?").bind(plan).first();
+      const price = isToolPurchase
+        ? await env.DB.prepare("SELECT amount FROM premium_tool_prices WHERE tool_key=? AND enabled=1").bind(toolKey).first()
+        : await env.DB.prepare("SELECT amount FROM premium_plan_prices WHERE plan_key=?").bind(plan).first();
       const amount = Number(price?.amount||0);
       if (!(amount > 0)) return json({success:false,message:"এই Plan-এর মূল্য Admin Panel থেকে নির্ধারণ করা হয়নি।"},409);
       const gatewayRow = await env.DB.prepare("SELECT gateway FROM premium_gateway_settings WHERE enabled=1 AND is_primary=1 LIMIT 1").first();
@@ -3042,7 +3047,7 @@ if(d.success)document.getElementById('f').reset();
         fail_url:origin+"/api/premium/ssl/fail",
         cancel_url:origin+"/api/premium/ssl/cancel",
         ipn_url:origin+"/api/premium/ssl/ipn",
-        product_name:plan==="monthly"?"SmartTools BD Monthly Plan":"SmartTools BD Premium Plan",
+        product_name:isToolPurchase?("SmartTools BD Tool: "+toolKey):"SmartTools BD Monthly Plan",
         product_category:"Digital Service",product_profile:"non-physical-goods",
         cus_name:String(auth.user.full_name||auth.user.username||"Customer").slice(0,50),
         cus_email:String(auth.user.email||"customer@smarttoolsbd.com").slice(0,80),
@@ -3091,11 +3096,15 @@ if(d.success)document.getElementById('f').reset();
         return Response.redirect((order.frontend_url||"https://smarttools-bd-1nk.pages.dev")+"/?premium_payment=review",303);
       }
       const now = new Date().toISOString();
-      const days = 30;
-      const expiry = new Date(Date.now()+days*86400000).toISOString();
       await env.DB.prepare("UPDATE premium_orders SET payment_status='paid',activation_status='active',validation_id=?,verified_at=?,updated_at=CURRENT_TIMESTAMP WHERE id=? AND payment_status IN ('pending','review')").bind(valId,now,order.id).run();
-      await env.DB.prepare("UPDATE premium_subscriptions SET status='expired',updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND status='active'").bind(order.user_id).run();
-      await env.DB.prepare("INSERT INTO premium_subscriptions (user_id,plan_key,status,starts_at,expires_at,source_order_id,activation_source) VALUES (?,?,'active',?,?,?,'gateway')").bind(order.user_id,order.plan_key,now,expiry,order.id).run();
+      if (String(order.plan_key||"").startsWith("tool:")) {
+        const purchasedTool = String(order.plan_key).slice(5);
+        await env.DB.prepare("INSERT INTO premium_tool_purchases (user_id,tool_key,amount,order_id,status) VALUES (?,?,?,?,'active')").bind(order.user_id,purchasedTool,order.amount,order.id).run();
+      } else {
+        const expiry = new Date(Date.now()+30*86400000).toISOString();
+        await env.DB.prepare("UPDATE premium_subscriptions SET status='expired',updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND status='active'").bind(order.user_id).run();
+        await env.DB.prepare("INSERT INTO premium_subscriptions (user_id,plan_key,status,starts_at,expires_at,source_order_id,activation_source) VALUES (?,?,'active',?,?,?,'gateway')").bind(order.user_id,order.plan_key,now,expiry,order.id).run();
+      }
       return Response.redirect((order.frontend_url||"https://smarttools-bd-1nk.pages.dev")+"/?premium_payment=success",303);
     } catch(error) {
       console.error("SSLCommerz validation error:",String(error.message||error));
@@ -4145,6 +4154,20 @@ if(d.success)document.getElementById('f').reset();
 
 
 
+  if (path === "/api/admin/premium/tool-prices" && method === "GET") {
+    try {
+      const rows=await env.DB.prepare("SELECT tool_key,amount,enabled,updated_at FROM premium_tool_prices ORDER BY tool_key").all();
+      return json({success:true,prices:rows.results||[]});
+    } catch(error) { return json({success:false,message:"Tool pricing table is missing in Preview D1."},503); }
+  }
+  if (path === "/api/admin/premium/tool-prices" && method === "POST") {
+    const body=await readJson(request), toolKey=String(body?.tool_key||"").toLowerCase().replace(/[^a-z0-9_-]/g,"").slice(0,80), amount=Number(body?.amount), enabled=body?.enabled===false?0:1;
+    if(!toolKey || !Number.isFinite(amount) || amount<0 || amount>10000000) return json({success:false,message:"Tool key ও সঠিক মূল্য দিন।"},400);
+    try {
+      await env.DB.prepare("INSERT INTO premium_tool_prices (tool_key,amount,enabled) VALUES (?,?,?) ON CONFLICT(tool_key) DO UPDATE SET amount=excluded.amount,enabled=excluded.enabled,updated_at=CURRENT_TIMESTAMP").bind(toolKey,amount,enabled).run();
+      return json({success:true,message:"Tool price saved."});
+    } catch(error) { return json({success:false,message:"Tool price save হয়নি। Preview D1 migration চালান।"},503); }
+  }
   if (path === "/api/admin/premium/prices" && method === "GET") {
     try {
       const result=await env.DB.prepare("SELECT plan_key,amount FROM premium_plan_prices ORDER BY plan_key").all();
