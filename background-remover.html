@@ -120,4 +120,4 @@ $('cameraOpen').onclick=async()=>{try{camera=await navigator.mediaDevices.getUse
 $('capture').onclick=()=>{const v=$('video'),c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);const im=new Image();im.onload=()=>setSource(im);im.src=c.toDataURL('image/png')};
 $('cameraClose').onclick=()=>{camera?.getTracks().forEach(t=>t.stop());camera=null;$('video').classList.add('hidden');$('capture').disabled=$('cameraClose').disabled=true};window.addEventListener('pagehide',()=>$('cameraClose').click());
 })();
-</script></body></html>
+</script><script src="/premium-tool-access.js?v=20261229-1" data-tool-key="background-remover"></script></body></html>
