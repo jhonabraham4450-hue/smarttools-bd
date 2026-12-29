@@ -1071,7 +1071,11 @@ function openPage(pageId) {
     button.classList.toggle("active", button.dataset.page === pageId);
   });
 
-  if (pageId === "premiumPaymentsPage") {\n    loadPremiumManagement();\n  }\n\n  if (pageId === "paymentsPage") {
+  if (pageId === "premiumPaymentsPage") {
+    loadPremiumManagement();
+  }
+
+  if (pageId === "paymentsPage") {
     loadDashboard();
   }
 
