@@ -23,8 +23,21 @@ function setQuickSidePanel(open) {
 sidePanelToggle?.addEventListener('click', () => setQuickSidePanel(true));
 const mobileCartButton = $('#mobileCartBtn');
 mobileCartButton?.addEventListener('click', () => $('#marketCartBtn')?.click());
-$('#mobileAccountBtn')?.addEventListener('click', () => $('#loginBtn')?.click());
-$('#quickAccountBtn')?.addEventListener('click', () => { $('#quickSideClose')?.click(); $('#loginBtn')?.click(); });
+const mobileAccountButton = $('#mobileAccountBtn');
+const mobileAccountMenu = $('#mobileAccountMenu');
+mobileAccountButton?.addEventListener('click', () => {
+  const open = mobileAccountMenu?.hidden;
+  if (mobileAccountMenu) mobileAccountMenu.hidden = !open;
+  mobileAccountButton.setAttribute('aria-expanded', String(Boolean(open)));
+});
+function openMobileAuth(tab) {
+  if (mobileAccountMenu) mobileAccountMenu.hidden = true;
+  mobileAccountButton?.setAttribute('aria-expanded', 'false');
+  $('#loginBtn')?.click();
+  if (tab === 'register') $('#registerTab')?.click();
+}
+$('#mobileLoginChoice')?.addEventListener('click', () => openMobileAuth('login'));
+$('#mobileRegisterChoice')?.addEventListener('click', () => openMobileAuth('register'));
 const syncMobileCartCount = () => {
   const source = $('#marketCartCount');
   const target = $('#mobileCartCount');
