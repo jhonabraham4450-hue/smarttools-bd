@@ -50,6 +50,8 @@
           return '<img class="market-daraz-category-image" src="'+escapeHtml(image)+'" alt="" loading="lazy">';
         }
         const themes = [
+          {test:/^(man|men|male|mens|gentleman)$/, bg:"#dceeff", a:"#38a7e8", b:"#2464bd", path:'<circle cx="20" cy="13" r="7" fill="url(#g)"/><path d="M7 35c1-9 5-14 13-14s12 5 13 14H7z" fill="url(#g)"/><path d="M14 13h12" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>'},
+          {test:/^(woman|women|female|womens|ladies|lady)$/, bg:"#ffe1ef", a:"#ed78b5", b:"#a83c91", path:'<circle cx="20" cy="13" r="7" fill="url(#g)"/><path d="M7 35c1-9 5-14 13-14s12 5 13 14H7z" fill="url(#g)"/><path d="M13 12q7-10 14 0" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'},
           {test:/fashion|cloth|dress/, bg:"#ffe1ef", a:"#ec4899", b:"#a855f7", path:'<path d="M8 11l8-5 8 5 5-3 5 8-5 3v14H11V19l-5-3 5-8z" fill="url(#g)"/><path d="M16 6c0 5 8 5 8 0" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>'},
           {test:/electronic|mobile|phone/, bg:"#dceeff", a:"#38bdf8", b:"#2563eb", path:'<rect x="12" y="4" width="16" height="28" rx="3" fill="url(#g)"/><rect x="15" y="8" width="10" height="18" rx="1" fill="#fff" opacity=".9"/><circle cx="20" cy="29" r="1.4" fill="#fff"/>'},
           {test:/home|living|furniture/, bg:"#dcfce9", a:"#34d399", b:"#0f9f72", path:'<path d="M4 17L20 5l16 12v16H24V22h-8v11H4V17z" fill="url(#g)"/><path d="M2 17L20 3l18 14" fill="none" stroke="#fff" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'},
