@@ -1107,6 +1107,29 @@ async function savePremiumPlanPrices() {
   finally {if(button){button.disabled=false;button.textContent="Save Plan Prices";}}
 }
 
+async function loadPremiumToolPrices() {
+  const body=$("premiumToolPricesBody");
+  if(!body)return;
+  try {
+    const data=await api("/api/admin/premium/tool-prices");
+    const rows=data.prices||[];
+    body.innerHTML=rows.length?rows.map(x=>'<tr><td>'+safe(x.tool_key)+'</td><td>৳'+safe(x.amount)+'</td><td>'+(Number(x.enabled)===1?'Enabled':'Disabled')+'</td></tr>').join(''):'<tr><td colspan="3">এখনো কোনো Tool Price যোগ হয়নি।</td></tr>';
+  } catch(error) { body.innerHTML='<tr><td colspan="3">'+safe(error.message||"Tool price লোড হয়নি।")+'</td></tr>'; }
+}
+async function savePremiumToolPrice() {
+  const button=$("savePremiumToolPrice"), messageEl=$("premiumToolPriceMessage");
+  const tool_key=String($("premiumToolKey")?.value||"").trim().toLowerCase();
+  const amount=Number($("premiumToolAmount")?.value||0), enabled=!!$("premiumToolEnabled")?.checked;
+  if(!tool_key||!Number.isFinite(amount)||amount<0){if(messageEl)messageEl.textContent="Tool Key ও সঠিক মূল্য দিন।";return;}
+  if(button){button.disabled=true;button.textContent="Saving...";}
+  try {
+    const result=await api("/api/admin/premium/tool-prices",{method:"POST",body:JSON.stringify({tool_key,amount,enabled})});
+    if(messageEl)messageEl.textContent=result.message||"Tool price saved.";
+    await loadPremiumToolPrices();
+  } catch(error) { if(messageEl)messageEl.textContent=error.message||"Tool price save হয়নি।"; }
+  finally {if(button){button.disabled=false;button.textContent="Save Tool Price";}}
+}
+
 async function loadPremiumManagement() {
   const ordersBody = $("premiumPaymentsTableBody");
   const subsBody = $("premiumSubscriptionsTableBody");
@@ -1181,6 +1204,12 @@ function openPage(pageId) {
   if (pageId === "careerNewsPage") {
     loadCareerNews();
   }
+  if (pageId === "premiumPaymentsPage") {
+    loadPremiumPlanPrices();
+    loadPremiumToolPrices();
+    loadPremiumGatewaySettings();
+    loadPremiumManagement();
+  }
 }
 
 function initializeAdmin() {
@@ -1197,6 +1226,8 @@ function initializeAdmin() {
   if (saveGatewayButton) saveGatewayButton.addEventListener("click", savePremiumGatewaySettings);
   const savePlanPricesButton = $("savePremiumPlanPrices");
   if (savePlanPricesButton) savePlanPricesButton.addEventListener("click", savePremiumPlanPrices);
+  const saveToolPriceButton=$("savePremiumToolPrice");
+  if(saveToolPriceButton)saveToolPriceButton.addEventListener("click",savePremiumToolPrice);
 
   const loginForm = $("adminLoginForm");
   if (loginForm) {
