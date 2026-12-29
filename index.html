@@ -533,6 +533,24 @@ body{background:#f5f5f5!important}
 .hero-ad-button:hover{transform:translateY(-2px);filter:brightness(1.12)}
 @media(max-width:760px){.hero-ad-cta{max-width:100%;justify-self:stretch;padding:16px}.hero-ad-cta h2{font-size:21px}.hero-ad-cta p{font-size:11px;margin-bottom:11px}.hero-ad-button{padding:8px 13px;font-size:11px}}
 </style>
+
+<style id="homepage-quick-side-panel">
+.side-panel-toggle{width:42px;height:42px;display:inline-grid;place-items:center;flex:0 0 42px;border:1px solid #e5e5e5;border-radius:9px;background:#fff;color:#333;cursor:pointer;transition:background .2s,border-color .2s}
+.side-panel-toggle:hover{background:#fff3eb;border-color:#f57224;color:#f57224}
+.side-panel-toggle .ui-icon{width:22px;height:22px;stroke-width:2.2}
+.quick-side-backdrop{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.48);opacity:1}
+.quick-side-backdrop[hidden]{display:none!important}
+.quick-side-panel{position:absolute;top:0;right:0;width:min(360px,88vw);height:100%;padding:22px;background:#fff;color:#222;box-shadow:-12px 0 35px #0002;transform:translateX(0);overflow-y:auto}
+.quick-side-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:17px;border-bottom:1px solid #eee}
+.quick-side-head small{font-size:10px;letter-spacing:1.5px;color:#f57224;font-weight:800}
+.quick-side-head h2{font-size:22px;margin-top:3px}
+.quick-side-head button{width:36px;height:36px;border:0;border-radius:9px;background:#f4f4f4;color:#333;font-size:27px;line-height:1;cursor:pointer}
+.quick-side-intro{margin:18px 0;color:#666;font-size:13px;line-height:1.7}
+.quick-side-content{display:grid;gap:10px}
+.quick-side-empty{padding:18px;border:1px dashed #e3c6b4;border-radius:10px;background:#fff8f3;color:#8a5a3d;font-size:13px;text-align:center}
+body.quick-side-open{overflow:hidden}
+@media(max-width:700px){#mainNav{gap:6px}#mainNav .side-panel-toggle{width:36px;height:36px;flex-basis:36px}.quick-side-panel{padding:19px}}
+</style>
 </head>
 <body>
 
@@ -545,8 +563,16 @@ body{background:#f5f5f5!important}
       <a href="#tools">Tools</a><a href="#trending">Trending</a><a href="#marketplace">Marketplace</a><a href="#pricing">Pricing</a><a href="/advertiser.html">Advertise With Us</a>
       <a class="btn btn-outline" href="/admin/" aria-label="Admin Login">Admin Login</a>
       <button class="btn btn-outline" id="loginBtn">Login / Register</button>
+      <button class="side-panel-toggle" id="sidePanelToggle" type="button" aria-label="Open quick menu" aria-controls="quickSidePanel" aria-expanded="false"><svg class="ui-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
     </nav>
   </header>
+  <div class="quick-side-backdrop" id="quickSideBackdrop" hidden>
+    <aside class="quick-side-panel" id="quickSidePanel" aria-label="Quick menu" aria-hidden="true">
+      <div class="quick-side-head"><div><small>SMARTTOOLS BD</small><h2>Quick Menu</h2></div><button type="button" id="quickSideClose" aria-label="Close menu">×</button></div>
+      <p class="quick-side-intro">আপনার প্রয়োজনীয় নতুন ফিচারগুলো এখানে যোগ করা যাবে।</p>
+      <div class="quick-side-content" id="quickSideContent"><div class="quick-side-empty">নতুন ফাংশন যোগ করার জায়গা</div></div>
+    </aside>
+  </div>
 
   <main>
     <section class="search-wrap">
