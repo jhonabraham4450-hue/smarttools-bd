@@ -141,6 +141,18 @@ nav button{margin:0}
 </div>
 <h3>Premium Payment History</h3>
 <div id="premiumPaymentHistory" class="muted">Payment History লোড হচ্ছে...</div>
+<div class="ad" id="premiumCheckoutBox">
+  <h3>Choose &amp; Purchase a Plan</h3>
+  <p class="muted">Homepage থেকে বেছে রাখা Plan এখানে দেখাবে। SSLCommerz-এর মাধ্যমে নিরাপদে পেমেন্ট করুন।</p>
+  <label for="premiumCheckoutPlan">Plan নির্বাচন করুন</label>
+  <select id="premiumCheckoutPlan">
+    <option value="premium">Flexible Access — Premium</option>
+    <option value="monthly">Regular User — Monthly (30 Days)</option>
+  </select>
+  <p id="premiumCheckoutPrice" class="muted">Plan-এর মূল্য লোড হচ্ছে...</p>
+  <button type="button" id="premiumCheckoutButton" onclick="startPremiumCheckout()">Pay with SSLCommerz</button>
+  <p id="premiumCheckoutMessage" class="message" role="status"></p>
+</div>
 <button type="button" class="home-btn" onclick="location.href='/#plans'">Upgrade / Choose Plan</button>
 </section>
 
@@ -441,7 +453,7 @@ function showPage(id,button){
 
   const back=document.getElementById("backPageBtn");
   back.classList.toggle("visible",!!previousPage);
-  if(id==="plan") loadPremiumPlan();
+  if(id==="plan"){loadPremiumPlan();loadPremiumCheckoutOptions();}
   if(id==="ads") loadAds();
   if(id==="displayAds"){loadDisplayAdPackages();loadMyDisplayAdCampaigns();}
   if(id==="payments") loadPayments();
@@ -455,6 +467,44 @@ function goBackPage(){
   const target=previousPage;
   previousPage=currentPage;
   showPage(target);
+}
+
+
+let premiumPlanPrices={};
+async function loadPremiumCheckoutOptions(){
+  const select=document.getElementById("premiumCheckoutPlan");
+  const price=document.getElementById("premiumCheckoutPrice");
+  if(!select||!price)return;
+  const pending=localStorage.getItem("smarttools_pending_plan");
+  if(pending==="premium"||pending==="monthly")select.value=pending;
+  try{
+    const response=await fetch(API_BASE+"/api/public/premium-plans");
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.message||"Plan pricing unavailable");
+    premiumPlanPrices=data.prices||{};
+    updatePremiumCheckoutPrice();
+  }catch(error){price.textContent=error.message||"Plan price লোড হয়নি।";}
+  select.onchange=updatePremiumCheckoutPrice;
+}
+function updatePremiumCheckoutPrice(){
+  const plan=document.getElementById("premiumCheckoutPlan")?.value||"monthly";
+  const price=Number(premiumPlanPrices[plan]||0);
+  const target=document.getElementById("premiumCheckoutPrice");
+  if(target)target.textContent=price>0?"Payable Amount: ৳"+price.toLocaleString("en-BD"):"এই Plan-এর মূল্য Admin Panel থেকে এখনো নির্ধারণ করা হয়নি।";
+}
+async function startPremiumCheckout(){
+  const button=document.getElementById("premiumCheckoutButton");
+  const message=document.getElementById("premiumCheckoutMessage");
+  const plan=document.getElementById("premiumCheckoutPlan")?.value||"";
+  if(button){button.disabled=true;button.textContent="Connecting...";}
+  if(message)message.textContent="SSLCommerz Checkout তৈরি হচ্ছে...";
+  try{
+    const result=await api("/api/premium/checkout",{method:"POST",body:JSON.stringify({plan_key:plan})});
+    if(!result.checkout_url)throw new Error(result.message||"Checkout URL পাওয়া যায়নি।");
+    localStorage.setItem("smarttools_pending_plan",plan);
+    location.href=result.checkout_url;
+  }catch(error){if(message)message.textContent=error.message||"Payment শুরু করা যায়নি।";}
+  finally{if(button){button.disabled=false;button.textContent="Pay with SSLCommerz";}}
 }
 
 async function loadPremiumPlan(){
