@@ -2998,6 +2998,22 @@ if(d.success)document.getElementById('f').reset();
     }
   }
 
+  // Authenticated user's Premium plan summary for the dashboard (Preview).
+  if (method === "GET" && path === "/api/my-premium") {
+    const auth = await getAuth(request, env);
+    if (auth.error) return auth.error;
+    try {
+      await env.DB.prepare("UPDATE premium_subscriptions SET status='expired',updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND status='active' AND expires_at IS NOT NULL AND datetime(expires_at) < datetime('now')").bind(auth.user.id).run();
+      const subscription = await env.DB.prepare("SELECT id,plan_key,status,starts_at,expires_at,activation_source FROM premium_subscriptions WHERE user_id=? AND status='active' AND (expires_at IS NULL OR datetime(expires_at)>=datetime('now')) ORDER BY id DESC LIMIT 1").bind(auth.user.id).first();
+      const orders = await env.DB.prepare("SELECT id,order_number,plan_key,amount,currency,gateway,transaction_id,payment_status,activation_status,created_at,verified_at FROM premium_orders WHERE user_id=? ORDER BY id DESC LIMIT 20").bind(auth.user.id).all();
+      const toolPurchases = await env.DB.prepare("SELECT tool_key,amount,status,created_at FROM premium_tool_purchases WHERE user_id=? ORDER BY id DESC LIMIT 20").bind(auth.user.id).all();
+      return json({success:true,current_plan:subscription?.plan_key || "starter",subscription:subscription || null,orders:orders.results || [],tool_purchases:toolPurchases.results || []});
+    } catch (error) {
+      console.error("User Premium dashboard error:",String(error.message||error));
+      return json({success:false,message:"Premium subscription data is not ready in Preview D1. Apply the Premium payments migration first."},503);
+    }
+  }
+
   let adminAuth = null;
 
 
