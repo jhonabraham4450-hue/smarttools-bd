@@ -839,11 +839,17 @@ function renderFashionHomeSection(ads) {
         .some(value => String(value || "").toLocaleLowerCase().includes(term))
     );
     categoryAds.sort((a,b) => String(b.created_at||"").localeCompare(String(a.created_at||"")));
-    section.hidden = categoryAds.length === 0;
+    section.hidden = false;
     const count = section.querySelector(".home-fashion-heading>b");
     if (count) count.textContent = categoryAds.length + "টি পণ্য";
     grid.replaceChildren();
-    categoryAds.forEach(ad => grid.appendChild(createMarketplaceAdCard(ad)));
+    if (categoryAds.length) {
+      categoryAds.forEach(ad => grid.appendChild(createMarketplaceAdCard(ad)));
+    } else {
+      const empty = marketElement("div", "home-category-empty", "এই ক্যাটাগরিতে এখনো কোনো বিজ্ঞাপন নেই");
+      empty.style.cssText = "grid-column:1/-1;text-align:center;padding:14px 8px;color:#8a7568;font-size:12px;background:#fff;border:1px dashed #edcfbb;border-radius:8px";
+      grid.appendChild(empty);
+    }
   });
 }
 function renderMarketplaceAds(ads) {
