@@ -43,9 +43,9 @@
         if (value.includes("job")) return "💼";
         return "🛍️";
       };
-      const categoryVisual = item => {
+      const categoryVisual = (item, colorfulEmoji = false) => {
         const image = String(item.image_url || "").trim();
-        return image
+        return image && !colorfulEmoji
           ? '<img class="market-daraz-category-image" src="'+escapeHtml(image)+'" alt="" loading="lazy">'
           : '<span class="market-daraz-category-icon" aria-hidden="true">'+categoryEmoji(item.category_name)+'</span>';
       };
@@ -101,7 +101,7 @@
         if (!selectedRoot) {
           content =
             '<div class="market-daraz-category-browser market-daraz-level-main">'+
-              '<nav class="market-daraz-main-list" aria-label="Main categories">'+roots.map(root => '<a class="market-daraz-main-item" href="/categories.html?category='+encodeURIComponent(String(root.id))+'">'+categoryVisual(root)+'<span>'+escapeHtml(root.category_name)+'</span><b aria-hidden="true">›</b></a>').join("")+'</nav>'+
+              '<nav class="market-daraz-main-list" aria-label="Main categories">'+roots.map(root => '<a class="market-daraz-main-item" href="/categories.html?category='+encodeURIComponent(String(root.id))+'">'+categoryVisual(root,true)+'<span>'+escapeHtml(root.category_name)+'</span><b aria-hidden="true">›</b></a>').join("")+'</nav>'+
             '</div>';
         } else if (selectedLeaf) {
           content =
