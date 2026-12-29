@@ -4023,6 +4023,47 @@ if(d.success)document.getElementById('f').reset();
 
 
 
+  // Preview Premium payment and subscription management. All routes are admin-authenticated by the middleware above.
+  if (method === "GET" && path === "/api/admin/premium") {
+    try {
+      const orders = await env.DB.prepare(`SELECT po.*, u.username, u.full_name, u.email FROM premium_orders po LEFT JOIN users u ON u.id=po.user_id ORDER BY po.id DESC LIMIT 500`).all();
+      const subscriptions = await env.DB.prepare(`SELECT ps.*, u.username, u.full_name, u.email FROM premium_subscriptions ps LEFT JOIN users u ON u.id=ps.user_id ORDER BY ps.id DESC LIMIT 500`).all();
+      const counts = await env.DB.prepare(`SELECT (SELECT COUNT(*) FROM premium_orders WHERE payment_status='pending') AS pending_payments, (SELECT COUNT(*) FROM premium_subscriptions WHERE status='active' AND (expires_at IS NULL OR expires_at >= datetime('now'))) AS active_subscriptions, (SELECT COUNT(*) FROM premium_subscriptions WHERE status IN ('expired','suspended') OR (expires_at IS NOT NULL AND expires_at < datetime('now'))) AS expired_suspended`).first();
+      return json({success:true,orders:orders.results||[],subscriptions:subscriptions.results||[],counts:counts||{}});
+    } catch(error) {
+      console.error('Premium admin list error:',String(error.message||error));
+      return json({success:false,message:'Premium payment tables are not available in this Preview database yet.'},503);
+    }
+  }
+
+  if (method === "POST" && path === "/api/admin/premium/manage") {
+    const body=await readJson(request); const orderId=Number(body?.order_id); const subscriptionId=Number(body?.subscription_id); const action=String(body?.action||'').toLowerCase();
+    if (!['approve','reject','suspend','extend'].includes(action)) return json({success:false,message:'Invalid Premium action.'},400);
+    try {
+      if (action==='approve') {
+        if (!Number.isInteger(orderId)||orderId<1) return json({success:false,message:'Valid payment order is required.'},400);
+        const order=await env.DB.prepare("SELECT * FROM premium_orders WHERE id=?").bind(orderId).first();
+        if (!order) return json({success:false,message:'Premium payment not found.'},404);
+        if (['failed','cancelled','rejected'].includes(order.payment_status)) return json({success:false,message:'Failed or rejected payment cannot be activated.'},409);
+        const days=Math.max(1,Math.min(3650,Number(body?.days)||30));
+        const start=new Date().toISOString(); const expiry=new Date(Date.now()+days*86400000).toISOString();
+        await env.DB.prepare("UPDATE premium_orders SET payment_status='paid',activation_status='active',verified_at=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(start,orderId).run();
+        await env.DB.prepare("UPDATE premium_subscriptions SET status='expired',updated_at=CURRENT_TIMESTAMP WHERE user_id=? AND status='active'").bind(order.user_id).run();
+        await env.DB.prepare("INSERT INTO premium_subscriptions (user_id,plan_key,status,starts_at,expires_at,source_order_id,activation_source,activated_by) VALUES (?,?,'active',?,?,?,'admin',?)").bind(order.user_id,order.plan_key,start,expiry,orderId,adminAuth.user.id).run();
+      } else if (action==='reject') {
+        if (!Number.isInteger(orderId)||orderId<1) return json({success:false,message:'Valid payment order is required.'},400);
+        await env.DB.prepare("UPDATE premium_orders SET payment_status='rejected',activation_status='inactive',admin_note=?,updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(String(body?.note||'Rejected by admin').slice(0,500),orderId).run();
+      } else {
+        if (!Number.isInteger(subscriptionId)||subscriptionId<1) return json({success:false,message:'Valid subscription is required.'},400);
+        const sub=await env.DB.prepare("SELECT * FROM premium_subscriptions WHERE id=?").bind(subscriptionId).first();
+        if (!sub) return json({success:false,message:'Subscription not found.'},404);
+        if (action==='suspend') await env.DB.prepare("UPDATE premium_subscriptions SET status='suspended',updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(subscriptionId).run();
+        if (action==='extend') { const days=Math.max(1,Math.min(3650,Number(body?.days)||30)); await env.DB.prepare("UPDATE premium_subscriptions SET expires_at=datetime(CASE WHEN expires_at IS NOT NULL AND expires_at > CURRENT_TIMESTAMP THEN expires_at ELSE CURRENT_TIMESTAMP END, '+'||?||' days'),status='active',updated_at=CURRENT_TIMESTAMP WHERE id=?").bind(days,subscriptionId).run(); }
+      }
+      return json({success:true,message:'Premium management action completed.'});
+    } catch(error) { console.error('Premium management action error:',String(error.message||error)); return json({success:false,message:'Premium action could not be completed.'},500); }
+  }
+
   if (method === "GET" && path === "/api/admin/payments") {
 
     try {
