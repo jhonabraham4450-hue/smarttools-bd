@@ -1084,6 +1084,29 @@ async function savePremiumGatewaySettings() {
   }
 }
 
+
+async function loadPremiumPlanPrices() {
+  try {
+    const data=await api("/api/admin/premium/prices");
+    if ($("premiumPlanPrice")) $("premiumPlanPrice").value=data.prices?.premium ?? 0;
+    if ($("monthlyPlanPrice")) $("monthlyPlanPrice").value=data.prices?.monthly ?? 0;
+  } catch(error) {
+    if ($("premiumPlanPriceMessage")) $("premiumPlanPriceMessage").textContent=error.message||"Plan price load হয়নি।";
+  }
+}
+async function savePremiumPlanPrices() {
+  const button=$("savePremiumPlanPrices"), messageEl=$("premiumPlanPriceMessage");
+  if(button){button.disabled=true;button.textContent="Saving...";}
+  try {
+    const result=await api("/api/admin/premium/prices",{method:"POST",body:JSON.stringify({
+      premium:Number($("premiumPlanPrice")?.value||0),
+      monthly:Number($("monthlyPlanPrice")?.value||0)
+    })});
+    if(messageEl){messageEl.textContent=result.message||"Plan prices saved.";messageEl.style.color="#16a34a";}
+  } catch(error) { if(messageEl)messageEl.textContent=error.message||"Plan price save হয়নি।"; }
+  finally {if(button){button.disabled=false;button.textContent="Save Plan Prices";}}
+}
+
 async function loadPremiumManagement() {
   const ordersBody = $("premiumPaymentsTableBody");
   const subsBody = $("premiumSubscriptionsTableBody");
@@ -1117,6 +1140,7 @@ function openPage(pageId) {
 
   if (pageId === "premiumPaymentsPage") {
     loadPremiumGatewaySettings();
+    loadPremiumPlanPrices();
     loadPremiumManagement();
   }
 
@@ -1171,6 +1195,8 @@ function initializeAdmin() {
 
   const saveGatewayButton = $("savePremiumGatewaySettings");
   if (saveGatewayButton) saveGatewayButton.addEventListener("click", savePremiumGatewaySettings);
+  const savePlanPricesButton = $("savePremiumPlanPrices");
+  if (savePlanPricesButton) savePlanPricesButton.addEventListener("click", savePremiumPlanPrices);
 
   const loginForm = $("adminLoginForm");
   if (loginForm) {
