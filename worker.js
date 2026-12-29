@@ -4026,9 +4026,10 @@ if(d.success)document.getElementById('f').reset();
   // Preview Premium payment and subscription management. All routes are admin-authenticated by the middleware above.
   if (path === "/api/admin/premium/gateways" && method === "GET") {
     try {
-      const rows = await env.DB.prepare("SELECT gateway, enabled FROM premium_gateway_settings ORDER BY gateway").all();
+      const rows = await env.DB.prepare("SELECT gateway, enabled, payment_number FROM premium_gateway_settings ORDER BY gateway").all();
       const primaryRow = await env.DB.prepare("SELECT gateway FROM premium_gateway_settings WHERE is_primary=1 LIMIT 1").first();
-      return json({success:true,enabled_gateways:(rows.results||[]).filter(x=>Number(x.enabled)===1).map(x=>x.gateway),primary_gateway:primaryRow?.gateway||"sslcommerz"});
+      const payment_numbers = Object.fromEntries((rows.results||[]).map(row=>[row.gateway,row.payment_number||""]));
+      return json({success:true,enabled_gateways:(rows.results||[]).filter(x=>Number(x.enabled)===1).map(x=>x.gateway),primary_gateway:primaryRow?.gateway||"sslcommerz",payment_numbers});
     } catch(error) {
       return json({success:false,message:"Gateway settings table is not ready in Preview yet."},503);
     }
@@ -4040,8 +4041,10 @@ if(d.success)document.getElementById('f').reset();
       const enabled = Array.isArray(body?.enabled_gateways) ? [...new Set(body.enabled_gateways.filter(x=>allowed.includes(x)))] : [];
       const primary = String(body?.primary_gateway||"");
       if (!enabled.length || !allowed.includes(primary) || !enabled.includes(primary)) return json({success:false,message:"Select at least one Gateway and make the Primary Gateway enabled."},400);
+      const numbers = body?.payment_numbers || {};
       for (const gateway of allowed) {
-        await env.DB.prepare("INSERT INTO premium_gateway_settings (gateway,enabled,is_primary) VALUES (?,?,?) ON CONFLICT(gateway) DO UPDATE SET enabled=excluded.enabled,is_primary=excluded.is_primary,updated_at=CURRENT_TIMESTAMP").bind(gateway,enabled.includes(gateway)?1:0,gateway===primary?1:0).run();
+        const paymentNumber = gateway === "sslcommerz" ? null : String(numbers[gateway] || "").trim().slice(0,30);
+        await env.DB.prepare("INSERT INTO premium_gateway_settings (gateway,enabled,is_primary,payment_number) VALUES (?,?,?,?) ON CONFLICT(gateway) DO UPDATE SET enabled=excluded.enabled,is_primary=excluded.is_primary,payment_number=excluded.payment_number,updated_at=CURRENT_TIMESTAMP").bind(gateway,enabled.includes(gateway)?1:0,gateway===primary?1:0,paymentNumber).run();
       }
       return json({success:true,message:"Premium Gateway settings saved."});
     } catch(error) {
