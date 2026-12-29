@@ -754,24 +754,98 @@ function ensureFashionHomeSection() {
   return section;
 }
 
-function renderFashionHomeSection(ads) {
-  const section = ensureFashionHomeSection();
-  const grid = document.getElementById("homeFashionGrid");
-  if (!grid) return;
-  const term = String(document.getElementById("marketSearchInput")?.value || "").trim().toLocaleLowerCase();
-  let fashionAds = ads.filter(ad => marketMainCategory(ad) === "Fashion");
-  if (term) fashionAds = fashionAds.filter(ad =>
-    [ad.title,ad.description,ad.category,ad.location,ad.seller_name,ad.username]
-      .some(value => String(value || "").toLocaleLowerCase().includes(term))
-  );
-  fashionAds.sort((a,b) => String(b.created_at||"").localeCompare(String(a.created_at||"")));
-  section.hidden = fashionAds.length === 0;
-  const count = document.getElementById("homeFashionCount");
-  if (count) count.textContent = fashionAds.length + "টি পণ্য";
-  grid.replaceChildren();
-  fashionAds.forEach(ad => grid.appendChild(createMarketplaceAdCard(ad)));
+function ensureHomeCategorySection(category) {
+  if (category === "Fashion") return ensureFashionHomeSection();
+  const slug = ({
+    "Electronics":"electronics",
+    "Home & Living":"home-living",
+    "Beauty & Personal Care":"beauty",
+    "Baby & Kids":"baby-kids",
+    "Groceries & Daily Needs":"groceries",
+    "Automotive & Motorcycle":"automotive",
+    "Sports & Outdoor":"sports",
+    "Books & Stationery":"books",
+    "Toys & Games":"toys",
+    "Property":"property",
+    "Services":"services",
+    "Jobs & Recruitment":"jobs"
+  })[category];
+  if (!slug) return null;
+  const sectionId = "homeCategorySection-" + slug;
+  let section = document.getElementById(sectionId);
+  if (section) return section;
+
+  const fashionSection = ensureFashionHomeSection();
+  fashionSection.classList.add("home-category-section");
+  section = fashionSection.cloneNode(true);
+  section.id = sectionId;
+  section.hidden = false;
+  const count = section.querySelector("#homeFashionCount");
+  if (count) count.id = "homeCategoryCount-" + slug;
+  const grid = section.querySelector("#homeFashionGrid");
+  if (grid) {
+    grid.id = "homeCategoryGrid-" + slug;
+    grid.replaceChildren();
+  }
+  const eyebrow = section.querySelector(".home-fashion-heading span");
+  const heading = section.querySelector(".home-fashion-heading h2");
+  const description = section.querySelector(".home-fashion-heading p");
+  if (eyebrow) eyebrow.textContent = "SMART " + category.toUpperCase();
+  if (heading) heading.textContent = category;
+  if (description) description.textContent = category + " ক্যাটাগরির সব নতুন পণ্য এক জায়গায়";
+  section.addEventListener("click", event => {
+    const button = event.target.closest("[data-market-action]");
+    if (button) handleMarketAction(button.dataset.marketAction, button.dataset.adKey);
+  });
+
+  const existing = Array.from(document.querySelectorAll(".home-category-section, #homeFashionSection"));
+  const lastSection = existing[existing.length - 1];
+  if (lastSection && lastSection.parentNode) lastSection.insertAdjacentElement("afterend", section);
+  else {
+    const flash = document.querySelector(".home-cms-offers");
+    const slider = document.getElementById("homeCmsSlider");
+    const hero = document.querySelector(".hero");
+    const target = flash || slider || hero;
+    if (target && target.parentNode) target.insertAdjacentElement("afterend", section);
+  }
+  return section;
 }
 
+function renderFashionHomeSection(ads) {
+  const categories = [
+    "Fashion",
+    "Electronics",
+    "Home & Living",
+    "Beauty & Personal Care",
+    "Baby & Kids",
+    "Groceries & Daily Needs",
+    "Automotive & Motorcycle",
+    "Sports & Outdoor",
+    "Books & Stationery",
+    "Toys & Games",
+    "Property",
+    "Services",
+    "Jobs & Recruitment"
+  ];
+  const term = String(document.getElementById("marketSearchInput")?.value || "").trim().toLocaleLowerCase();
+  categories.forEach(category => {
+    const section = ensureHomeCategorySection(category);
+    if (!section) return;
+    const grid = section.querySelector(".home-fashion-grid");
+    if (!grid) return;
+    let categoryAds = ads.filter(ad => marketMainCategory(ad) === category);
+    if (term) categoryAds = categoryAds.filter(ad =>
+      [ad.title,ad.description,ad.category,ad.location,ad.seller_name,ad.username]
+        .some(value => String(value || "").toLocaleLowerCase().includes(term))
+    );
+    categoryAds.sort((a,b) => String(b.created_at||"").localeCompare(String(a.created_at||"")));
+    section.hidden = categoryAds.length === 0;
+    const count = section.querySelector(".home-fashion-heading>b");
+    if (count) count.textContent = categoryAds.length + "টি পণ্য";
+    grid.replaceChildren();
+    categoryAds.forEach(ad => grid.appendChild(createMarketplaceAdCard(ad)));
+  });
+}
 function renderMarketplaceAds(ads) {
   const grid = $("#marketAdGrid");
   if (!grid) return;
