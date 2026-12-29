@@ -558,6 +558,22 @@ body.quick-side-open{overflow:hidden}
 @media(max-width:700px){#mainNav{gap:6px}#mainNav .side-panel-toggle{width:36px;height:36px;flex-basis:36px}.quick-side-panel{width:min(240px,45vw);padding:12px}.quick-side-link{gap:6px;padding:8px}.quick-side-link-icon{width:28px;height:28px;flex-basis:28px;font-size:17px}.quick-side-link b{font-size:11px}.quick-side-link small{font-size:9px}}
 </style>
 <style id="homepage-section-separation">#tools{display:none!important}.hero{grid-template-columns:minmax(0,1fr)!important}.home-category-sidebar{display:none!important}</style>
+
+<style id="mobile-bottom-navigation">
+.mobile-bottom-nav{display:none}
+@media(max-width:760px){
+  .mobile-bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:150;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));min-height:58px;padding:6px 5px calc(6px + env(safe-area-inset-bottom));background:#fff;border-top:1px solid #e5e5e5;box-shadow:0 -4px 18px #00000012}
+  .mobile-bottom-item{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:0;border:0;background:transparent;color:#333;text-decoration:none;font:inherit;cursor:pointer}
+  .mobile-bottom-icon{font-size:21px;line-height:1.1;font-weight:700}
+  .mobile-bottom-item small{font-size:10px;font-weight:700;line-height:1.2}
+  .mobile-bottom-item i{position:absolute;top:0;left:calc(50% + 8px);min-width:15px;height:15px;padding:0 4px;border-radius:10px;background:#f57224;color:#fff;font-size:9px;font-style:normal;line-height:15px}
+  body{padding-bottom:calc(68px + env(safe-area-inset-bottom))!important}
+  #mainNav{display:flex!important;align-items:center!important;justify-content:flex-end!important;gap:5px!important;flex-wrap:nowrap!important}
+  #mainNav #loginBtn{white-space:nowrap!important}
+  #mainNav .side-panel-toggle{display:inline-grid!important;visibility:visible!important;opacity:1!important;width:38px!important;height:38px!important;flex:0 0 38px!important;margin-left:2px!important}
+}
+</style>
+
 </head>
 <body>
 
@@ -901,6 +917,14 @@ body.quick-side-open{overflow:hidden}
   #marketplace .market-compact-product-card .market-compact-actions .market-action-btn{font-size:9px!important}
 }
 </style>
+
+
+  <nav class="mobile-bottom-nav" id="mobileBottomNav" aria-label="Mobile quick navigation">
+    <a href="/" class="mobile-bottom-item" aria-label="Home"><span class="mobile-bottom-icon">⌂</span><small>Home</small></a>
+    <a href="categories.html" class="mobile-bottom-item" aria-label="Categories"><span class="mobile-bottom-icon">▦</span><small>Categories</small></a>
+    <button type="button" class="mobile-bottom-item" id="mobileCartBtn" aria-label="Cart"><span class="mobile-bottom-icon">🛒</span><small>Cart</small><i id="mobileCartCount">0</i></button>
+    <button type="button" class="mobile-bottom-item" id="mobileAccountBtn" aria-label="Account"><span class="mobile-bottom-icon">♙</span><small>Account</small></button>
+  </nav>
 
 </body>
 </html>
