@@ -709,10 +709,67 @@ function createMarketplaceAdCard(ad) {
 }
 
 
+function ensureFashionHomeSection() {
+  let section = document.getElementById("homeFashionSection");
+  if (section) return section;
+  section = document.createElement("section");
+  section.id = "homeFashionSection";
+  section.className = "home-fashion-section";
+  section.innerHTML = '<div class="home-fashion-heading"><div><span>SMART FASHION</span><h2>Fashion</h2><p>ফ্যাশনের সব নতুন পণ্য এক জায়গায়</p></div><b id="homeFashionCount">0টি পণ্য</b></div><div class="home-fashion-grid" id="homeFashionGrid"></div>';
+  const placeSection = () => {
+    const flash = document.querySelector(".home-cms-offers");
+    const slider = document.getElementById("homeCmsSlider");
+    const hero = document.querySelector(".hero");
+    const marketplace = document.getElementById("marketplace");
+    const target = flash || slider || hero;
+    if (target && target.parentNode) {
+      if (target.nextElementSibling !== section) target.insertAdjacentElement("afterend", section);
+    } else if (marketplace && marketplace.parentNode) {
+      marketplace.insertAdjacentElement("beforebegin", section);
+    }
+  };
+  placeSection();
+  if (!window.__homeFashionObserver && document.body && window.MutationObserver) {
+    window.__homeFashionObserver = new MutationObserver(() => {
+      const flash = document.querySelector(".home-cms-offers");
+      if (flash && section.previousElementSibling !== flash) flash.insertAdjacentElement("afterend", section);
+    });
+    window.__homeFashionObserver.observe(document.body, { childList: true, subtree: true });
+  }
+  section.addEventListener("click", event => {
+    const button = event.target.closest("[data-market-action]");
+    if (button) handleMarketAction(button.dataset.marketAction, button.dataset.adKey);
+  });
+  const style = document.createElement("style");
+  style.id = "home-fashion-section-style";
+  style.textContent = '.home-fashion-section{width:min(1200px,92%);margin:18px auto;padding:18px;border:1px solid #f1d9c9;border-radius:14px;background:linear-gradient(135deg,#fff8f2,#fff 55%,#fff3e8);box-shadow:0 5px 18px #8b45130d}.home-fashion-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px}.home-fashion-heading span{font-size:10px;font-weight:800;letter-spacing:1.5px;color:#c05a24}.home-fashion-heading h2{margin:3px 0;color:#38251c;font-size:23px}.home-fashion-heading p{margin:0;color:#806b5d;font-size:12px}.home-fashion-heading>b{padding:6px 10px;border-radius:20px;background:#ffe8d8;color:#a94718;font-size:11px;white-space:nowrap}.home-fashion-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.home-fashion-grid .market-ad-card{min-width:0}@media(max-width:760px){.home-fashion-section{width:calc(100% - 12px);margin:10px auto;padding:10px 8px;border-radius:12px}.home-fashion-heading{margin-bottom:9px}.home-fashion-heading h2{font-size:19px}.home-fashion-heading p{font-size:10px}.home-fashion-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}}';
+  document.head.appendChild(style);
+  return section;
+}
+
+function renderFashionHomeSection(ads) {
+  const section = ensureFashionHomeSection();
+  const grid = document.getElementById("homeFashionGrid");
+  if (!grid) return;
+  const term = String(document.getElementById("marketSearchInput")?.value || "").trim().toLocaleLowerCase();
+  let fashionAds = ads.filter(ad => marketMainCategory(ad) === "Fashion");
+  if (term) fashionAds = fashionAds.filter(ad =>
+    [ad.title,ad.description,ad.category,ad.location,ad.seller_name,ad.username]
+      .some(value => String(value || "").toLocaleLowerCase().includes(term))
+  );
+  fashionAds.sort((a,b) => String(b.created_at||"").localeCompare(String(a.created_at||"")));
+  section.hidden = fashionAds.length === 0;
+  const count = document.getElementById("homeFashionCount");
+  if (count) count.textContent = fashionAds.length + "টি পণ্য";
+  grid.replaceChildren();
+  fashionAds.forEach(ad => grid.appendChild(createMarketplaceAdCard(ad)));
+}
+
 function renderMarketplaceAds(ads) {
   const grid = $("#marketAdGrid");
   if (!grid) return;
   grid.replaceChildren();
+  renderFashionHomeSection(ads);
 
   let visibleAds = activeMarketCategory
     ? ads.filter(ad => {
@@ -774,6 +831,7 @@ async function loadMarketplaceAds() {
       throw new Error(data?.message || ("HTTP " + response.status));
     }
     currentMarketAds = data.ads.map(ad => ({ ...ad, _marketSource: "preview" }));
+    renderFashionHomeSection(currentMarketAds);
     renderMarketplaceAds(currentMarketAds);
     updateMarketCounts();
   } catch (error) {
