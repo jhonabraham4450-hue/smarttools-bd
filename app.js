@@ -5,7 +5,29 @@ const API_BASE = 'https://smarttools-bd-cms-preview.jhonabraham4450.workers.dev'
 
 const menu = $('#menuToggle');
 const nav = $('#mainNav');
+
 menu.addEventListener('click', () => nav.classList.toggle('open'));
+
+/* Independent homepage quick sidebar; keeps the existing navigation menu untouched. */
+const sidePanelToggle = $('#sidePanelToggle');
+const sidePanelBackdrop = $('#quickSideBackdrop');
+const sidePanel = $('#quickSidePanel');
+const sidePanelClose = $('#quickSideClose');
+function setQuickSidePanel(open) {
+  if (!sidePanelToggle || !sidePanelBackdrop || !sidePanel) return;
+  sidePanelBackdrop.hidden = !open;
+  sidePanelToggle.setAttribute('aria-expanded', String(open));
+  sidePanel.setAttribute('aria-hidden', String(!open));
+  document.body.classList.toggle('quick-side-open', open);
+}
+sidePanelToggle?.addEventListener('click', () => setQuickSidePanel(true));
+sidePanelClose?.addEventListener('click', () => setQuickSidePanel(false));
+sidePanelBackdrop?.addEventListener('click', (event) => {
+  if (event.target === sidePanelBackdrop) setQuickSidePanel(false);
+});
+document.addEventListener('keydown', (event) => {
+  if (event.key === 'Escape' && sidePanelBackdrop && !sidePanelBackdrop.hidden) setQuickSidePanel(false);
+});
 
 $('#categoryTabs').addEventListener('click', (e) => {
   const button = e.target.closest('button[data-cat]');
