@@ -571,6 +571,35 @@ async function submitMarketOrder(ad) {
   }
 }
 
+
+/* Direct checkout entry for Flash Sale cards; uses the existing Admin Orders API. */
+window.submitHomepageOfferOrder = async function (offerTitle, offerAdId) {
+  const normalizeTitle = value => String(value || "").normalize("NFKC").trim().replace(/\\s+/g, " ").toLocaleLowerCase();
+  const findAd = () => {
+    let found = offerAdId ? currentMarketAds.find(item => String(item.id) === String(offerAdId)) : null;
+    if (!found) found = currentMarketAds.find(item => normalizeTitle(item.title) === normalizeTitle(offerTitle));
+    return found;
+  };
+  let ad = findAd();
+  if (!ad) {
+    try {
+      const response = await fetch(API_BASE + "/api/ads?flash_sale_order=1", {cache:"no-store", headers:{"Accept":"application/json"}});
+      const data = await response.json();
+      if (!response.ok || !data || data.success !== true || !Array.isArray(data.ads)) throw new Error("Approved Marketplace products could not be loaded.");
+      currentMarketAds = data.ads.map(item => ({...item, _marketSource:"preview"}));
+      ad = findAd();
+    } catch (error) {
+      alert(error.message || "পণ্য যাচাই করা যায়নি। আবার চেষ্টা করুন।");
+      return;
+    }
+  }
+  if (!ad) {
+    alert("এই Flash Sale পণ্যটির সঙ্গে Admin-approved Marketplace বিজ্ঞাপন মেলেনি। একই পণ্য Marketplace-এ আগে Approved করতে হবে।");
+    return;
+  }
+  submitMarketOrder(ad);
+};
+
 function handleMarketAction(action, key) {
   const ad = currentMarketAds.find(item => marketAdKey(item) === key);
   if (action === "buy") { if (ad && ad.is_demo) { openMarketModal("Demo Product"); document.getElementById("marketModalContent").appendChild(marketElement("p", "market-detail-description", "এটি শুধু Preview পরীক্ষার Demo Product। এখানে কোনো অর্ডার বা পেমেন্ট নেওয়া হবে না।")); return; } submitMarketOrder(ad); return; }
