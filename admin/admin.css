@@ -639,3 +639,60 @@ footer {
 .premium-admin-notice { margin: 16px 0 22px; padding: 16px 18px; border: 1px solid #f0c36d; border-radius: 12px; background: #fff9e9; color: #594116; }
 .premium-admin-notice p { margin: 7px 0 0; line-height: 1.6; }
 #premiumPaymentsPage .table-container { margin: 12px 0 24px; }
+
+
+/* Premium & Payments: enforce readable contrast on light notice panels */
+#premiumPaymentsPage .premium-admin-notice {
+  color: #263449 !important;
+  background: #fff9e9 !important;
+  border-color: #e8c879 !important;
+}
+#premiumPaymentsPage .premium-admin-notice strong,
+#premiumPaymentsPage .premium-admin-notice p,
+#premiumPaymentsPage .premium-admin-notice label,
+#premiumPaymentsPage .premium-admin-notice small {
+  color: #263449 !important;
+}
+#premiumPaymentsPage #premiumGatewayChoices {
+  display: grid;
+  gap: 10px;
+  margin: 14px 0;
+  padding: 14px;
+  border: 1px solid #d9e2ef;
+  border-radius: 10px;
+  background: #f5f8fc;
+}
+#premiumPaymentsPage #premiumGatewayChoices label {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin: 0;
+  color: #1f2937 !important;
+  font-size: 14px;
+  font-weight: 600;
+}
+#premiumPaymentsPage #premiumGatewayChoices input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 auto;
+  accent-color: #2563eb;
+}
+#premiumPaymentsPage #premiumGatewayChoices small {
+  color: #526174 !important;
+  font-weight: 400;
+}
+#premiumPaymentsPage #premiumPrimaryGateway,
+#premiumPaymentsPage #premiumGatewayNumbers input {
+  color: #172033 !important;
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+}
+#premiumPaymentsPage #premiumGatewayNumbers {
+  background: #f5f8fc !important;
+  border-color: #d9e2ef !important;
+  box-shadow: none !important;
+}
+#premiumPaymentsPage #premiumGatewayNumbers label,
+#premiumPaymentsPage .settings-note {
+  color: #263449 !important;
+}
