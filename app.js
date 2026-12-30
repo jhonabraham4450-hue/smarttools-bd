@@ -580,7 +580,11 @@ window.submitHomepageOfferOrder = function (offerTitle, offerId) {
 };
 
 function handleMarketAction(action, key) {
-  const ad = currentMarketAds.find(item => marketAdKey(item) === key);
+  let ad = currentMarketAds.find(item => marketAdKey(item) === key);
+  if (!ad && Array.isArray(window.__smarttoolsFlashOffers)) {
+    const offer = window.__smarttoolsFlashOffers.find(item => "flash-offer-" + item.id === String(key));
+    if (offer) ad = {id:"flash-offer-"+offer.id,flash_offer_id:offer.id,is_flash_sale_offer:true,title:offer.title,description:offer.description,price:Number(offer.price)||0,category:offer.category,images:offer.media_url?[{image_url:offer.media_url}]:[],created_at:offer.created_at||""};
+  }
   if (action === "buy") { if (ad && ad.is_flash_sale_offer) { window.submitHomepageOfferOrder(ad.title,ad.flash_offer_id); return; } if (ad && ad.is_demo) { openMarketModal("Demo Product"); document.getElementById("marketModalContent").appendChild(marketElement("p", "market-detail-description", "এটি শুধু Preview পরীক্ষার Demo Product। এখানে কোনো অর্ডার বা পেমেন্ট নেওয়া হবে না।")); return; } submitMarketOrder(ad); return; }
   if (action === "details") { showMarketProduct(ad); return; }
   if (action === "contact") {
