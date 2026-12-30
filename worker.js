@@ -2769,8 +2769,24 @@ if(d.success)document.getElementById('f').reset();
       }
       const seen = new Set(); let subtotal = 0; const orderItems = [];
       for (const item of items) {
-        const adId = Number(item.ad_id); const quantity = Number(item.quantity);
-        if (!Number.isInteger(adId) || !Number.isInteger(quantity) || quantity < 1 || quantity > 99 || seen.has(adId)) return json({success:false,message:"Invalid or duplicate product item."},400);
+        const quantity = Number(item.quantity);
+        if (!Number.isInteger(quantity) || quantity < 1 || quantity > 99) return json({success:false,message:"Invalid or duplicate product item."},400);
+        if (item.offer_id !== undefined && item.offer_id !== null && item.offer_id !== "") {
+          if (items.length !== 1) return json({success:false,message:"Flash Sale offer must be ordered separately."},400);
+          const offerId = Number(item.offer_id);
+          if (!Number.isInteger(offerId) || offerId < 1) return json({success:false,message:"Invalid Flash Sale offer."},400);
+          const offer = await env.DB.prepare("SELECT id,title,body,ends_at,is_active FROM homepage_content WHERE id=? AND content_type='offer'").bind(offerId).first();
+          if (!offer || !Number(offer.is_active) || (offer.ends_at && String(offer.ends_at) < new Date(Date.now()+6*60*60*1000).toISOString().slice(0,19).replace("T"," "))) return json({success:false,message:"Flash Sale offer is unavailable or expired."},409);
+          let details={}; try { details=JSON.parse(String(offer.body||"")); } catch (_) {}
+          const allowedCategories=["Fashion","Electronics","Home & Living","Beauty & Personal Care","Baby & Kids","Groceries & Daily Needs","Automotive & Motorcycle","Sports & Outdoor","Books & Stationery","Toys & Games","Property","Services","Jobs & Recruitment"];
+          const category=String(details.category||"").trim(), unit=Number(details.price);
+          if (details.__smarttoolsOffer!==1 || !allowedCategories.includes(category) || !Number.isFinite(unit) || unit<=0) return json({success:false,message:"Flash Sale offer details are incomplete. Admin must set its category and price."},409);
+          const line=unit*quantity; subtotal+=line;
+          orderItems.push({ad_id:0,seller_id:0,title:offer.title,category,unit,quantity,line});
+          continue;
+        }
+        const adId = Number(item.ad_id);
+        if (!Number.isInteger(adId) || seen.has(adId)) return json({success:false,message:"Invalid or duplicate product item."},400);
         seen.add(adId);
         const ad = await env.DB.prepare("SELECT id,user_id,title,category,price,status FROM ads WHERE id = ?").bind(adId).first();
         if (!ad || ad.status !== "approved" || !Number.isFinite(Number(ad.price)) || Number(ad.price) <= 0) return json({success:false,message:"A product is unavailable or not approved."},409);
