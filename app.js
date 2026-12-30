@@ -473,7 +473,7 @@ function showMarketCollection(type) {
   });
   if (isCart) content.appendChild(marketElement("p", "market-cart-note", "অর্ডার ও পেমেন্টের জন্য সরাসরি বিক্রেতার সঙ্গে যোগাযোগ করুন। SmartTools BD পণ্যের বিক্রির টাকা সংগ্রহ করে না।"));
 }
-async function submitMarketOrder(ad) {
+async function submitMarketOrder(ad, flashOfferId) {
   if (!ad) return;
   // Keep checkout, payment settings, and Admin Orders on the same Preview database.
   const orderApiBase = API_BASE;
@@ -528,7 +528,7 @@ async function submitMarketOrder(ad) {
   }
 
   const orderBody = {
-    items: [{ ad_id: Number(ad.id), quantity: 1 }],
+    items: [flashOfferId ? { offer_id: Number(flashOfferId), quantity: 1 } : { ad_id: Number(ad.id), quantity: 1 }],
     buyer_name: buyerName,
     buyer_phone: buyerPhone.trim(),
     delivery_address: deliveryAddress.trim(),
@@ -572,37 +572,16 @@ async function submitMarketOrder(ad) {
 }
 
 
-/* Direct checkout entry for Flash Sale cards; uses the existing Admin Orders API. */
-window.submitHomepageOfferOrder = async function (offerTitle, offerAdId) {
-  const normalizeTitle = value => String(value || "").normalize("NFKC").trim().replace(/\s+/g, " ").toLocaleLowerCase();
-  const findAd = () => {
-    let found = offerAdId ? currentMarketAds.find(item => String(item.id) === String(offerAdId)) : null;
-    if (!found) found = currentMarketAds.find(item => normalizeTitle(item.title) === normalizeTitle(offerTitle));
-    return found;
-  };
-  let ad = findAd();
-  if (!ad) {
-    try {
-      const response = await fetch(API_BASE + "/api/ads?flash_sale_order=1", {cache:"no-store", headers:{"Accept":"application/json"}});
-      const data = await response.json();
-      if (!response.ok || !data || data.success !== true || !Array.isArray(data.ads)) throw new Error("Approved Marketplace products could not be loaded.");
-      currentMarketAds = data.ads.map(item => ({...item, _marketSource:"preview"}));
-      ad = findAd();
-    } catch (error) {
-      alert(error.message || "পণ্য যাচাই করা যায়নি। আবার চেষ্টা করুন।");
-      return;
-    }
-  }
-  if (!ad) {
-    alert("এই Flash Sale পণ্যটির সঙ্গে Admin-approved Marketplace বিজ্ঞাপন মেলেনি। একই পণ্য Marketplace-এ আগে Approved করতে হবে।");
-    return;
-  }
-  submitMarketOrder(ad);
+/* Direct checkout for CMS Flash Sale offers; no Marketplace approval is required. */
+window.submitHomepageOfferOrder = function (offerTitle, offerId) {
+  const id=Number(offerId);
+  if(!Number.isInteger(id)||id<1){alert("Flash Sale offer ID পাওয়া যায়নি। Admin-এ offer আবার Save করুন।");return;}
+  submitMarketOrder({id:0,title:String(offerTitle||"Flash Sale Product"),price:0},id);
 };
 
 function handleMarketAction(action, key) {
   const ad = currentMarketAds.find(item => marketAdKey(item) === key);
-  if (action === "buy") { if (ad && ad.is_demo) { openMarketModal("Demo Product"); document.getElementById("marketModalContent").appendChild(marketElement("p", "market-detail-description", "এটি শুধু Preview পরীক্ষার Demo Product। এখানে কোনো অর্ডার বা পেমেন্ট নেওয়া হবে না।")); return; } submitMarketOrder(ad); return; }
+  if (action === "buy") { if (ad && ad.is_flash_sale_offer) { window.submitHomepageOfferOrder(ad.title,ad.flash_offer_id); return; } if (ad && ad.is_demo) { openMarketModal("Demo Product"); document.getElementById("marketModalContent").appendChild(marketElement("p", "market-detail-description", "এটি শুধু Preview পরীক্ষার Demo Product। এখানে কোনো অর্ডার বা পেমেন্ট নেওয়া হবে না।")); return; } submitMarketOrder(ad); return; }
   if (action === "details") { showMarketProduct(ad); return; }
   if (action === "contact") {
     if (ad && ad.contact) alert("বিক্রেতার যোগাযোগ: " + ad.contact);
@@ -871,7 +850,7 @@ function renderFashionHomeSection(ads) {
     if (!section) return;
     const grid = section.querySelector(".home-fashion-grid");
     if (!grid) return;
-    let categoryAds = ads.filter(ad => marketMainCategory(ad) === category);
+    let categoryAds = [...ads.filter(ad => marketMainCategory(ad) === category), ...(Array.isArray(window.__smarttoolsFlashOffers)?window.__smarttoolsFlashOffers.filter(offer=>offer.category===category).map(offer=>({id:"flash-offer-"+offer.id,flash_offer_id:offer.id,is_flash_sale_offer:true,title:offer.title,description:offer.description,price:Number(offer.price)||0,category:offer.category,images:offer.media_url?[{image_url:offer.media_url}]:[],created_at:offer.created_at||""})):[])];
     if (term) categoryAds = categoryAds.filter(ad =>
       [ad.title,ad.description,ad.category,ad.location,ad.seller_name,ad.username]
         .some(value => String(value || "").toLocaleLowerCase().includes(term))
@@ -893,6 +872,8 @@ function renderFashionHomeSection(ads) {
 document.addEventListener("smarttools:flash-sale-linked", () => {
   if (currentMarketAds.length) renderFashionHomeSection(currentMarketAds);
 });
+
+document.addEventListener("smarttools:flash-sale-offers",event=>{window.__smarttoolsFlashOffers=Array.isArray(event.detail)?event.detail:[];renderFashionHomeSection(currentMarketAds||[]);});
 
 function renderMarketplaceAds(ads) {
   const grid = $("#marketAdGrid");
