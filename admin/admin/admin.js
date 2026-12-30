@@ -727,7 +727,7 @@ async function loadHomepageContent() {
 }
 function updateOfferFieldsVisibility(){
   const form=$("homepageContentForm"),box=$("offerExtraFields");
-  if(form&&box)box.hidden=form.elements.namedItem("content_type").value!=="offer";
+  if(form&&box){const isOffer=form.elements.namedItem("content_type").value==="offer";box.hidden=!isOffer;const category=form.elements.namedItem("offer_category");if(category)category.required=isOffer;}
 }
 function fillHomepageContent(item){
   const form=$("homepageContentForm");if(!form||!item)return;
