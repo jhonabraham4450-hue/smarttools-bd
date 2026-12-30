@@ -746,6 +746,7 @@ function fillHomepageContent(item){
   form.elements.namedItem("offer_discount").value=offer.discount||"";
   form.elements.namedItem("offer_coupon").value=offer.coupon||"";
   form.elements.namedItem("offer_featured").checked=Boolean(offer.featured);
+  form.elements.namedItem("offer_category").value=offer.category||"";
   updateOfferFieldsVisibility();
   message("homepageContentMessage","Editing content #"+item.id);
 }
@@ -769,9 +770,9 @@ function initializeHomepageCMS(){
     event.preventDefault();
     const payload=Object.fromEntries(new FormData(form).entries());
     if(payload.content_type==="offer"){
-      payload.body=JSON.stringify({__smarttoolsOffer:1,description:payload.body||"",price:payload.offer_price||"",old_price:payload.offer_old_price||"",discount:payload.offer_discount||"",coupon:payload.offer_coupon||"",featured:form.elements.namedItem("offer_featured").checked});
+      payload.body=JSON.stringify({__smarttoolsOffer:1,description:payload.body||"",price:payload.offer_price||"",old_price:payload.offer_old_price||"",discount:payload.offer_discount||"",coupon:payload.offer_coupon||"",featured:form.elements.namedItem("offer_featured").checked,category:payload.offer_category||""});
     }
-    ["offer_price","offer_old_price","offer_discount","offer_coupon","offer_featured"].forEach(k=>delete payload[k]);
+    ["offer_price","offer_old_price","offer_discount","offer_coupon","offer_featured","offer_category"].forEach(k=>delete payload[k]);
     payload.is_active=payload.is_active==="true";
     try{await api("/api/admin/homepage-content",{method:"POST",body:JSON.stringify(payload)});message("homepageContentMessage","Homepage content saved successfully.",true);form.reset();form.elements.namedItem("media_type").value="none";updateOfferFieldsVisibility();await loadHomepageContent();}
     catch(error){message("homepageContentMessage",error.message);}
