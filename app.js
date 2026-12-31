@@ -729,7 +729,20 @@ function createMarketplaceAdCard(ad) {
 
 function ensureFashionHomeSection() {
   let section = document.getElementById("homeFashionSection");
-  if (section) return section;
+  if (section) {
+    const moveFashionAfterFlash = () => {
+      const flash = document.querySelector(".home-cms-offers");
+      if (flash && flash.parentNode && flash.nextElementSibling !== section) {
+        flash.insertAdjacentElement("afterend", section);
+      }
+    };
+    moveFashionAfterFlash();
+    if (!window.__homeFashionObserver && document.body && window.MutationObserver) {
+      window.__homeFashionObserver = new MutationObserver(moveFashionAfterFlash);
+      window.__homeFashionObserver.observe(document.body, { childList: true, subtree: true });
+    }
+    return section;
+  }
   section = document.createElement("section");
   section.id = "homeFashionSection";
   section.className = "home-fashion-section";
@@ -872,6 +885,18 @@ function renderFashionHomeSection(ads) {
       grid.appendChild(empty);
     }
   });
+  // Keep all 13 category sections together, in the same fixed order, directly after Flash Sale.
+  const flashAnchor = document.querySelector(".home-cms-offers");
+  if (flashAnchor && flashAnchor.parentNode) {
+    let anchor = flashAnchor;
+    categories.forEach(category => {
+      const section = ensureHomeCategorySection(category);
+      if (section && section.parentNode) {
+        if (anchor.nextElementSibling !== section) anchor.insertAdjacentElement("afterend", section);
+        anchor = section;
+      }
+    });
+  }
 }
 document.addEventListener("smarttools:flash-sale-linked", () => {
   if (currentMarketAds.length) renderFashionHomeSection(currentMarketAds);
