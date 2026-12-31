@@ -688,6 +688,28 @@ footer{margin-top:30px!important}
 @media(prefers-reduced-motion:reduce){.pricing-section .price-card{transition:none!important}}
 </style>
 
+<style id="homepage-premium-final-overrides">
+/* Final overrides load after legacy inline homepage styles. */
+.home-cms-ticker{background:linear-gradient(90deg,#101c35,#1d3155 55%,#101c35)!important;color:#fff!important}
+.home-cms-ticker-track,.home-cms-ticker-item{color:#fff!important;text-shadow:0 1px 2px #0008!important}
+.home-cms-ticker-label{background:#f57224!important;color:#fff!important}
+.home-cms-ticker-live{background:#c51f35!important;color:#fff!important}
+.home-cms-slider{width:min(100%,1480px)!important;max-width:1480px!important;left:auto!important;margin:14px auto 0!important;border-radius:16px!important}
+.home-cms-slide{display:grid!important;grid-template-columns:minmax(0,1.12fr) minmax(280px,.88fr)!important;align-items:center!important;gap:clamp(18px,3vw,42px)!important;padding:clamp(16px,2vw,28px)!important;background:linear-gradient(135deg,#fff8f1,#fff 58%,#fff0e4)!important;color:#242424!important}
+.home-cms-media-frame{height:clamp(230px,28vw,390px)!important;max-width:100%!important;background:#fff!important}
+.home-cms-media,.home-cms-media-frame video{width:100%!important;height:100%!important;max-height:100%!important;object-fit:contain!important}
+.home-cms-copy{max-width:520px!important;text-align:left!important}
+.home-cms-copy h2{color:#242424!important}.home-cms-copy p{color:#626262!important}
+@media(max-width:900px){.home-cms-slide{grid-template-columns:minmax(0,1fr) minmax(0,.9fr)!important}.home-cms-media-frame{height:clamp(190px,32vw,290px)!important}}
+@media(max-width:650px){
+ .home-cms-slider{width:calc(100% - 12px)!important;margin:8px auto 0!important;border-radius:12px!important}
+ .home-cms-slide{grid-template-columns:minmax(0,1fr)!important;gap:8px!important;padding:9px!important}
+ .home-cms-media-frame{height:clamp(170px,52vw,240px)!important}
+ .home-cms-copy{max-width:none!important;text-align:center!important}
+ .home-cms-copy h2{font-size:20px!important}
+ .home-cms-ticker{width:calc(100% - 12px)!important}
+}
+</style>
 </head>
 <body>
 
