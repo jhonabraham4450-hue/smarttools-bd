@@ -1440,5 +1440,34 @@ main>*{min-width:0}
 }
 </style>
 
+
+<!-- Desktop/laptop top banner height reduction; preserve its current side width -->
+<style id="smarttools-top-banner-height-tune">
+@media (min-width:761px){
+  #homeCmsSlider .home-cms-media-frame{
+    height:180px!important;
+    min-height:180px!important;
+    max-height:180px!important;
+    overflow:hidden!important;
+  }
+  #homeCmsSlider .home-cms-media-frame .home-cms-media{
+    display:block!important;
+    width:100%!important;
+    height:100%!important;
+    min-height:0!important;
+    max-height:180px!important;
+    object-fit:cover!important;
+    object-position:center!important;
+  }
+  #homeCmsSlider video.home-cms-media{
+    height:180px!important;
+    max-height:180px!important;
+    object-fit:contain!important;
+  }
+  #homeCmsSlider .home-cms-copy{
+    padding:10px 18px 14px!important;
+  }
+}
+</style>
 </body>
 </html>
