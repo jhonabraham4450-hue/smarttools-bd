@@ -1374,5 +1374,89 @@ main>*{min-width:0}
 }
 </style>
 
+
+<!-- SmartTools BD Daraz-style final homepage polish: Preview only -->
+<style id="smarttools-daraz-final-preview">
+/* Unified Daraz-inspired storefront styling. Presentation only; no data, routes or behavior changed. */
+:root{--st-orange:#f57224;--st-orange-dark:#d85b12;--st-ink:#222;--st-muted:#666;--st-line:#e9e9e9;--st-page:#f5f5f5}
+body{background:var(--st-page)!important;color:var(--st-ink)!important}
+.topline{background:var(--st-orange)!important;color:#fff!important}
+.site-header{position:relative!important;background:#fff!important;color:var(--st-ink)!important;border-bottom:1px solid var(--st-line)!important;box-shadow:0 2px 10px #0000000a!important}
+.brand,.brand span{color:#252525!important}.brand b{color:var(--st-orange)!important}
+.brand-mark{background:linear-gradient(145deg,#ff9b56,var(--st-orange))!important;box-shadow:0 3px 10px #f5722430!important}
+#mainNav>a:not(.btn){color:#333!important}#mainNav>a:not(.btn):hover{color:var(--st-orange)!important}
+#mainNav .btn-outline{border-color:#f4b18a!important;color:#333!important;background:#fff!important}
+.menu-toggle,.side-panel-toggle{background:#fff!important;color:var(--st-orange)!important;border:1px solid #f1c6ac!important}
+.btn-primary,.hero-ad-button{background:var(--st-orange)!important;border-color:var(--st-orange)!important;color:#fff!important;box-shadow:0 3px 10px #f5722425!important}
+.btn-primary:hover,.hero-ad-button:hover{background:var(--st-orange-dark)!important}
+.search-wrap{width:min(1240px,calc(100% - 28px))!important;max-width:1240px!important;margin:14px auto 10px!important;padding:12px 0!important}
+.search-box{background:#fff!important;border:2px solid var(--st-orange)!important;border-radius:8px!important;box-shadow:0 2px 8px #00000008!important}
+.search-box>span{color:var(--st-orange)!important}.search-box input{color:#222!important}.search-box input::placeholder{color:#999!important}
+.quick-tags{color:#777!important}.quick-tags button{background:#fff!important;border:1px solid #e7e7e7!important;color:#555!important;border-radius:4px!important}
+.quick-tags button:hover{border-color:var(--st-orange)!important;color:var(--st-orange)!important}
+.hero{background:#fff!important;border:1px solid var(--st-line)!important;border-radius:10px!important;box-shadow:0 2px 10px #00000006!important}
+.hero-copy h2{color:#222!important}.hero-copy p{color:#777!important}
+.home-shortcut-bar a{background:#fff!important;border:1px solid var(--st-line)!important;color:#333!important;border-radius:8px!important}
+.home-shortcut-bar a>span{color:var(--st-orange)!important}
+.home-cms-ticker{border-radius:7px!important}
+.home-cms-ticker-label{background:var(--st-orange)!important;color:#fff!important}
+.home-cms-ticker-track,.home-cms-ticker-item{color:#fff!important}
+.home-cms-offers{background:#fff!important;border:1px solid var(--st-line)!important;border-radius:12px!important;box-shadow:0 2px 10px #00000006!important}
+.home-cms-offers h2{color:var(--st-orange)!important}
+.home-cms-offer{background:#fff!important;border:1px solid #ededed!important;border-radius:9px!important;box-shadow:0 2px 8px #00000008!important}
+.home-cms-offer:hover{border-color:#f6b18a!important;box-shadow:0 5px 14px #f5722415!important}
+.home-cms-offer-details h3{color:#222!important}.home-cms-offer-price b{color:var(--st-orange)!important}
+.home-cms-offer-actions{display:flex!important;gap:6px!important;flex-wrap:nowrap!important}
+.home-cms-offer-actions .home-cms-cta{min-width:0!important;justify-content:center!important;padding:7px 9px!important;border-radius:5px!important;background:var(--st-orange)!important;border-color:var(--st-orange)!important;color:#fff!important;font-size:11px!important}
+.home-cms-offer-actions .home-cms-offer-details-button{background:#fff!important;color:var(--st-orange)!important;border:1px solid var(--st-orange)!important}
+.home-fashion-section,.home-category-section{width:min(1240px,calc(100% - 28px))!important;margin:14px auto!important;padding:18px!important;background:#fff!important;border:1px solid var(--st-line)!important;border-radius:12px!important;box-shadow:0 2px 10px #00000006!important}
+.home-fashion-heading{padding-bottom:10px!important;border-bottom:1px solid #f0f0f0!important}
+.home-fashion-heading span{color:var(--st-orange)!important}.home-fashion-heading h2{color:#222!important;font-size:22px!important}
+.home-fashion-heading p{color:#777!important}.home-fashion-heading>b{background:#fff1e8!important;color:var(--st-orange-dark)!important}
+.home-fashion-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:10px!important}
+.home-fashion-grid .market-ad-card{border:1px solid #eee!important;border-radius:8px!important;box-shadow:0 2px 8px #00000008!important}
+.home-fashion-grid .market-ad-card:hover{border-color:#f3b18b!important}
+.market-section{width:min(1240px,calc(100% - 28px))!important;margin:16px auto!important;padding:20px!important;background:#fff!important;border:1px solid var(--st-line)!important;border-radius:12px!important;box-shadow:0 2px 10px #00000006!important}
+.market-section .section-heading h2,.market-list-head h3{color:#222!important}
+.market-section .section-heading p,.market-list-head p{color:#777!important}
+.market-discovery-tools input,.market-discovery-tools select{background:#fff!important;color:#333!important;border:1px solid #ddd!important;border-radius:6px!important}
+.market-list-head{background:#fff!important;border-color:#eee!important}
+.market-ad-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:12px!important}
+.market-ad-card{background:#fff!important;border:1px solid #eee!important;border-radius:8px!important;box-shadow:0 2px 9px #00000008!important}
+.market-ad-card:hover{border-color:#f3b18b!important;box-shadow:0 5px 15px #f5722415!important}
+.market-ad-price,.market-ad-category{color:var(--st-orange)!important}
+.market-action-primary,.market-contact-btn,.market-ad-contact{background:var(--st-orange)!important;border-color:var(--st-orange)!important;color:#fff!important}
+.market-note{background:#fff8f2!important;border-color:#f5dfd1!important;color:#333!important}
+#tools,.trending-section,.pricing-section{background:var(--st-page)!important;color:#222!important}
+#tools .section-heading h2,.trending-section .section-heading h2,.pricing-section .section-heading h2{color:#222!important}
+#tools .section-heading p,.trending-section .section-heading p,.pricing-section .section-heading p{color:#777!important}
+.category-tabs button{background:#fff!important;border:1px solid #e8e8e8!important;color:#444!important}
+.category-tabs button.active,.category-tabs button:hover{background:var(--st-orange)!important;border-color:var(--st-orange)!important;color:#fff!important}
+.tool-card,.trend-card,.price-card{background:#fff!important;color:#222!important;border:1px solid #eaeaea!important;border-radius:10px!important;box-shadow:0 2px 9px #00000007!important}
+.tool-card:hover,.trend-card:hover{border-color:#f3b18b!important;box-shadow:0 6px 16px #f5722412!important}
+.tool-card h3,.trend-card h3,.price-card h3{color:#222!important}
+.tool-card p,.trend-card p,.price-card p{color:#777!important}
+.tool-tag,.tool-action,.trend-card>b{color:var(--st-orange)!important}
+footer{background:#fff!important;color:#333!important;border-top:1px solid var(--st-line)!important}
+footer p,footer>small{color:#777!important}
+@media(min-width:1100px){
+ .home-fashion-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+ #marketplace #marketAdGrid.market-ad-grid{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+}
+@media(max-width:900px){
+ .home-fashion-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ #marketplace #marketAdGrid.market-ad-grid{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+}
+@media(max-width:650px){
+ .site-header{padding:9px 12px!important}
+ .search-wrap,.market-section,.home-fashion-section,.home-category-section,.home-cms-offers{width:calc(100% - 16px)!important}
+ .market-section,.home-fashion-section,.home-category-section{padding:12px!important}
+ .home-fashion-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+ #marketplace #marketAdGrid.market-ad-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:7px!important}
+ .home-cms-offer-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ .home-cms-offer-actions .home-cms-cta{font-size:10px!important;padding:6px 5px!important}
+}
+</style>
+
 </body>
 </html>
