@@ -1062,3 +1062,8 @@
  .home-cms-offer-price b{font-size:13px!important}
  .home-cms-offer .home-cms-cta{min-height:30px!important;font-size:10px!important}
 }
+
+.home-cms-offer-actions{display:flex!important;align-items:center!important;gap:7px!important;flex-wrap:wrap!important;margin-top:8px!important}
+.home-cms-offer-actions .home-cms-cta{flex:1 1 90px!important;margin-top:0!important;cursor:pointer!important}
+.home-cms-offer-details-button{background:#fff!important;border:1px solid #f57224!important;color:#d95d17!important}
+@media(max-width:650px){.home-cms-offer-actions{gap:5px!important}.home-cms-offer-actions .home-cms-cta{font-size:9px!important;padding:7px 5px!important}}
