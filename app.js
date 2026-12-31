@@ -363,6 +363,27 @@ $$('.tool-action').forEach((link) => link.addEventListener('click', (event) => {
 
 /* Public marketplace: only ads approved by the admin are returned by the API. */
 let activeMarketCategory = new URLSearchParams(location.search).get("market_category") || "";
+/* Daraz-style homepage category tiles filter the existing Marketplace listing. */
+document.getElementById("homeCategoryIconGrid")?.addEventListener("click", event => {
+  const tile = event.target.closest("[data-home-category]");
+  if (!tile) return;
+  const category = tile.dataset.homeCategory || "";
+  activeMarketCategory = category;
+  document.querySelectorAll("#homeCategoryIconGrid [data-home-category]").forEach(item => {
+    const selected = item === tile;
+    item.classList.toggle("is-active", selected);
+    item.setAttribute("aria-pressed", String(selected));
+  });
+  document.querySelectorAll(".market-cats [data-market-category]").forEach(item => {
+    item.classList.toggle("selected", item.dataset.marketCategory === category);
+  });
+  const params = new URLSearchParams(location.search);
+  params.set("market_category", category);
+  history.replaceState(null, "", location.pathname + "?" + params.toString() + location.hash);
+  loadMarketplaceAds();
+  document.getElementById("marketplace")?.scrollIntoView({ behavior: "smooth", block: "start" });
+});
+
 let currentMarketAds = [];
 const isPreviewDeployment = location.hostname !== "smarttools-bd-1nk.pages.dev" &&
   location.hostname.endsWith(".smarttools-bd-1nk.pages.dev");
