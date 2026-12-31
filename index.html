@@ -1374,6 +1374,57 @@ main>*{min-width:0}
 }
 </style>
 
+<!-- Fix actual CMS banner media height on desktop/laptop -->
+<style id="smarttools-cms-banner-compact-fix">
+@media (min-width:901px){
+  #homeCmsSlider.home-cms-slider,
+  .home-cms-slider#homeCmsSlider{
+    width:min(calc(100% - 36px),1240px)!important;
+    max-width:1240px!important;
+    margin:10px auto 14px!important;
+  }
+  #homeCmsSlider .home-cms-slide,
+  .home-cms-slider .home-cms-slide{
+    grid-template-columns:minmax(0,1.05fr) minmax(240px,.95fr)!important;
+    gap:16px!important;
+    padding:12px 16px 38px!important;
+    align-items:center!important;
+  }
+  #homeCmsSlider .home-cms-media-frame,
+  .home-cms-slider .home-cms-media-frame{
+    width:100%!important;
+    height:190px!important;
+    min-height:190px!important;
+    max-height:190px!important;
+    overflow:hidden!important;
+  }
+  #homeCmsSlider .home-cms-media-frame .home-cms-media,
+  #homeCmsSlider .home-cms-media-frame video,
+  .home-cms-slider .home-cms-media-frame .home-cms-media,
+  .home-cms-slider .home-cms-media-frame video{
+    width:100%!important;
+    height:100%!important;
+    min-height:0!important;
+    max-height:190px!important;
+    object-fit:contain!important;
+  }
+  #homeCmsSlider .home-cms-copy,
+  .home-cms-slider .home-cms-copy{
+    max-width:440px!important;
+    padding:8px!important;
+  }
+  #homeCmsSlider .home-cms-copy h2,
+  .home-cms-slider .home-cms-copy h2{
+    font-size:clamp(17px,1.7vw,23px)!important;
+  }
+  #homeCmsSlider .home-cms-copy p,
+  .home-cms-slider .home-cms-copy p{
+    font-size:12px!important;
+    line-height:1.4!important;
+  }
+}
+</style>
+
 <!-- SmartTools BD top banner centering fix: Preview only -->
 <style id="smarttools-top-banner-centering-fix">
 /* homepage-cms.css uses left:50% and margin-left:-50vw for a full-bleed banner.
